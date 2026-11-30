@@ -526,3 +526,28 @@ async def c_pts_undo(e: Env):
     await col("admin_pts_backup").delete_many({})
     await alog(e.uid, "pts_undo", None, None, {"players": len(rows)}, "cmd")
     await e.say(e.t(f"✅ برگردانده شد: {len(rows):,} بازیکن.", f"✅ Restored: {len(rows):,} players."))
+
+
+# ---- Soul Rush (automatic race event) -----------------------------------------------------------------------------
+@acmd("arace", 60, "/arace start [hunt|dungeon|mixed] | end | cancel", "شروع یا پایان دستی مسابقه‌ی روح (end پرداخت می‌کند، cancel نه)",
+      "Start / end a Soul Rush race by hand (end pays, cancel does not)")
+async def c_arace(e: Env):
+    from data_race import RACE_KINDS
+    from service_race import race_admin_end, race_start
+    args = [a.lower() for a in e.args]
+    if not args or args[0] not in ("start", "end", "cancel"):
+        return await e.usage()
+    if args[0] == "start":
+        kind = args[1] if len(args) > 1 else None
+        if kind is not None and kind not in RACE_KINDS:
+            return await e.say(e.t("❌ نوع نامعتبر. گزینه‌ها: ", "❌ Unknown kind. Options: ") + ", ".join(RACE_KINDS))
+        doc = await race_start(kind, forced=True)
+        if not doc:
+            return await e.say(e.t("❌ همین حالا یک مسابقه باز است (یا شروع نشد).", "❌ A race is already open (or it could not start)."))
+        await alog(e.uid, "race_start", doc["_id"], None, {"kind": doc["kind"]}, "slash command")
+        return await e.say(e.t(f"✅ مسابقه‌ی {doc['kind']} باز شد؛ تا ۱۵ ثانیه‌ی دیگر اعلام می‌شود.", f"✅ Race {doc['kind']} opened; it is announced within 15 s."))
+    res = await race_admin_end(cancel=args[0] == "cancel")
+    if not res:
+        return await e.say(e.t("ℹ️ مسابقه‌ی بازی نیست.", "ℹ️ No race is open."))
+    await alog(e.uid, "race_" + args[0], res["doc"]["_id"], None, {"paid": len(res["rows"])}, "slash command")
+    await e.say(e.t(f"✅ مسابقه بسته شد؛ {len(res['rows'])} نفر جایزه گرفتند.", f"✅ Race closed; {len(res['rows'])} player(s) were paid."))

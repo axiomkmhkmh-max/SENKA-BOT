@@ -287,6 +287,7 @@ def _rewards(level: int, scale: float, st: dict):
     from data_misc import FARM_XP_MULT
     # a win pays FARM_XP_MULT times the XP (Nov 21); coins stay as they were
     xp = (20 * level ** 1.25 + 20) * (scale if scale > 1 else 1.0) * FARM_XP_MULT
+    xp *= max(0.0, float(st.get("battle_xp_boost", 1.0)))  # Dec 1 mega update: levelling had become not worth it (live setting)
     # coins grow faster than the level (more than linear), so higher levels earn clearly more per fight:
     # Lv1 ≈ 20, Lv10 ≈ 97, Lv30 ≈ 297, Lv50 ≈ 537, Lv80 ≈ 972, Lv100 ≈ 1312 (was 16 / 70 / 190 / 310 / 490 / 610)
     coins = (12 + 8 * level + 0.05 * level ** 2) * (scale if scale > 1 else 1.0) * float(st["coin_rate"])
@@ -724,6 +725,7 @@ async def pve_settle(doc: dict):
             xp, coins = int(xp * LEVEL_BOSS_REWARD * BOSS_XP_BONUS), int(coins * LEVEL_BOSS_REWARD)
         elif d:  # dungeons pay no coins (and no items): XP and dungeon points instead, so the XP is doubled on every stage
             xp, coins = int(xp * DG_XP_MULT), 0
+            xp = int(xp * max(0.0, float(gs.get("dungeon_xp_boost", 1.0))))  # Dec 1: dungeons pay extra on top of the battle boost
             sc = max(1.0, float(doc.get("scale") or 1.0))
             xp = int(xp / sc ** (1 - DG_SCALE_XP_EXP))  # the difficulty multiplier counts at sc ** DG_SCALE_XP_EXP (abyss x8 -> about x5.9 XP at 0.80)
             if d["stage"] == d["total"]:
@@ -731,6 +733,7 @@ async def pve_settle(doc: dict):
             from service_player import xp_to_next
             fin_cap = DG_FINAL_XP_CAP_BY_DIFF.get(d.get("diff"), DG_FINAL_XP_CAP)
             cap_share = fin_cap if d["stage"] == d["total"] else (fin_cap * DG_STAGE_CAP_SHARE if d.get("diff") in DG_FINAL_XP_CAP_BY_DIFF else DG_STAGE_XP_CAP)
+            cap_share *= max(1.0, float(gs.get("battle_xp_boost", 1.0)) * float(gs.get("dungeon_xp_boost", 1.0)))  # the caps grow with the boosts, or they would erase them
             xp = min(int(xp), int(xp_to_next(int((ch0 or {}).get("level", doc["lvl"]))) * cap_share))
         if doc.get("mini"):
             xp, coins = int(xp * MINI_BOSS_REWARD * BOSS_XP_BONUS), int(coins * MINI_BOSS_REWARD)
@@ -755,7 +758,7 @@ async def pve_settle(doc: dict):
         await asyncio.gather(add_coins(uid, coins, "pve") if coins > 0 else asyncio.sleep(0),
                              col("characters").update_one({"user_id": uid}, {"$inc": {"wins": 1, f"bond.{__import__('data_zanpakuto').bond_key(ch or {})}": 1, **({"zanpakuto.mastery": 1} if (ch0.get("zanpakuto") or {}).get("shikai") and int((ch0.get("zanpakuto") or {}).get("mastery", 0)) < int(gs.get("znp_mastery_cap", 1000)) else {}), **({"race_progress.hunts": 1} if (ch or {}).get("race") in ("hollow", "arrancar") else {})}}),
                              bump_quest(uid, "battle_win", 1))
-        out.update(xp=got, coins=coins, levels=lv)
+        out.update(xp=got, coins=coins, levels=lv, lvl_coins=int((ch or {}).get("_lvl_coins", 0)), lvl_miles=list((ch or {}).get("_lvl_miles", [])))
         from service_gangs_hook import gang_rewards  # Xcution siphon and Bount absorption (rules in data_gangs.py)
         out["gang"] = await gang_rewards(uid, doc) if not d else {}  # dungeons pay no coins (Bount absorption included)
         from service_worldstate import on_action, territory_income

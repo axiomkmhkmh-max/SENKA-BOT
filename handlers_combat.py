@@ -366,6 +366,7 @@ def _tower_result(ctx, doc, ev, o):
         lines.append(ctx.t("tw_floor_n", n=fnum(t["floor"], L)) + " ✅\n" + ctx.t("tw_nopay"))
     if o["levels"]:
         lines.append(ctx.t("bt_levelup", n=fnum(o["levels"], L)))
+        lines += [x for x in [_lvl_reward_line(L, o)] if x]
     if o["drop"]:
         lines.append(ctx.t("bt_drop", item=nm(o["drop"], L)))
     if t["record"]:
@@ -444,6 +445,7 @@ async def _pve_result(ctx, doc, ev, o):
                      + (f" · {nm(ms['item'], L)}" if ms.get("item") else ""))
     if o["levels"]:
         lines.append(ctx.t("bt_levelup", n=fnum(o["levels"], L)))
+        lines += [x for x in [_lvl_reward_line(L, o)] if x]
     if o["drop"]:
         lines.append(ctx.t("bt_drop", item=nm(o["drop"], L)))
     for xid in o.get("extra_drops") or []:
@@ -796,6 +798,17 @@ async def duel_decline_cb(ctx, arg):
     if await duel_decline(arg, ctx.uid):
         await _edit(ctx, ctx.t("duel_declined"), None)
     return Out()
+
+
+def _lvl_reward_line(L, o) -> str:
+    """Dec 1: the level-up pays coins (and a chest item every 10th level); one short line under the level-up notice."""
+    c = int(o.get("lvl_coins") or 0)
+    if c <= 0:
+        return ""
+    box = bool(o.get("lvl_miles"))
+    if L == "fa":
+        return f"🎁 جایزه‌ی لول‌آپ: +{fnum(c, L)} 🪙" + (" + 📦 صندوق نقطه‌عطف" if box else "")
+    return f"🎁 Level-up reward: +{fnum(c, L)} 🪙" + (" + 📦 milestone chest" if box else "")
 
 
 def _final(ctx, doc, outcome):

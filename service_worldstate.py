@@ -73,6 +73,12 @@ async def _on_action(uid: int, action: str, loc: str):
         if pts:
             await col("world_events").update_one({"_id": ev["_id"], "status": "active"},
                                                  {"$inc": {"progress": pts, f"contrib.{uid}": pts}, "$set": {f"nm.{uid}": ch["name"]}})
+    # 2b) Soul Rush: the automatic race event (the player who reaches the target ends it right here)
+    try:
+        from service_race import race_progress
+        await race_progress(uid, action, ch, st)
+    except Exception:
+        log.exception("race progress failed for %s %s", action, uid)
     # 3) territory points for the guild
     if action in TERR_PTS:
         await territory_score(ch, loc, TERR_PTS[action], st)

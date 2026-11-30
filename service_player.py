@@ -10,6 +10,7 @@ from pymongo import ReturnDocument
 from pymongo.errors import DuplicateKeyError
 
 from config import BAG_START
+from data_boost import happy_mult, levelup_coins
 from data_crafting import player_bonus
 from data_items import ALL
 from data_misc import DAILY_POOL, QUEST_BY_ID, QUESTS, RACE_START_KIDO, START_KIDO
@@ -174,6 +175,24 @@ async def add_coins(uid: int, n: int, reason: str = "") -> bool:
     return bool(r.modified_count)
 
 
+async def _levelup_reward(uid: int, before: int, after: int, st: dict):
+    """Dec 1: levelling now pays. Coins for every level gained; every Nth level a milestone chest (coins x mult + a free item).
+    Never breaks the XP grant itself."""
+    try:
+        coins, miles = levelup_coins(before, after, st)
+        if coins > 0:
+            await add_coins(uid, coins, "levelup")
+        for _lv in miles[:3]:
+            from service_economy import roll_drop
+            iid = await roll_drop(uid, source_mult=1.5, floor_idx=1)
+            from service_economy import inv_add
+            await inv_add(uid, iid, 1)
+        return int(coins), miles
+    except Exception as e:
+        logging.getLogger("senka.levelup").warning("level-up reward failed for %s: %s", uid, e)
+    return 0, []
+
+
 async def add_xp(uid: int, amount: int, source: str = "", apply_rate: bool = True, ch=None):
     """Optimistic-concurrency XP grant. Returns (character, levels_gained, xp_given)."""
     st = await game_settings()
@@ -191,6 +210,7 @@ async def add_xp(uid: int, amount: int, source: str = "", apply_rate: bool = Tru
             except Exception:
                 pass
             gain *= newbie_xp_mult(int(ch.get("level", 1)), st)
+            gain *= happy_mult(time.time(), st)  # Dec 1: daily happy hour / Thursday-Friday bonus
         gain = max(0, int(gain))
         level, xp, pts, gained = ch["level"], ch["xp"] + gain, ch.get("points", 0), 0
         lmax = int(st.get("level_max", 650))
@@ -209,6 +229,7 @@ async def add_xp(uid: int, amount: int, source: str = "", apply_rate: bool = Tru
             if gained:
                 from config import BAG_PER_LEVEL
                 await col("inventories").update_one({"user_id": uid}, {"$inc": {"capacity": BAG_PER_LEVEL * gained}})
+                ch["_lvl_coins"], ch["_lvl_miles"] = await _levelup_reward(uid, level - gained, level, st)  # shown in the fight result (not stored)
                 await bump_quest(uid, "level", 0, absolute=level)
                 log_event("lvl", uid, f"به سطح {level} رسید (+{gained})", level=level)
             if gain and ch.get("apps"):  # a master: this fight's XP also feeds their apprentices (a marker, so nobody else pays a query)

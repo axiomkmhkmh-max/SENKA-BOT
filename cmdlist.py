@@ -37,6 +37,7 @@ CMD_EN = [
     ('division', 'Division, Espada rank or order'),
     ('hollow', 'Hollowfication ritual (become Visored)'),
     ('event', 'Current world event'),
+    ('race', 'Soul Rush race'),
     ('chronicle', 'World chronicle'),
     ('territory', 'Territories'),
     ('bounty', 'Bounty board'),
@@ -103,6 +104,7 @@ CMD_FA = [
     ('division', 'جوخه و مقام من'),
     ('hollow', 'هالوفیکیشن (ویزورد شدن)'),
     ('event', 'رویداد جهانی'),
+    ('race', 'مسابقه\u200cی روح'),
     ('chronicle', 'تاریخچه\u200cی جهان'),
     ('territory', 'قلمروها'),
     ('bounty', 'تابلوی باونتی'),
@@ -217,4 +219,4 @@ ADMIN_CMDS_FA = [
     ('rmadmin', 'مالک: حذف ادمین'),
 ]
 
-GROUP_CMDS = ("duel", "friendly", "boss", "help", "event", "chronicle")
+GROUP_CMDS = ("duel", "friendly", "boss", "help", "event", "race", "chronicle")

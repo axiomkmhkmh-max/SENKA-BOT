@@ -53,6 +53,17 @@ async def tick(bot):
         await handlers_world.announce_territories(bot, res["terr"])
     if res["season"]:
         await handlers_world.announce_season(bot, res["season"])
+    # ---- Soul Rush: automatic race event (start, expiry, announcements) ----
+    try:
+        import handlers_race
+        from service_race import tick as race_tick
+        rres = await race_tick()
+        if rres["started"]:
+            _bg_task(handlers_race.announce_race_start(bot, rres["started"]))  # all groups + every player: minutes of sending, so in the background
+        for rdoc in rres["ended"]:
+            _bg_task(handlers_race.announce_race_end(bot, rdoc))
+    except Exception:
+        log.exception("race tick failed")
     # ---- Battle Rank: crown the finished season's Kenpachi (once) ----
     if not await try_cooldown("br_crown", 300):
         from service_battlerank import crown_due

@@ -58,6 +58,13 @@ async def world_line(ctx, ch: dict) -> str:
     if ev:
         line += "\n" + ctx.t("wrd_event_line", ev=ev_name(ctx, ev["kind"]), p=fnum(min(100, ev["progress"] * 100 // max(1, ev["goal"])), L),
                              m=fnum(_mins(ev["end_at"] - time.time()), L))
+    try:  # Dec 1: the automatic race and the XP happy hour are always visible on the home panel
+        from handlers_race import happy_line, race_line
+        for extra in (await race_line(L), await happy_line(L)):
+            if extra:
+                line += "\n" + extra
+    except Exception:
+        pass
     return line
 
 

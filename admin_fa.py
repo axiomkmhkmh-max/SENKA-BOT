@@ -113,3 +113,15 @@ SETTING_FA = {
 
 def setting_label(key: str, fa: bool) -> str:
     return SETTING_FA.get(key, key) if fa else key
+
+
+SETTING_FA.update({
+    "battle_xp_boost": "ضریب تجربه‌ی همه‌ی نبردها (آپدیت ۱ دسامبر)", "dungeon_xp_boost": "ضریب اضافه‌ی تجربه‌ی دانجن",
+    "levelup_coin_base": "جایزه‌ی سکه‌ی لول‌آپ (پایه)", "levelup_coin_per_level": "جایزه‌ی سکه‌ی لول‌آپ (به ازای هر لول)",
+    "levelup_milestone_every": "صندوق نقطه‌عطف هر چند لول", "levelup_milestone_mult": "ضریب سکه‌ی صندوق نقطه‌عطف",
+    "happy_on": "ساعت طلایی تجربه روشن؟", "happy_start_hour": "شروع ساعت طلایی (ساعت ایران)", "happy_hours": "مدت ساعت طلایی (ساعت)",
+    "happy_mult": "ضریب ساعت طلایی", "happy_weekend_mult": "ضریب پنجشنبه و جمعه",
+    "race_on": "مسابقه‌ی روح روشن؟", "race_gap_minutes": "فاصله‌ی مسابقه‌ها (دقیقه)", "race_duration_minutes": "مدت مسابقه (دقیقه)",
+    "race_min_level": "حداقل لول مسابقه", "race_target_k": "ضریب هدف مسابقه", "race_part_share": "حداقل سهم هدف برای جایزه‌ی شرکت",
+    "race_first_gap_minutes": "تا اولین مسابقه بعد از راه‌اندازی (دقیقه)",
+})

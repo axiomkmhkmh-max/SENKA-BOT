@@ -59,6 +59,15 @@ GAME_DEFAULTS = {
     "pts_per_level": 2, "pts_every5": 0,  # stat points per level-up, and the extra point on every 5th level (was 3 + 1): 650 levels = 1298 points, so only ~4 stats can ever be maxed
     "xp_curve_k": 1.6,  # level-up difficulty (Pack 1: 2.5 -> 1.6, ~36% less XP per level): XP needed per level is multiplied by this (live: `set xp_curve_k 2.2`)
     "newbie_xp_level": 40, "newbie_xp_mult": 1.5,  # Pack 1: below this level every XP gain is x newbie_xp_mult (catch-up for new players)
+    # ---- Dec 1 mega update: much faster levelling (live-tunable from the admin panel) ----
+    "battle_xp_boost": 3.0,    # every fight win (wild, elite, boss, dungeon stage, war, duel) pays this many times the old XP
+    "dungeon_xp_boost": 1.5,   # extra on top for dungeon stages; the per-stage / final XP caps grow with battle_xp_boost x dungeon_xp_boost
+    "levelup_coin_base": 150, "levelup_coin_per_level": 12, "levelup_milestone_every": 10, "levelup_milestone_mult": 6,  # coins for every level gained; a bigger chest every Nth level
+    "happy_on": True, "happy_start_hour": 20, "happy_hours": 2, "happy_mult": 2.0,  # daily XP happy hour (Tehran time, UTC+3:30)
+    "happy_weekend_mult": 1.5,  # Thursday & Friday: all-day bonus (stacks by taking the larger of the two)
+    # ---- Soul Rush: the automatic race event (first to the target wins and the event ends by itself) ----
+    "race_on": True, "race_gap_minutes": 240, "race_duration_minutes": 90, "race_min_level": 5, "race_target_k": 1.0,
+    "race_part_share": 0.30, "race_first_gap_minutes": 20,
     "pvp_xp_mult": 1.5,    # Pack 1: a duel win pays this many PvE wins' worth of XP at the winner's level (was a flat 30 + 8/level)
     "pvp_loser_xp": 0.35,  # Pack 1: the loser of a counted duel gets this share of the winner's XP (a lost duel is no longer worth 0)
     "boss_min_minutes": 45, "boss_max_minutes": 60,  # gap between world bosses (was a fixed 120)

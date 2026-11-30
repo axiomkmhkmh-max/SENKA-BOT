@@ -63,6 +63,7 @@ RAW = {
     "division": ("div", "", ["وابستگی", "جوخه من", "مقام", "اسپادا", "division", "allegiance", "my division"]),
     "hollow": ("hlf", "", ["هالوفیکیشن", "ویزورد شدن", "ماسک هالو", "hollowfication", "become visored", "hollow mask"]),
     "event": ("evt", "", ["رویداد", "رویداد جهانی", "event", "world event"]),
+    "race": ("rce", "", ["مسابقه", "مسابقه روح", "مسابقه‌ی روح", "ریس", "soul rush", "race", "rush"]),
     "shop": ("shp", "0", ["فروشگاه", "اوراهارا", "فروشگاه اوراهارا", "urahara shop", "urahara", "npc shop"]),
     "listings": ("mkb", "0", ["بازار بازیکنان", "آگهی ها", "آگهی‌ها", "player market", "listings", "marketplace"]),
     "auction": ("mka", "0", ["حراج", "حراجی", "auction", "auctions", "bids"]),
@@ -108,7 +109,7 @@ RAW.update({
     "xgn": ("xgn", "", ["اکسکیوشن", "xcution", "گروه اکسکیوشن"]),
     "mnt": ("mnt", "", ["استاد", "شاگرد", "استاد و شاگرد", "استاد شاگرد", "mentor", "mentorship", "master", "apprentice"]),
 })
-GROUP_OK = {"soul", "duel", "duel_friendly", "boss", "battle", "kido", "help", "home", "chronicle", "commands", "event",
+GROUP_OK = {"soul", "duel", "duel_friendly", "boss", "battle", "kido", "help", "home", "chronicle", "commands", "event", "race",
             "bankai_word", "shikai_word", "mask_word", "bleach_status", "wanted_list", "espada_board"}
 _map: dict = {}
 _extra_at = 0.0
