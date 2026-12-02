@@ -19,7 +19,20 @@ from service_player import add_coins, get_char, today
 from ui import GREEN, RED, Out, action, chunk, head, nav
 
 PER = 6
-FILTERS = {"a": None, "w": ("weapon",), "e": ("armor", "accessory", "relic", "cosmetic"), "u": ("potion", "kido_card", "race_card", "ability_card", "book", "egg", "key", "material", "evolution", "quincy", "dungeon")}
+FILTERS = {"a": None, "w": ("weapon",), "g": ("armor",), "r": ("accessory",), "n": ("accessory",), "e": ("armor", "accessory", "relic", "cosmetic"), "u": ("potion", "kido_card", "race_card", "ability_card", "book", "egg", "key", "material", "evolution", "quincy", "dungeon")}
+SUBTYPE = {"r": "ring", "n": "necklace"}  # r = rings, n = necklaces: both are accessories, told apart by subtype
+BAG_RARS = {str(k): r for k, r in enumerate(RARITIES)}  # bag rarity filter: "0".."5" -> Common..Mythic ("" = every rarity)
+
+
+def _pass(i, flt, rar=""):
+    """Does item i pass the bag's type filter AND the rarity filter?"""
+    it = ALL[i]
+    cats = FILTERS.get(flt)
+    if cats and it["category"] not in cats:
+        return False
+    if flt in SUBTYPE and it.get("subtype") != SUBTYPE[flt]:
+        return False
+    return not rar or it.get("rarity") == BAG_RARS.get(rar)
 
 
 def _rk(i):
@@ -63,31 +76,39 @@ async def bag(ctx, arg):
         page = 0
     flt = (parts[1] if len(parts) > 1 and parts[1] else "a")
     srt = (parts[2] if len(parts) > 2 and parts[2] else "r")  # r = rarity (default), d = damage (weapons first)
+    rar = (parts[3] if len(parts) > 3 else "")  # rarity filter: "" = all, "0".."5" = Common..Mythic
     if flt not in FILTERS:
         flt = "a"
+    if rar not in BAG_RARS:
+        rar = ""
     inv = await inv_get(ctx.uid)
     ch = await get_char(ctx.uid)
-    cats = FILTERS.get(flt)
-    ids = [i for i, q in inv["items"].items() if q > 0 and i in ALL and (not cats or ALL[i]["category"] in cats)]
+    ids = [i for i, q in inv["items"].items() if q > 0 and i in ALL and _pass(i, flt, rar)]
     if srt == "d":
         ids.sort(key=lambda i: (-ALL[i].get("attack", 0), _rk(i), i))
     else:
         ids.sort(key=lambda i: (_rk(i), i))
     pages = max(1, math.ceil(len(ids) / PER))
     page = max(0, min(page, pages - 1))
-    back = f"{page}:{flt}:{srt}"  # the item card returns here, to the same page, filter and sort
+    back = f"{page}:{flt}:{srt}:{rar}"  # the item card returns here, to the same page, filter, sort and rarity
     rows = [[(f"{nm(i, L).replace('<', '').replace('>', '')} ×{inv['items'][i]}", "iv", f"{i}:{back}")]
             for i in ids[page * PER:(page + 1) * PER]]
-    fr = [((("• " if flt == k else "") + ctx.t("flt_" + k)), "bag", f"0:{k}:{srt}") for k in FILTERS]
-    rows.append(fr)
+    tf = [((("• " if flt == k else "") + ctx.t("flt_" + k)), "bag", f"0:{k}:{srt}:{rar}") for k in FILTERS]
+    rows.append(tf[:4])
+    rows.append(tf[4:])  # type filters in two rows: All / Blades / Armor / Rings, then Necklaces / Gear / Usable
+    # rarity filter row: tap a tier to show only it, tap it again (or "All") to clear; combines with the type filter above
+    rr = [(("• " if not rar else "") + ("🎚 همه" if L == "fa" else "🎚 All"), "bag", f"0:{flt}:{srt}:")]
+    for k, r in BAG_RARS.items():
+        rr.append(((("• " if rar == k else "") + RARITY_ICON[r]), "bag", f"0:{flt}:{srt}:{'' if rar == k else k}"))
+    rows.append(rr)
     if ids:
         sort_lbl = ("🔀 مرتب: آسیب" if srt != "d" else "🔀 مرتب: کمیاب‌ترین") if L == "fa" else ("🔀 Sort: damage" if srt != "d" else "🔀 Sort: rarity")
-        rows.append([(sort_lbl, "bag", f"{page}:{flt}:{'d' if srt != 'd' else 'r'}")])
+        rows.append([(sort_lbl, "bag", f"{page}:{flt}:{'d' if srt != 'd' else 'r'}:{rar}")])
     pg = []
     if page > 0:
-        pg.append(("◀️", "bag", f"{page - 1}:{flt}:{srt}"))
+        pg.append(("◀️", "bag", f"{page - 1}:{flt}:{srt}:{rar}"))
     if page < pages - 1:
-        pg.append(("▶️", "bag", f"{page + 1}:{flt}:{srt}"))
+        pg.append(("▶️", "bag", f"{page + 1}:{flt}:{srt}:{rar}"))
     if pg:
         rows.append(pg)
     if ids:
@@ -103,7 +124,11 @@ async def bag(ctx, arg):
     k = min(10, round(10 * used / capn))
     cap = f"<code>{'▰' * k}{'▱' * (10 - k)}</code> {fnum(used, L)}/{fnum(capn, L)}"
     body = ctx.t("bag_body", cap=cap, eq=eq, n=fnum(len(ids), L))
-    if not ids:
+    if rar:  # say which rarity is filtered
+        body += "\n" + ((f"🎚 فیلتر کمیابی: {RARITY_ICON[BAG_RARS[rar]]} {RAR_FA.get(BAG_RARS[rar], BAG_RARS[rar])}") if L == "fa" else f"🎚 Rarity filter: {RARITY_ICON[BAG_RARS[rar]]} {BAG_RARS[rar]}")
+    if not ids and (rar or flt != "a"):
+        body += "\n\n" + ("چیزی با این فیلتر توی کوله‌ات نیست." if L == "fa" else "Nothing in your bag matches this filter.")
+    elif not ids:
         body += "\n\n" + ("اینجا خالیه؛ از شکار و دانجن غنیمت جمع کن 🎒" if L == "fa" else "Empty for now. Loot something in Explore or Dungeons 🎒")
     return Out(head(ctx, "ttl_bag") + body, rows)
 
@@ -112,7 +137,7 @@ async def bag(ctx, arg):
 async def item_view(ctx, arg):
     # arg is "<item_id>" or "<item_id>:<page>:<filter>:<sort>" so Back returns to the same spot in the bag
     iid, _, back = (arg or "").partition(":")
-    back = back or "0:a:r"
+    back = back or "0:a:r:"
     inv = await inv_get(ctx.uid)
     qty = inv["items"].get(iid, 0)
     if iid not in ALL or qty <= 0:
@@ -223,8 +248,7 @@ RAR_FA = {"Common": "معمولی", "Uncommon": "غیرمعمول", "Rare": "ن�
 
 
 def _ids_for(inv, flt):
-    cats = FILTERS.get(flt)
-    return sorted([i for i, q in inv["items"].items() if q > 0 and i in ALL and (not cats or ALL[i]["category"] in cats)], key=lambda i: (_rk(i), i))
+    return sorted([i for i, q in inv["items"].items() if q > 0 and i in ALL and _pass(i, flt)], key=lambda i: (_rk(i), i))
 
 
 async def _sel_get(uid, inv):

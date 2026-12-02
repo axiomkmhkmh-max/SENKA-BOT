@@ -65,7 +65,7 @@ TEXT = {
  # items
  "cat_weapon": "Weapon", "cat_armor": "Armor", "cat_accessory": "Accessory", "cat_material": "Material", "cat_potion": "Potion", "cat_kido_card": "Kidō card", "cat_book": "Book",
  "cat_evolution": "Evolution", "cat_cosmetic": "Cosmetic", "cat_relic": "Relic", "cat_egg": "Egg", "cat_key": "Key", "cat_dungeon": "Dungeon special",
- "flt_a": "All", "flt_w": "Blades", "flt_e": "Gear", "flt_u": "Usable",
+ "flt_a": "All", "flt_w": "Blades", "flt_g": "Armor", "flt_r": "Rings", "flt_n": "Necklaces", "flt_e": "Gear", "flt_u": "Usable",
  "bag_body": "🎒 Slots {cap} | Items shown: {n}\n{eq}", "eq_ok": "✅ Ready for battle!", "eq_noequip": "That can't be equipped.", "eq_level": "Your level is too low.", "eq_already": "Already equipped.", "eq_missing": "You don't have it.", "eq_retry": "Try again.",
  "ueq_empty": "Nothing equipped.", "ueq_full": "Bag is full.", "ueq_retry": "Try again.",
  "us_ok": "Used! ({n})", "us_nouse": "Use this in battle or it has no direct use.", "us_level": "Needs level {n}.", "us_known": "You already know it.", "us_busy": "You can't rebirth your zanpakuto during a battle.", "us_noweapon": "Equip the blade you want first, then use the seal.", "us_missing": "You don't have it.", "us_petfull": "Your companions are full (12). Release one in the companion panel to make room.",
