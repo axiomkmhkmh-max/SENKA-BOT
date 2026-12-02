@@ -19,7 +19,7 @@ from service_player import add_coins, get_char, today
 from ui import GREEN, RED, Out, action, chunk, head, nav
 
 PER = 6
-FILTERS = {"a": None, "w": ("weapon",), "g": ("armor",), "r": ("accessory",), "n": ("accessory",), "e": ("armor", "accessory", "relic", "cosmetic"), "u": ("potion", "kido_card", "race_card", "ability_card", "book", "egg", "key", "material", "evolution", "quincy", "dungeon")}
+FILTERS = {"a": None, "g": ("armor",), "r": ("accessory",), "n": ("accessory",), "e": ("armor", "accessory", "relic", "cosmetic"), "u": ("potion", "kido_card", "race_card", "ability_card", "book", "egg", "key", "material", "evolution", "quincy", "dungeon")}
 SUBTYPE = {"r": "ring", "n": "necklace"}  # r = rings, n = necklaces: both are accessories, told apart by subtype
 BAG_RARS = {str(k): r for k, r in enumerate(RARITIES)}  # bag rarity filter: "0".."5" -> Common..Mythic ("" = every rarity)
 
@@ -94,8 +94,8 @@ async def bag(ctx, arg):
     rows = [[(f"{nm(i, L).replace('<', '').replace('>', '')} ×{inv['items'][i]}", "iv", f"{i}:{back}")]
             for i in ids[page * PER:(page + 1) * PER]]
     tf = [((("• " if flt == k else "") + ctx.t("flt_" + k)), "bag", f"0:{k}:{srt}:{rar}") for k in FILTERS]
-    rows.append(tf[:4])
-    rows.append(tf[4:])  # type filters in two rows: All / Blades / Armor / Rings, then Necklaces / Gear / Usable
+    rows.append(tf[:3])
+    rows.append(tf[3:])  # type filters in two rows: All / Armor / Rings, then Necklaces / Gear / Usable
     # rarity filter row: tap a tier to show only it, tap it again (or "All") to clear; combines with the type filter above
     rr = [(("• " if not rar else "") + ("🎚 همه" if L == "fa" else "🎚 All"), "bag", f"0:{flt}:{srt}:")]
     for k, r in BAG_RARS.items():
@@ -243,7 +243,7 @@ async def sell_npc(ctx, arg):
 # ---- multi-select remove -------------------------------------------------------------------
 # Selection lives in Mongo (collection "bag_sel", one doc per player) because callback_data is capped at 64 bytes.
 # One unit is removed per selected item. Every removal goes through a confirmation screen.
-SEL_MAX = 40
+SEL_MAX = 200  # items per select-mode batch (was 40)
 RAR_FA = {"Common": "معمولی", "Uncommon": "غیرمعمول", "Rare": "نادر", "Epic": "حماسی", "Legendary": "افسانه‌ای", "Mythic": "اساطیری"}
 
 
