@@ -59,7 +59,7 @@ async def war_status(uid: int) -> dict:
     pts, act = w.get("pts") or {}, w.get("act") or {}
     side = m["side"] if m else None
     return {"ev": ev, "war": w, "me": m, "side": side, "auto": auto_side(ev["kind"], ch.get("race")), "shares": shares(pts, act),
-            "rally": {s: rally(s, pts, act) for s in ("a", "b")}, "left": max(0, WAR_FIGHT_CAP - int((m or {}).get("f", 0))),
+            "rally": {s: rally(s, pts, act) for s in ("a", "b")}, "left": (max(0, WAR_FIGHT_CAP - int((m or {}).get("f", 0))) if WAR_FIGHT_CAP else 10 ** 9),
             "general": general_of(faction_of(ev["kind"], other(side)), int(ch["level"])) if side else None,
             "gen_ready": bool(m) and int(m.get("w", 0)) >= GENERAL_UNLOCK_WINS and not m.get("g"),
             "gen_done": bool(m and m.get("g")), "level": int(ch["level"])}
@@ -143,7 +143,7 @@ async def war_fight(uid: int, kind: str, lang: str):
         r = await col("war_members").update_one({"_id": m["_id"], "g": False}, {"$set": {"g": True}})
         if not r.modified_count:
             return "done", None
-    r = await col("war_members").update_one({"_id": m["_id"], "f": {"$lt": WAR_FIGHT_CAP}},
+    r = await col("war_members").update_one({"_id": m["_id"], **({"f": {"$lt": WAR_FIGHT_CAP}} if WAR_FIGHT_CAP else {})},
                                             {"$inc": {"f": 1}, "$set": {"lvl": level, "name": ch["name"]}})
     if not r.modified_count:
         if kind == "general":  # the general's chance is not lost to a full fight count

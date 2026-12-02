@@ -1583,7 +1583,7 @@ def _do_action(state, action, rng, max_turns=MAX_TURNS):
             if HADO_FLOOR > 0:  # armour comes off AFTER the multipliers, so a low spell (Shō) or a low Kidō stat hit weaker than a plain
                 # attack even with the chant. Now a Hadō is never worse than an attack, and the chant keeps its x1.6 on top of that
                 dmg = max(dmg, int(_atk_reference(state, side) * HADO_FLOOR * (CHANT_HADO if chanted else 1.0)))
-            if not o.get("wild"):  # one Hadō may never delete more than this share of a player-like foe (the 57K one-shot)
+            if not o.get("wild") and not state.get("war_free"):  # (war: no cap) one Hadō may never delete more than this share of a player-like foe (the 57K one-shot)
                 dmg = min(dmg, max(1, int(o["max_hp"] * HADO_HIT_CAP)))
             if f.get("duel") and o.get("duel"):  # duel band: a Hadō is worth lo..hi plain attacks of its caster (chant x CHANT_HADO on top),
                 ref = _atk_reference(state, side) * (CHANT_HADO if chanted else 1.0)  # so Kidō and sword builds fight on equal terms

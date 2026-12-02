@@ -605,7 +605,9 @@ async def pve_start(uid: int, lang: str, scale: float = 1.0, dungeon: dict = Non
                 lvl = int(tch["level"])
                 shadow = True
     # a shadow is a real player's copy, so the fight follows duel rules (race balance of duels, Konpaku lives on both sides)
-    state = E.new_state(player, foe, rng, pvp=shadow)
+    state = E.new_state(player, foe, rng, pvp=shadow, duel_rules=False if war else None)  # war: plain damage rules, no duel caps
+    if war:
+        state["war_free"] = True  # Hadō and sword blows are not capped on the battlefield
     if dungeon and dungeon.get("final_judgment"):
         stage = int(dungeon.get("stage", 1))
         state["final_judgment"] = {"stage": stage, "phases": 5 if stage in (8, 10) else 1, "phase": 1}

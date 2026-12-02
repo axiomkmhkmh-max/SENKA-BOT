@@ -138,7 +138,7 @@ OFFICER_CHANCE = 0.20           # an enemy soldier is sometimes an officer: stro
 OFFICER_SCALE = 1.35
 GENERAL_SCALE = 2.4
 GENERAL_UNLOCK_WINS = 5         # the general challenges you after this many wins in the war (once per war)
-WAR_FIGHT_CAP = 40              # battlefield fights per player per war
+WAR_FIGHT_CAP = 0               # battlefield fights per player per war (0 = no limit)
 SHADOW_WINDOWS = (5, 10, 18)    # level windows tried in order when looking for an enemy shadow
 SHADOW_REPEAT = (1.0, 0.5, 0.0)  # points for the 1st, 2nd, 3rd+ win against the same shadow in one war
 SHADOW_DEF_CAP = 15             # points a player's shadow can earn for its side by defending, per war

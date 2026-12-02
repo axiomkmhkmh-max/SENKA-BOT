@@ -82,7 +82,8 @@ async def war_panel(ctx, arg):
         my = m["side"]
         lines += ["", _T(L, f"🫡 تو: {side_name(kind, my, L)} · امتیاز {fnum(m.get('p', 0), L)} · برد {fnum(m.get('w', 0), L)} · دفاع سایه {fnum(m.get('d', 0), L)}",
                          f"🫡 You: {side_name(kind, my, L)} · {m.get('p', 0)} points · {m.get('w', 0)} wins · shadow defence {m.get('d', 0)}"),
-                  _T(L, f"🎟 نبرد باقی‌مانده: {fnum(s['left'], L)}/{fnum(WAR_FIGHT_CAP, L)}", f"🎟 Fights left: {s['left']}/{WAR_FIGHT_CAP}")]
+                  (_T(L, f"🎟 نبرد باقی‌مانده: {fnum(s['left'], L)}/{fnum(WAR_FIGHT_CAP, L)}", f"🎟 Fights left: {s['left']}/{WAR_FIGHT_CAP}")
+                   if WAR_FIGHT_CAP else _T(L, "🎟 نبرد: بدون محدودیت", "🎟 Fights: unlimited"))]
         foe = faction_of(kind, other(my))
         if s["left"] > 0:
             rows.append([(_T(L, f"🗡 سرباز {fac_name(foe, L, False)} (+{fnum(WAR_PTS['npc'], L)})", f"🗡 {fac_name(foe, L, False)} soldier (+{WAR_PTS['npc']})"), "wf", "npc")])
