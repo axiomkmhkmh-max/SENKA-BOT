@@ -64,6 +64,17 @@ async def tick(bot):
             _bg_task(handlers_race.announce_race_end(bot, rdoc))
     except Exception:
         log.exception("race tick failed")
+    # ---- Abyss Raid: expiry + announcements ----
+    try:
+        import handlers_abyss
+        from service_abyss import tick as abyss_tick
+        ares = await abyss_tick()
+        for adoc in ares["dead"]:
+            _bg_task(handlers_abyss.announce_abyss(bot, adoc, True))
+        for adoc in ares["expired"]:
+            _bg_task(handlers_abyss.announce_abyss(bot, adoc, False))
+    except Exception:
+        log.exception("abyss tick failed")
     # ---- Battle Rank: crown the finished season's Kenpachi (once) ----
     if not await try_cooldown("br_crown", 300):
         from service_battlerank import crown_due

@@ -63,6 +63,7 @@ RAW = {
     "division": ("div", "", ["وابستگی", "جوخه من", "مقام", "اسپادا", "division", "allegiance", "my division"]),
     "hollow": ("hlf", "", ["هالوفیکیشن", "ویزورد شدن", "ماسک هالو", "hollowfication", "become visored", "hollow mask"]),
     "event": ("evt", "", ["رویداد", "رویداد جهانی", "event", "world event"]),
+    "abyss": ("abr", "", ["رید ورطه", "رید بزرگ", "ورطه", "رید غول", "abyss raid", "abyss", "big raid"]),
     "race": ("rce", "", ["مسابقه", "مسابقه روح", "مسابقه‌ی روح", "ریس", "soul rush", "race", "rush"]),
     "shop": ("shp", "0", ["فروشگاه", "اوراهارا", "فروشگاه اوراهارا", "urahara shop", "urahara", "npc shop"]),
     "listings": ("mkb", "0", ["بازار بازیکنان", "آگهی ها", "آگهی‌ها", "player market", "listings", "marketplace"]),

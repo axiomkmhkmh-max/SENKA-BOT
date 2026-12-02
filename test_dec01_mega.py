@@ -92,6 +92,8 @@ class FakeCol:
         return Cursor([d for d in self.docs if _match(d, q or {})])
 
     async def insert_one(self, doc):
+        if "_id" in doc and self._find({"_id": doc["_id"]}):
+            raise sys.modules["pymongo.errors"].DuplicateKeyError("duplicate _id")
         self.docs.append(copy.deepcopy(doc))
 
     def _apply(self, d, upd):

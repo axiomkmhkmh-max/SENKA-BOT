@@ -39,7 +39,7 @@ FA = {
     "mg_soc_body": "رتبه‌بندی و جوخه.", "mg_fun_body": "جایزه‌ی روزانه، چرخ شانس و مینی‌گیم.",
     "home_tip": "👉 <b>شروع:</b> «شکار» را بزن تا ماجرا پیدا کنی، «نبرد» برای جنگیدن و تجربه. با هر پیروزی قوی‌تر می‌شوی؛ بقیه‌ی بخش‌ها زیر «➕ بیشتر» است.",
     # ---- menu / titles / buttons ----
-    "m_rce": "🏁 مسابقه‌ی روح", "ttl_rce": "مسابقه‌ی روح", "m_twr": "🗼 برج روح", "m_dsp": "🧭 اعزام", "m_whl": "🎡 چرخ اوراهارا", "m_sat": "🎖️ درجه‌ی گوتی", "m_inr": "🌌 دنیای درون",
+    "m_abr": "🕳️ رید ورطه", "ttl_abr": "رید ورطه", "m_rce": "🏁 مسابقه‌ی روح", "ttl_rce": "مسابقه‌ی روح", "m_twr": "🗼 برج روح", "m_dsp": "🧭 اعزام", "m_whl": "🎡 چرخ اوراهارا", "m_sat": "🎖️ درجه‌ی گوتی", "m_inr": "🌌 دنیای درون",
     "ttl_twr": "برج روح", "ttl_dsp": "اعزام", "ttl_whl": "چرخ شانس اوراهارا", "ttl_sat": "درجه‌ی گوتی", "ttl_inr": "دنیای درون",
     "b_tgo": "🗼 صعود", "b_tlb": "🏅 رتبه‌ی این هفته", "b_dclaim": "🎁 دریافت جایزه", "b_dsend": "➕ اعزام کاراکتر",
     "b_spin_free": "🎡 چرخش رایگان", "b_spin_paid": "🎡 چرخش ({cost} 🪙)", "b_sclaim": "🎁 جایزه‌ی ارتقا", "b_inr_again": "🌌 دیدار بعدی",
@@ -120,7 +120,7 @@ EN = {
     "mg_adv_body": "Places to explore and fight.", "mg_grow_body": "Get stronger: summon, craft, companions and rank.",
     "mg_soc_body": "Leaderboards and your squad.", "mg_fun_body": "Daily reward, the wheel and mini-games.",
     "home_tip": "👉 <b>Start here:</b> tap “Explore” to find adventure and “Battle” to fight for XP. Everything else is under “➕ More”.",
-    "m_rce": "🏁 Soul Rush", "ttl_rce": "Soul Rush", "m_twr": "🗼 Soul Tower", "m_dsp": "🧭 Dispatch", "m_whl": "🎡 Urahara's Wheel", "m_sat": "🎖️ Gotei Seat", "m_inr": "🌌 Inner World",
+    "m_abr": "🕳️ Abyss Raid", "ttl_abr": "Abyss Raid", "m_rce": "🏁 Soul Rush", "ttl_rce": "Soul Rush", "m_twr": "🗼 Soul Tower", "m_dsp": "🧭 Dispatch", "m_whl": "🎡 Urahara's Wheel", "m_sat": "🎖️ Gotei Seat", "m_inr": "🌌 Inner World",
     "ttl_twr": "Soul Tower", "ttl_dsp": "Dispatch", "ttl_whl": "Urahara's Wheel", "ttl_sat": "Gotei Seat", "ttl_inr": "Inner World",
     "b_tgo": "🗼 Ascend", "b_tlb": "🏅 This week's ranking", "b_dclaim": "🎁 Collect rewards", "b_dsend": "➕ Send a character",
     "b_spin_free": "🎡 Free spin", "b_spin_paid": "🎡 Spin ({cost} 🪙)", "b_sclaim": "🎁 Promotion reward", "b_inr_again": "🌌 Next visit",

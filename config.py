@@ -66,6 +66,7 @@ GAME_DEFAULTS = {
     "happy_on": True, "happy_start_hour": 20, "happy_hours": 2, "happy_mult": 2.0,  # daily XP happy hour (Tehran time, UTC+3:30)
     "happy_weekend_mult": 1.5,  # Thursday & Friday: all-day bonus (stacks by taking the larger of the two)
     # ---- Soul Rush: the automatic race event (first to the target wins and the event ends by itself) ----
+    "abyss_on": True, "abyss_dmg_k": 150.0, "abyss_hado_k": 60.0, "abyss_hp_k": 1.0, "abyss_hours": 72, "abyss_daily_entries": 2, "abyss_min_level_k": 1.0,
     "race_on": True, "race_gap_minutes": 240, "race_duration_minutes": 90, "race_min_level": 5, "race_target_k": 1.0,
     "race_part_share": 0.30, "race_first_gap_minutes": 20,
     "pvp_xp_mult": 1.5,    # Pack 1: a duel win pays this many PvE wins' worth of XP at the winner's level (was a flat 30 + 8/level)

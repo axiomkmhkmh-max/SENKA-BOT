@@ -239,7 +239,7 @@ async def build_player(ch: dict, name: str = None):
             bak.add(int(spell_id.replace("bakudo", "")))
         elif spell["type"] == "Kaidō":
             kaido.add(spell_id)
-    combat_kido = {"had": sorted(had), "bak": sorted(bak), "kaido": sorted(kaido)}
+    combat_kido = {"had": sorted(had), "bak": sorted(bak), "kaido": sorted(kaido), "awake": sorted(int(x) for x in (ch.get("awakened") or []))}
     # Bleach feel: the race's signature move, and the real technique name of a released blade (see data_bleachfx)
     from data_bleachfx import sig_for
     released = zstate.get("shikai") or zstate.get("bankai")

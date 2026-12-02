@@ -78,7 +78,7 @@ def new_fighter(name, level, stats, max_hp, max_re, weapon, armor=0, mods=None, 
             "re": int(max_re), "max_re": int(max_re), "weapon": {"attack": w.get("attack", 3), "crit": w.get("crit", 0.0),
             "element": element or w.get("element", "light"), "skills": list(w.get("skills", [])),
             "type": w.get("weapon_type", "melee"), "reach": reach_for(w.get("weapon_type", "melee"), w.get("reach"))}, "armor": armor, "mods": dict(mods or {}),
-            "kido": {"had": list((kido or {}).get("had", [1])), "bak": list((kido or {}).get("bak", [1]))},
+            "kido": {"had": list((kido or {}).get("had", [1])), "bak": list((kido or {}).get("bak", [1])), "awake": list((kido or {}).get("awake", []))},
             "race": race, "ai": ai, "zmult": zmult, "fx": [], "guard": False, "shield": 0, "luck": luck,
             "form": {"on": 0, "mult": 1.0, "left": 0, "fat": 0, "used": [0, 0], "fx": None},
             "sig": sig, "mv": mv, "gen": gen, "bt": bt, "x": _new_x()}
@@ -1570,6 +1570,9 @@ def _do_action(state, action, rng, max_turns=MAX_TURNS):
         else:
             # hadō power: kidō stat and level set the base, the spell number scales it, the spell's own factor shapes it
             raw = (eff(f, "kido") * 1.1 + f["level"] * HADO_LEVEL_W) * KD.hado_factor(n) * AB.lv_k(int((f.get("klv") or {}).get("had", 1))) * f["mods"].get("kido", 1.0) * rng.uniform(0.9, 1.1) * P["mult"] * HADO_DMG_K
+            if n in (f["kido"].get("awake") or ()):  # Hadō Awakening (Abyss Raid quest): the awakened spell hits harder everywhere
+                from data_abyss import awake_mult
+                raw *= awake_mult(f["kido"]["awake"], n)
             chanted = bool(_x(f)["chant"])
             if chanted:  # the incantation is spent: full-power spell
                 raw *= CHANT_HADO

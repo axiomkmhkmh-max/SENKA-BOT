@@ -121,6 +121,8 @@ SETTING_FA.update({
     "levelup_milestone_every": "صندوق نقطه‌عطف هر چند لول", "levelup_milestone_mult": "ضریب سکه‌ی صندوق نقطه‌عطف",
     "happy_on": "ساعت طلایی تجربه روشن؟", "happy_start_hour": "شروع ساعت طلایی (ساعت ایران)", "happy_hours": "مدت ساعت طلایی (ساعت)",
     "happy_mult": "ضریب ساعت طلایی", "happy_weekend_mult": "ضریب پنجشنبه و جمعه",
+    "abyss_on": "رید ورطه روشن؟", "abyss_dmg_k": "ضریب آسیب ضربه‌ی رید", "abyss_hado_k": "ضریب آسیب هادو در رید", "abyss_hp_k": "ضریب جان غول رید",
+    "abyss_hours": "مدت رید (ساعت)", "abyss_daily_entries": "تعداد باز کردن رید در روز", "abyss_min_level_k": "ضریب حداقل لول رید",
     "race_on": "مسابقه‌ی روح روشن؟", "race_gap_minutes": "فاصله‌ی مسابقه‌ها (دقیقه)", "race_duration_minutes": "مدت مسابقه (دقیقه)",
     "race_min_level": "حداقل لول مسابقه", "race_target_k": "ضریب هدف مسابقه", "race_part_share": "حداقل سهم هدف برای جایزه‌ی شرکت",
     "race_first_gap_minutes": "تا اولین مسابقه بعد از راه‌اندازی (دقیقه)",
