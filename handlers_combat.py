@@ -477,6 +477,8 @@ async def _pve_result(ctx, doc, ev, o):
                      else f"🎒 Bag full! «{nm(o['drop_full'], L)}» dropped but there was no room. Free some slots.")
     if o.get("evo"):
         lines.append(ctx.t("evo_done", title=o["evo"]["title_fa" if L == "fa" else "title_en"]))
+    if o.get("awk"):
+        lines.append((f"🌌 بیداری نژاد کامل شد: <b>{o['awk']['title_fa']}</b>!" if L == "fa" else f"🌌 Race awakening complete: <b>{o['awk']['title_en']}</b>!"))
     terr = o.get("terr")
     if terr:
         lines.append(ctx.t("ter_got_mine", c=fnum(terr["coins"], L), x=fnum(terr["xp"], L)) if terr.get("mine") else ctx.t("ter_got_tax", n=fnum(terr["tax"], L)))

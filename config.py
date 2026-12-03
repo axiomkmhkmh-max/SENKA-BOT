@@ -44,7 +44,7 @@ settings = Settings()
 GAME_DEFAULTS = {
     "butterfly_on": 1, "butterfly_cooldown": 1800, "herald_window": 600,  # Hell Butterfly, Hollow Herald countdown (seconds)
     "maintenance": False,
-    "xp_rate": 1.0, "coin_rate": 1.0, "drop_rate": 1.0,
+    "xp_rate": 1.0, "coin_rate": 1.0, "drop_rate": 1.0, "pve_drop_chance": 0.45, "evo_drop_pct": 0.07, "evo_drop_elite": 0.30,
     "div_min_level": 10, "div_change_cost": 3000, "div_k": 1.0,  # allegiance: min level, change price, bonus strength
     "hlf_min_level": 40, "hlf_cost": 15000, "hlf_chance": 0.65,  # Hollowfication ritual (Shinigami -> Visored)
     # world boss feel: bigger numbers, team combos and signature strikes (all live-tunable)
@@ -66,7 +66,7 @@ GAME_DEFAULTS = {
     "happy_on": True, "happy_start_hour": 20, "happy_hours": 2, "happy_mult": 2.0,  # daily XP happy hour (Tehran time, UTC+3:30)
     "happy_weekend_mult": 1.5,  # Thursday & Friday: all-day bonus (stacks by taking the larger of the two)
     # ---- Soul Rush: the automatic race event (first to the target wins and the event ends by itself) ----
-    "abyss_on": True, "abyss_dmg_k": 150.0, "abyss_hado_k": 60.0, "abyss_hp_k": 1.0, "abyss_hours": 72, "abyss_daily_entries": 2, "abyss_min_level_k": 1.0,
+    "abyss_on": True, "abyss_dmg_k": 150.0, "abyss_hado_k": 60.0, "abyss_hp_k": 1.0, "abyss_hours": 72, "abyss_solo_k": 1.10, "abyss_daily_entries": 2, "abyss_min_level_k": 1.0,
     "race_on": True, "race_gap_minutes": 240, "race_duration_minutes": 90, "race_min_level": 5, "race_target_k": 1.0,
     "race_part_share": 0.30, "race_first_gap_minutes": 20,
     "pvp_xp_mult": 1.5,    # Pack 1: a duel win pays this many PvE wins' worth of XP at the winner's level (was a flat 30 + 8/level)
@@ -125,7 +125,7 @@ GAME_DEFAULTS = {
     "bounty_daily_claims": 3, "bounty_min_level": 15, "presence_minutes": 30,
     # ---- seasons ----------------------------------------------------------------------------
     # ---- retention loops (tower / chain / dispatch / wheel / inner world) -------------------------
-    "tower_energy": 10, "tower_daily_floors": 30, "tower_heal": 0.20,
+    "tower_energy": 10, "tower_daily_floors": 30, "tower_heal": 0.20, "tower_reset_days": 30,
     "raid_min_msgs": 35, "raid_cooldown": 1800, "raid_ttl": 900, "raid_hp": 4000, "raid_menos_chance": 0.2, "raid_menos_mult": 4,
     "raid_daily_cap": 8, "raid_min_level": 3, "raid_strike_cd": 12, "raid_dmg_k": 1.0,
     # --- NEW BLEACH VIRAL SYSTEM ---
@@ -152,7 +152,7 @@ GAME_DEFAULTS = {
     "katana_chance_leg": 0.06, "katana_chance_myth": 0.15, "katana_chance_legacy": 0.35,  # ... or one free colour for the race weapon
     # ---- group drops, Soul Artifacts, Artifact Exchange, log channel -------------------------------
     "drop_enabled": True, "drop_min_msgs": 30, "drop_min_users": 3, "drop_chance": 0.6, "drop_cooldown_minutes": 60,
-    "drop_ttl_seconds": 180, "drop_daily_per_user": 6, "drop_min_level": 3, "drop_artifact_chance": 0.12, "drop_art_pity_hours": 6,
+    "drop_ttl_seconds": 180, "drop_daily_per_user": 6, "drop_min_level": 3, "drop_artifact_chance": 0.18, "drop_art_pity_hours": 6,
     "drop_player_enabled": True, "drop_player_min_level": 10, "drop_player_min_age_hours": 24, "drop_player_cooldown": 3600,
     "drop_player_daily": 3, "drop_pair_daily": 2,
     "art_k": 1.0, "art_fee": 0.10, "art_price_min": 2000, "art_price_max": 10000000, "art_list_hours": 72,

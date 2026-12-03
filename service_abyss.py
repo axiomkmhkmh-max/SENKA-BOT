@@ -145,6 +145,9 @@ async def act(uid: int, kind: str):
         dmg = hado_damage(soft_stat((ch.get("stats") or {}).get("kido", 0)), int(ch["level"]), n, float(st.get("abyss_hado_k", 60.0)), frac,
                           awake_mult(ch.get("awakened"), n))
         info["n"] = n
+    if not doc.get("open") or len(doc.get("mem") or {}) <= 1:  # a solo raid hits a little harder (live key abyss_solo_k)
+        dmg = max(1, int(dmg * float(st.get("abyss_solo_k", 1.10))))
+        info["solo"] = True
     info["dmg"] = dmg
     new = after_use(mem, now, ck)
     tk = "t" if kind == "hit" else "ht"

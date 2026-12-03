@@ -8,7 +8,7 @@ from datetime import datetime, timedelta, timezone
 from pymongo.errors import DuplicateKeyError
 
 from data_chars import CHAR_BY_ID
-from data_extras import INNER, MISSIONS, RARITY_MULT, SEATS, TOWER_BOSS_EVERY, WHEEL, seat_index
+from data_extras import tower_season, INNER, MISSIONS, RARITY_MULT, SEATS, TOWER_BOSS_EVERY, WHEEL, seat_index
 from data_items import ALL
 from data_weapons import RARITIES
 from database import bump_counter, col, counter_get, game_settings, try_cooldown
@@ -59,14 +59,34 @@ def tower_checkpoint(best: int) -> int:
 
 async def tower_info(uid: int) -> dict:
     ch = await get_char(uid)
-    t = ch.get("tower") or {}
     st = await game_settings()
+    season, left_days = tower_season(st)
+    t = ch.get("tower") or {}
+    if season and int(t.get("season", -1)) != season:
+        # a new tower season: the climb starts again from floor 1, so the milestone chests can be earned again.
+        # The all-time record is kept (tower.best_all); a character with no season yet only gets stamped.
+        upd = {"tower.season": season}
+        if t.get("season") is not None and int(t.get("best", 0)) > 0:
+            upd.update({"tower.best_all": max(int(t.get("best_all", 0)), int(t.get("best", 0))), "tower.best": 0})
+        await col("characters").update_one({"user_id": uid}, {"$set": upd, "$unset": {"tower.saved": ""}} if "tower.best" in upd else {"$set": upd})
+        ch = await get_char(uid)
+        t = ch.get("tower") or {}
     wk = t.get("wk_best", 0) if t.get("wk") == week() else 0
     best = int(t.get("best", 0))
     saved = int(t.get("saved", 0) or 0)  # a registered floor (never beyond the next unreached one)
     start = saved if 1 <= saved <= best + 1 else tower_checkpoint(best)
     return {"best": best, "wk": wk, "start": start, "left": 0, "cap": 0,  # no daily floor cap any more
-            "cost": int(st["tower_energy"])}
+            "cost": int(st["tower_energy"]), "season_left": left_days, "best_all": max(int(t.get("best_all", 0)), best)}
+
+
+async def tower_reset_start(uid: int) -> bool:
+    """Option: start the next climb from floor 1 (refused while a tower fight is open). The record is kept."""
+    from service_combat import active_pve
+    cur = await active_pve(uid)
+    if cur and (cur.get("dungeon") or {}).get("tower"):
+        return False
+    await col("characters").update_one({"user_id": uid}, {"$set": {"tower.saved": 1}})
+    return True
 
 
 async def tower_start(uid: int, lang: str):

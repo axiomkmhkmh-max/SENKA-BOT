@@ -43,6 +43,7 @@ async def race_panel(ctx, arg):
         names = ("، " if L == "fa" else ", ").join(tech_name(t, L) for t in techs.values())
         lines.append(("\n✨ تکنیک‌های نژادت (همه از لِوِل ۱ باز): " if L == "fa" else "\n✨ Your race techniques (all open from level 1): ") + names)
     rows = [[(ctx.t("b_evo_open"), "evo", "")]] if cur < len(EVO_PATHS[ch["race"]]) - 1 else []
+    rows.append([("🌌 بیداری نژاد" if L == "fa" else "🌌 Race Awakening", "awk", "")])
     rows.append(nav(ctx))
     return Out(head(ctx, "ttl_race_path") + "\n".join(lines), rows)
 

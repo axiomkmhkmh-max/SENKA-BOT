@@ -142,3 +142,15 @@ INNER = [
      "a": ("قبول", "Accept", "ضربه‌های سبک رد و بدل می‌شود. مهارتت صیقل می‌خورد.", "Light blows trade; your skill sharpens.", {"bond": 15, "xp": 1.2}),
      "b": ("فقط تماشا", "Just watch", "از او چیزهایی یاد می‌گیری.", "You learn simply from watching.", {"bond": 20})},
 ]
+
+
+import time  # noqa: E402
+
+
+def tower_season(st: dict, now: float = None) -> tuple:
+    """(season number, days left). tower_reset_days = 0 turns the periodic reset off."""
+    days = int(st.get("tower_reset_days", 30) or 0)
+    if days <= 0:
+        return 0, 0
+    d = int((time.time() if now is None else now) // 86400)
+    return d // days, days - d % days

@@ -46,6 +46,15 @@ BLADE_STAGES = {
 }
 
 
+# Weak blades were barely better than a plain sword (Shikai +2%, Bankai +0%). Every blade now has a floor, so releasing any
+# blade is worth it; the signature blades above the floor keep their own numbers (Zanka no Tachi stays the strongest Bankai).
+SHIKAI_FLOOR, BANKAI_FLOOR = 0.06, 0.09
+for _b in BLADE_STAGES.values():
+    _b["shikai_bonus"] = max(_b.get("shikai_bonus", 0.0), SHIKAI_FLOOR)
+    if "bankai" in _b:
+        _b["bankai_bonus"] = max(_b.get("bankai_bonus", 0.0), BANKAI_FLOOR)
+
+
 def stage_name(blade_id, stage, lang):
     """Display name of a release stage ('shikai' or 'bankai'), or None for blades without a custom stage."""
     s = BLADE_STAGES.get(blade_id)
@@ -168,6 +177,18 @@ BANKAI_SCENE = {
         "🩸 دروازه‌ی کانون باز شد؛ هر چی شکسته بود دوباره ساخته شد و {d} فقط تماشا کرد!",
         "🩸 The gate of Kannon opens; everything broken is made anew while {d} can only watch!"),
 }
+# Dec 3: the seven blades that still used the generic line now have their own Bankai scene (kyoka and the others already had one)
+BANKAI_SCENE.update({
+    "ruri_iro_kujaku": ("🔥 بال‌های آتشین طاووس از هم باز شد؛ آسمان نارنجی شد و {d} در میان شعله‌ها گم شد!", "🔥 The fire peacock spreads its wings; the sky turns orange and {d} is lost in the flames!"),
+    "haineko": ("🌫 ابری از خاکستر همه‌جا را بلعید؛ {d} نه می‌بیند و نه نفس می‌کشد و تیغ هر لحظه نزدیک‌تر می‌شود!", "🌫 A cloud of ash swallows everything; {d} can neither see nor breathe, and the blade comes closer every heartbeat!"),
+    "nejibana": ("🌊 دریا و آسمان در هم پیچید؛ گردابِ نجی‌بانا {d} را به مرکز خودش می‌کشد!", "🌊 Sea and sky twist together; Nejibana's maelstrom drags {d} into its heart!"),
+    "tachikaze": ("🌪 باد برنده پیچید و زمین را شخم زد؛ {d} زیر توفانِ تاچیکازه جایی برای فرار ندارد!", "🌪 A razor wind rips the ground open; {d} has nowhere to run beneath Tachikaze's storm!"),
+    "tengumaru": ("💨 تنگومارو بال گشود؛ تندبادی که کوه را می‌شکافد {d} را به دیوار می‌کوبد!", "💨 Tengumaru spreads its wings; a gale that splits mountains hurls {d} into the wall!"),
+    "haguro_tonbo": ("🪽 هزار بال تیغ‌مانند در هوا لرزید؛ رقص سنجاقک شروع شد و {d} دیگر نمی‌تواند ردش را بگیرد!", "🪽 A thousand blade-wings shiver in the air; the dragonfly dance begins and {d} can no longer follow it!"),
+    "kubikiri_orochi": ("🐍 هشت سر مار از دل تاریکی بیرون زد؛ اوروچی گردن‌زن نفس {d} را می‌شمرد!", "🐍 Eight serpent heads rise from the dark; the beheading Orochi counts {d}'s breaths!"),
+})
+
+
 BANKAI_GENERIC = [
     ("⚡ ریاتسوی {a} از مرز گذشت؛ {name} به اوج رسید و {d} زیر فشارش زانو زد!",
      "⚡ {a}'s reiatsu breaks every limit; {name} reaches its peak and {d} drops to one knee under the pressure!"),
@@ -486,6 +507,30 @@ def blade_ultimate(blade_id: str):
         spec = dict(BLADE_ULT_KIND[kind], fa=f"رهایی نهایی {stage[0]}", en=f"Final Release: {stage[1]}")
     return {"hits": 1, "cost": BLADE_ULT_COST, **spec}
 
+
+
+# ---- Dec 3: every blade has its own finisher and its own Bankai technique name (before, ten blades got a generic "Final Release") ----
+BLADE_ULT.update({
+    "ruri_iro_kujaku": {"fa": "کوجاکو: رقص آتش طاووس", "en": "Kujaku: Peacock Fire Dance", "mult": 4.4, "pierce": 0.30, "fx": "burn", "cd": 5},
+    "nejibana": {"fa": "نجی‌بانا: سیل پیچان", "en": "Nejibana: Twisting Flood", "mult": 4.2, "pierce": 0.45, "fx": "skip", "skip_p": 0.40, "cd": 5},
+    "kokujo_tengen_myoo": {"fa": "تنکن: مشت تایتان", "en": "Tenken: Titan's Fist", "mult": 5.0, "pierce": 0.35, "fx": "weaken", "cd": 5},
+    "tachikaze": {"fa": "تاچیکازه: بُرش باد", "en": "Tachikaze: Gale Sever", "mult": 4.5, "pierce": 0.30, "fx": "bleed", "cd": 5},
+    "tengumaru": {"fa": "تنگومارو: داوری باد", "en": "Tengumaru: Wind's Judgement", "mult": 5.0, "pierce": 0.30, "fx": "skip", "skip_p": 0.35, "cd": 5},
+    "haguro_tonbo": {"fa": "هاگورو تونبو: رقص سنجاقک", "en": "Haguro Tonbo: Dragonfly Dance", "mult": 2.7, "hits": 2, "pierce": 0.30, "fx": "bleed", "cd": 5},
+    "kinshara": {"fa": "کینشارا: رپسودی زرین", "en": "Kinshara: Golden Rhapsody", "mult": 4.6, "pierce": 0.30, "fx": "bleed", "cd": 5},
+    "sakanade": {"fa": "ساکانادِه: فروپاشی وارونه", "en": "Sakanade: Upside-Down Collapse", "mult": 4.4, "pierce": 0.45, "fx": "weaken", "cd": 5},
+    "kubikiri_orochi": {"fa": "اوروچی: مار گردن‌زن", "en": "Orochi: Beheading Serpent", "mult": 5.4, "pierce": 0.30, "fx": "bleed", "cd": 5},
+})
+BANKAI_TECH_NAME.update({
+    "kyoka_suigetsu": ("کیوکا: بی‌پایان‌ترین توهم", "Kyōka: Endless Illusion"),
+    "ruri_iro_kujaku": ("کوجاکو: بال‌های آتش", "Kujaku: Wings of Fire"),
+    "haineko": ("هاینکو: ابر خاکستر", "Haineko: Ash Cloud"),
+    "nejibana": ("نجی‌بانا: گرداب", "Nejibana: Maelstrom"),
+    "tachikaze": ("تاچیکازه: توفان برنده", "Tachikaze: Razor Storm"),
+    "tengumaru": ("تنگومارو: تندباد", "Tengumaru: Gale"),
+    "haguro_tonbo": ("تونبو: بال‌های تیغ", "Tonbo: Blade Wings"),
+    "kubikiri_orochi": ("اوروچی: نیش هشت‌سر", "Orochi: Eight-Headed Fang"),
+})
 
 
 # ---- Nov 27 round 4: every blade hits harder (Ryūjin Jakka was buffed by hand above and is left out) ----

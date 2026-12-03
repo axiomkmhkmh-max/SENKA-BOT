@@ -13,7 +13,7 @@ from database import game_settings
 from i18n import fnum
 from service_economy import gacha_doc
 from service_extras import (dispatch_active, dispatch_claim, dispatch_send, seat_claim, seat_info, tower_board, tower_info,
-                            tower_start)
+                            tower_reset_start, tower_start)
 from service_player import get_char
 from ui import Out, action, head, nav
 
@@ -39,6 +39,9 @@ async def tower_panel(ctx, arg):
                  cost=fnum(info["cost"], L), left=fnum(info["left"], L), cap=fnum(info["cap"], L))
     body += "\n\n" + _T(ctx, "🎁 هر ۵ طبقه (رکورد جدید): سکه و یک آیتم تضمینی · هر ۱۰ طبقه: یک یادگار تکامل هم.",
                         "🎁 Every 5th floor (new record): coins and a guaranteed item · every 10th: an evolution relic too.")
+    if info.get("season_left"):
+        body += "\n" + _T(ctx, f"♻️ ریست فصلی برج: {fnum(info['season_left'], L)} روز دیگر (رکورد کلی: طبقه‌ی {fnum(info['best_all'], L)}؛ جایزه‌ی طبقه‌های ۵ و ۱۰ دوباره قابل گرفتن است).",
+                           f"♻️ Tower season reset in {info['season_left']} days (all-time record: floor {info['best_all']}; the floor 5/10 chests can be earned again).")
     from service_combat import active_pve
     cur = await active_pve(ctx.uid)
     live = bool(cur and (cur.get("dungeon") or {}).get("tower"))
@@ -49,8 +52,19 @@ async def tower_panel(ctx, arg):
                 [(_T(ctx, "🚪 خروج بدون ثبت", "🚪 Leave without saving"), "twx", "")]]
     else:
         rows = [[(_T(ctx, f"⚔️ صعود از طبقه‌ی {fnum(info['start'], L)}", f"⚔️ Climb from floor {info['start']}"), "twg", "")]]
+        if info["start"] > 1:
+            rows.append([(_T(ctx, "🔄 شروع از طبقه‌ی ۱", "🔄 Start from floor 1"), "twz", "")])
     rows += [[(_T(ctx, "🏅 برترین‌های هفته", "🏅 This week's best"), "twl", "")], nav(ctx)]
     return Out(head(ctx, "m_twr") + body, rows)
+
+
+@action("twz")
+async def tower_restart(ctx, arg):
+    ok = await tower_reset_start(ctx.uid)
+    out = await tower_panel(ctx, "")
+    out.alert = (_T(ctx, "🔄 صعود بعدی از طبقه‌ی ۱ شروع می‌شود.", "🔄 Your next climb starts at floor 1.") if ok
+                 else _T(ctx, "اول از برج خارج شو.", "Leave the tower first."))
+    return out
 
 
 @action("twx")

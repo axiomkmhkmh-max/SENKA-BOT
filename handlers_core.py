@@ -19,6 +19,7 @@ import handlers_senkaimon  # noqa: F401 (Senkaimon portal)
 import handlers_dungeonshop  # noqa: F401 (dungeon points shop)
 import handlers_hollowraid
 import handlers_viral  # --- NEW BLEACH VIRAL SYSTEM
+import handlers_awaken  # noqa: F401 (race awakening)
 import handlers_bleach_systems  # noqa: F401 (race, Kidō and faction progression)
 import handlers_casino  # noqa: F401 (Bleach Casino)
 import handlers_bank  # noqa: F401 (Bleach Bank)

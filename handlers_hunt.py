@@ -10,13 +10,13 @@ import uuid
 
 import engine_chase as E
 from database import col
-from i18n import esc, fnum
+from i18n import bar, esc, fnum
 from service_economy import inv_add, roll_drop
 from service_player import add_coins, add_xp, bump_quest, get_char
 from ui import Out, action, head, nav
 
 ROUND_SECONDS = 60
-DIR_LABEL = {"left": ("⬅️ چپ", "⬅️ Left"), "mid": ("⏺ وسط", "⏺ Mid"), "right": ("➡️ راست", "➡️ Right")}
+DIR_LABEL = {"left": ("⬅️ چپ", "⬅️ Left"), "mid": ("⬆️ وسط", "⬆️ Mid"), "right": ("➡️ راست", "➡️ Right")}
 WORD_TO_DIR = {"چپ": "left", "left": "left", "وسط": "mid", "mid": "mid", "راست": "right", "right": "right"}
 START_WORDS = {"شکار", "hunt"}
 
@@ -49,16 +49,16 @@ def hunt_drops(lvl: int):
 
 
 T = {
-    "hint": ("🌫 ردپا: <b>{hint}</b>\n{dirs}", "🌫 Trail hint: <b>{hint}</b>\n{dirs}"),
-    "round_ok": ("✅ درست حدس زدید! {n}/{total}", "✅ Right call! {n}/{total}"),
-    "round_bad": ("❌ اشتباه. هالو فرار کرد و ۱ جان از دست داد. جان: {s}", "❌ Wrong. The Hollow slipped away and lost 1 stamina. Stamina: {s}"),
-    "round_none": ("😴 هیچ‌کس رأی نداد. هالو ۱ جان از دست داد. جان: {s}", "😴 Nobody voted. The Hollow lost 1 stamina. Stamina: {s}"),
-    "caught": ("🏆 <b>هالو گرفته شد!</b>\n{rewards}\n{mvp}", "🏆 <b>The Hollow is caught!</b>\n{rewards}\n{mvp}"),
-    "escaped": ("💨 هالو در تاریکی ناپدید شد. فقط {xp} XP گرفتی.", "💨 The Hollow vanished into the dark. You got {xp} XP."),
+    "hint": ("🌫 <b>ردپای ریاتسو:</b> {hint}\n{dirs}", "🌫 <b>Reiatsu trail:</b> {hint}\n{dirs}"),
+    "round_ok": ("✅ ردش را درست خواندی! {n}/{total} 👣", "✅ You read the trail! {n}/{total} 👣"),
+    "round_bad": ("❌ اشتباه رفتی؛ هالو لغزید و جانش ۱ کم شد 💔 {s}", "❌ Wrong way; the Hollow slipped off and lost 1 stamina 💔 {s}"),
+    "round_none": ("😴 هیچ‌کس رأی نداد؛ هالو جان از دست داد 💔 {s}", "😴 Nobody voted; the Hollow lost stamina 💔 {s}"),
+    "caught": ("🏆 <b>هالو گرفته شد!</b> 💀✨\n{rewards}\n{mvp}", "🏆 <b>The Hollow is caught!</b> 💀✨\n{rewards}\n{mvp}"),
+    "escaped": ("💨 هالو در تاریکی ناپدید شد.\n🌑 فقط {xp} ✨ XP گرفتی.", "💨 The Hollow vanished into the dark.\n🌑 You got only {xp} ✨ XP."),
     "busy": ("یک هالو الان در حال تعقیب است. رأی بده!", "A Hollow is already being chased. Vote!"),
     "no_hunt": ("شکاری فعال نداری.", "No active hunt."),
     "vote_ok": ("رأیت ثبت شد.", "Vote recorded."),
-    "mvp": ("⭐ برترین شکارچی: {name}", "⭐ MVP: {name}"),
+    "mvp": ("⭐ برترین شکارچی: {name} 👑", "⭐ MVP: {name} 👑"),
     "reg": ("اول در ربات ثبت‌نام کن.", "Register with the bot first."),
     "escaped_group": ("💨 هالو فرار کرد. ارواح دوباره در این گوشه پیدا می‌شوند.", "💨 The Hollow escaped. Souls will show up again here."),
 }
@@ -73,10 +73,17 @@ def _dirs_text(lang):
     return "  ".join(DIR_LABEL[d][0 if lang == "fa" else 1] for d in E.DIRECTIONS)
 
 
+def _meter(chase, lang):
+    """Progress bar of the chase and the stamina hearts of the Hollow."""
+    hearts = "❤️" * max(0, chase["stamina"]) + "🖤" * max(0, E.STAMINA - chase["stamina"])
+    foot = ("👣 ردیابی" if lang == "fa" else "👣 Tracking") + f" {bar(chase['round'], E.CATCH_AT, 8)} {chase['round']}/{E.CATCH_AT}"
+    return foot + "\n" + (("👻 جان هالو: " if lang == "fa" else "👻 Hollow stamina: ") + hearts)
+
+
 def _panel(ctx, chase, extra=""):
     hint = DIR_LABEL[chase["hint"]][0 if ctx.lang == "fa" else 1]
-    body = (extra + "\n" if extra else "") + _t(ctx.lang, "hint", hint=hint, dirs="")
-    body += f"\n<i>{_dirs_text(ctx.lang)}</i>"
+    body = (extra + "\n\n" if extra else "") + _meter(chase, ctx.lang) + "\n\n" + _t(ctx.lang, "hint", hint=hint, dirs="")
+    body += "\n" + ("🎯 مسیر را انتخاب کن:" if ctx.lang == "fa" else "🎯 Pick your path:")
     rows = [[(DIR_LABEL[d][0 if ctx.lang == "fa" else 1], "hnt", d) for d in E.DIRECTIONS], nav(ctx)]
     return Out(head(ctx, "ttl_exp") + body, rows)
 
@@ -84,7 +91,7 @@ def _panel(ctx, chase, extra=""):
 async def start(ctx, ch):
     """Called by the explore panel: resume an unfinished solo chase, or start one."""
     if ch.get("bx_hunt"):
-        return _panel(ctx, ch["bx_hunt"]["chase"], extra=("ادامه‌ی تعقیب:" if ctx.lang == "fa" else "Continuing the chase:"))
+        return _panel(ctx, ch["bx_hunt"]["chase"], extra=("🔁 ادامه‌ی تعقیب:" if ctx.lang == "fa" else "🔁 Continuing the chase:"))
     chase = E.new_chase(random.Random())
     E.make_hint(chase, random.Random())
     await col("characters").update_one({"user_id": ctx.uid}, {"$set": {"bx_hunt": {"chase": chase}}})
@@ -106,9 +113,9 @@ async def _rewards_solo(ctx, ch, caught: bool, chase):
     for _ in range(n_items):
         iid = await roll_drop(ctx.uid, floor_idx=floor)
         got = await inv_add(ctx.uid, iid, 1) and got
-    rewards = f"+{fnum(xp, ctx.lang)} XP  +{fnum(pool['coins'], ctx.lang)} 🪙"
+    rewards = f"✨ +{fnum(xp, ctx.lang)} XP   🪙 +{fnum(pool['coins'], ctx.lang)}"
     if not got:
-        rewards += "\n" + ("کوله پر است." if ctx.lang == "fa" else "Your bag is full.")
+        rewards += "\n" + ("🎒 کوله پر است." if ctx.lang == "fa" else "🎒 Your bag is full.")
     return _t(ctx.lang, "caught", rewards=rewards, mvp="")
 
 
@@ -155,14 +162,14 @@ def _group_text(lang, chase, names, votes, seconds_left, extra=""):
     hint = DIR_LABEL[chase["hint"]][0 if lang == "fa" else 1]
     voters = len(votes)
     pre = (extra + "\n\n") if extra else ""
-    return pre + (f"👻 <b>هالوی سرگردان در حال فرار است</b>\n🌫 ردپا: <b>{hint}</b>\n"
-            f"🏁 پیشرفت: {chase['round']}/{E.CATCH_AT}  |  💚 جان: {chase['stamina']}\n"
-            f"🗳 رأی‌ها: {voters}  |  ⏳ {max(0, seconds_left)} ثانیه\n"
-            f"ریپلای کن: چپ / وسط / راست") if lang == "fa" else (
-            f"👻 <b>A wandering Hollow is fleeing</b>\n🌫 Trail: <b>{hint}</b>\n"
-            f"🏁 Progress: {chase['round']}/{E.CATCH_AT}  |  💚 Stamina: {chase['stamina']}\n"
-            f"🗳 Votes: {voters}  |  ⏳ {max(0, seconds_left)}s\n"
-            f"Reply: left / mid / right")
+    meter = _meter(chase, lang)
+    if lang == "fa":
+        return pre + (f"👻 <b>هالوی سرگردان در حال فرار است!</b>\n{meter}\n\n🌫 ردپا: <b>{hint}</b>\n"
+                      f"🗳 رأی‌ها: {voters}  |  ⏳ {max(0, seconds_left)} ثانیه\n"
+                      f"💬 ریپلای کن: چپ / وسط / راست")
+    return pre + (f"👻 <b>A wandering Hollow is fleeing!</b>\n{meter}\n\n🌫 Trail: <b>{hint}</b>\n"
+                  f"🗳 Votes: {voters}  |  ⏳ {max(0, seconds_left)}s\n"
+                  f"💬 Reply: left / mid / right")
 
 
 async def group_hook(message, n: str) -> bool:
@@ -214,7 +221,7 @@ async def _finish_group(bot, doc, caught: bool):
             coins = int(coins * hunt_high_mult((pch or {}).get("level", 1)))
             await add_coins(int(uid), coins, "hunt_group")
             name = esc(doc.get("names", {}).get(uid, uid))
-            lines.append(f"• {name}: +{fnum(coins, lang)} 🪙")
+            lines.append(f"🏅 {name}: +{fnum(coins, lang)} 🪙")
     mvp = ""
     if settled["mvp"]:
         mvp_name = esc(doc.get("names", {}).get(settled["mvp"], settled["mvp"]))

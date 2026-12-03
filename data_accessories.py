@@ -351,11 +351,19 @@ _FLAVOR = {  # (fa, en) one line per family
 _SFA = {"zanjutsu": "زنجوتسو", "kido": "کیدو", "hakuda": "هاکودا", "hoho": "هوهو", "reiatsu": "ریاتسو"}
 
 
+ACC_STAT_K = 1.7    # x on every accessory stat: they were too small next to levels and gear (live tuning point)
+HOHO_ACC_K = 1.3    # extra x on Hohō (the fewest accessories and the smallest numbers)
+
+
+def _boost(v: int, stat: str) -> int:
+    return max(1, round(v * ACC_STAT_K * (HOHO_ACC_K if stat == "hoho" else 1.0)))
+
+
 def _build():
     out = []
     for n, (en, fa, slot, c, s1, s2, grp) in enumerate(_E, 1):
         iid = f"ac_{n:03d}"
-        main = MAIN[c] + (n % 3 == 0)          # a little spread inside one colour
+        main = _boost(MAIN[c] + (n % 3 == 0), STAT[s1])          # a little spread inside one colour
         stats = {"stat": STAT[s1], "bonus": main}
         d_fa, d_en = [f"+{main} {_SFA[STAT[s1]]}"], [f"+{main} {STAT[s1]}"]
         if s2 == "l":
@@ -363,9 +371,10 @@ def _build():
             d_fa.append(f"+{LUCK[c]} شانس")
             d_en.append(f"+{LUCK[c]} luck")
         elif s2 and SECOND[c]:
-            stats["stat2"], stats["bonus2"] = STAT[s2], SECOND[c]
-            d_fa.append(f"+{SECOND[c]} {_SFA[STAT[s2]]}")
-            d_en.append(f"+{SECOND[c]} {STAT[s2]}")
+            b2 = _boost(SECOND[c], STAT[s2])
+            stats["stat2"], stats["bonus2"] = STAT[s2], b2
+            d_fa.append(f"+{b2} {_SFA[STAT[s2]]}")
+            d_en.append(f"+{b2} {STAT[s2]}")
         f_fa, f_en = _FLAVOR.get(grp, ("", ""))
         out.append({"_id": iid, "item_id": iid, "category": "accessory", "subtype": "ring" if slot == "r" else "necklace",
                     "name_en": en, "name_fa": fa, "desc_fa": "، ".join(d_fa) + ". " + f_fa, "desc_en": ", ".join(d_en) + ". " + f_en,

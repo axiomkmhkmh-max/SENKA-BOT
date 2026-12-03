@@ -42,7 +42,8 @@ def _bg(coro):
 # Enemy Hohō stops growing with level here (it is soft-capped like a player's, so uncapped growth made high-level foes "equal" in speed
 # to a player with 300 Hohō and removed the dodge advantage everywhere).
 ENEMY_HOHO_CAP = 100
-ENEMY_K = {"s": 1.6, "d": 1.2, "h0": 60, "h1": 30, "a": 2.6, "ar": 0.9}
+# Dec 3: wild foes barely scratched a player (balance_sim: the player ended 94-100% HP). Attack 2.6 -> 6.0, Zanjutsu 1.6 -> 2.0: about 70-80% HP left, still a win
+ENEMY_K = {"s": 2.0, "d": 1.2, "h0": 60, "h1": 30, "a": 6.0, "ar": 0.9}
 RANKS = [(0, "E"), (1100, "D"), (1250, "C"), (1400, "B"), (1600, "A"), (1850, "S"), (2150, "SS"), (2500, "SSS")]
 
 
@@ -115,6 +116,8 @@ async def build_player(ch: dict, name: str = None):
     from data_crafting import evo_stage
     from data_evolution import evo_bonus
     evb = evo_bonus(ch["race"], evo_stage(ch))
+    from data_awaken import awaken_bonus, awaken_stage, merge_with_evo
+    evb = merge_with_evo(evb, awaken_bonus(ch["race"], awaken_stage(ch)))  # race awakening rides on the evolution keys
     for key in ("dmg", "def", "hp", "kido"):
         if evb.get(key):
             mods[key] = mods.get(key, 1.0) * (1 + evb[key])
@@ -499,7 +502,11 @@ async def pve_start(uid: int, lang: str, scale: float = 1.0, dungeon: dict = Non
     elif elite:
         scale, name = (1.55 if force_elite else 1.4), "💀 " + name
     if trial:
-        scale, name = float(gs["evo_trial_scale"]) * (1 + 0.2 * (trial["stage"] - 1)), "🌀 " + name
+        if trial.get("awk"):  # race awakening: a much stronger shadow than any evolution trial
+            from data_awaken import TRIAL_SCALE
+            scale, name = float(gs["evo_trial_scale"]) * TRIAL_SCALE[max(0, min(len(TRIAL_SCALE) - 1, trial["stage"] - 1))], "🌌 " + name
+        else:
+            scale, name = float(gs["evo_trial_scale"]) * (1 + 0.2 * (trial["stage"] - 1)), "🌀 " + name
     elif not tower and not fixed_dg and not war:  # dungeons and the battlefield stay fixed: no world-event scaling on top
         scale *= wm["enemy"]  # Hollow Threat + active world event strengthen every enemy
     player = await build_player(ch)
@@ -765,7 +772,22 @@ async def pve_settle(doc: dict):
         out["gang"] = await gang_rewards(uid, doc) if not d else {}  # dungeons pay no coins (Bount absorption included)
         from service_worldstate import on_action, territory_income
         out["terr"] = await territory_income(uid, doc["loc"], coins, xp)
-        chance = 1.0 if (doc["elite"] or doc.get("mini")) else 0.35
+        chance = 1.0 if (doc["elite"] or doc.get("mini")) else float(gs.get("pve_drop_chance", 0.45))  # was a flat 0.35
+        if not d and not doc.get("trial"):
+            # Evolution relics (the fuel of evolution and race awakening) only came from mini bosses and one shop slot. Now every
+            # win has a small chance, elites a big one, and higher colours open up with level and for elites.
+            rp = float(gs.get("evo_drop_elite", 0.30)) if (doc["elite"] or doc.get("mini")) else float(gs.get("evo_drop_pct", 0.07))
+            if random.random() < rp:
+                from data_items import EVO_BY_RARITY
+                big = bool(doc["elite"] or doc.get("mini"))
+                lv = int(doc.get("lvl", 1))
+                w = [("Common", 40 - (15 if big else 0)), ("Uncommon", 30), ("Rare", 20 + (10 if big else 0)),
+                     ("Epic", (4 if lv >= 30 else 0) + (8 if big and lv >= 30 else 0)), ("Legendary", 2 if big and lv >= 80 else 0)]
+                w = [(r, x) for r, x in w if x > 0 and EVO_BY_RARITY.get(r)]
+                rar = random.choices([r for r, _ in w], [x for _, x in w])[0]
+                rid = random.choice(EVO_BY_RARITY[rar])
+                if await inv_add(uid, rid, 1):
+                    out.setdefault("extra_drops", []).append(rid)
         if doc.get("mini") and random.random() < MINI_BOSS_RELIC:
             from data_items import EVO_BY_RARITY
             rid = random.choice(EVO_BY_RARITY.get("Rare") or EVO_BY_RARITY["Common"])
@@ -814,8 +836,12 @@ async def pve_settle(doc: dict):
             if dch and unlocks_visored(dch.get("race"), d.get("id")):
                 await col("characters").update_one({"user_id": uid}, {"$set": {"visored_unlocked": True}})  # Visored trial passed
         if doc.get("trial"):
-            from service_crafting import evo_complete
-            out["evo"] = await evo_complete(uid, doc["trial"]["stage"])
+            if doc["trial"].get("awk"):
+                from service_awaken import complete as awaken_complete
+                out["awk"] = await awaken_complete(uid, doc["trial"]["stage"])
+            else:
+                from service_crafting import evo_complete
+                out["evo"] = await evo_complete(uid, doc["trial"]["stage"])
         _bg(on_action(uid, "dungeon_clear" if out["dungeon_done"] else "elite_win" if doc["elite"] else "pve_win", doc["loc"]))
     else:
         await col("characters").update_one({"user_id": uid}, {"$inc": {"losses": 1}})

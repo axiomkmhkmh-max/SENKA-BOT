@@ -12,7 +12,7 @@ WEAPON = {"attack": 107, "crit": 0.05, "element": "light", "skills": [], "weapon
 ARMOR = 20
 RACE_LIST = ["shinigami", "quincy", "hollow", "arrancar", "fullbringer", "human", "visored"]
 ENEMY_HOHO_CAP = 100
-ENEMY_K = {"s": 1.6, "d": 1.2, "h0": 60, "h1": 30, "a": 2.6, "ar": 0.9}
+ENEMY_K = {"s": 2.0, "d": 1.2, "h0": 60, "h1": 30, "a": 6.0, "ar": 0.9}
 
 def max_hp(level, hakuda, mult=1.0):  # same as service_player.max_hp (HP x6 since Nov 21)
     from data_misc import HAKUDA_HP, HP_MULT

@@ -9,7 +9,9 @@ from data_extras2 import ADVENTURES
 
 RANKS = ["F", "E", "D", "C", "B", "A", "S"]
 # quest level offset (quest level - player level) per board slot: an easy quest first, a very hard one last
-SLOT_OFFSETS = [(-4, -1), (-2, 1), (0, 4), (2, 7), (5, 10)]
+# Bands never overlap, so the board is always sorted easy -> hard and every day has a B, an A and an S quest (before, the bands
+# overlapped: levels came out shuffled and S (+8 or more) showed up on only about half of the days).
+SLOT_OFFSETS = [(-4, -1), (0, 3), (4, 5), (6, 7), (8, 10)]
 BOARD_SIZE = len(SLOT_OFFSETS)
 # fight types: fa / en name, weight, what is real about it (nothing here is flavour only)
 QTYPES = {

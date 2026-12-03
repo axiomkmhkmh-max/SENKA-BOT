@@ -47,7 +47,7 @@ TEXT = {
  "menu_body": "Everything the world offers:", "prof_body": "<b>{name}</b> | {race} — {title}\n⭐ Lv {lvl} | 💪 {power}\n🏅 Rank {rank} ({rating})\n⚔️ PvE {w}W/{l}L | 🥊 PvP {pw}W/{pl}L\n🔗 Zanpakuto bond {bond}% | 🔨 Forge +{plus}",
  "upg_body": "Shape your reiatsu. Points left: <b>{pts}</b>\n➕ adds one point, +10 adds ten (or whatever is left).\nGrowth softens after 100 / 200 / 500. Everyone has a human limit.", "no_points": "No points left. Each level-up grants more.",
  "map_body": "📍 You stand in <b>{loc}</b>.\nEvery crossing has a 1-minute cooldown.", "loc_locked": "Your reiatsu is not enough for that place yet.",
- "exp_body": "📍 <b>{loc}</b>\n⚡ Energy {en} (each hunt costs {cost}).\nSomething waits behind every alley: treasure, enemies, secrets, or a rift to another world.",
+ "exp_body": "📍 <b>{loc}</b>\n⚡ Energy: <b>{en}</b>  ·  each hunt costs {cost} ⚡\n\n🌫 Reiatsu ripples through the air; chase the Hollow, read the right path 4 times and bring it down!\n🎁 Loot: ✨ XP · 🪙 coins · 🎒 items",
  "exp_no_energy": "⚡ Your reiatsu runs dry ({n}). It refills in ~{s} min.", "exp_item": "🎁 Among the traces of reiatsu you found {item}.\n+{xp} XP", "exp_npc": "🧙 \n+{xp} XP, +{coins} 🪙",
  "exp_secret": "🔍 A wall that wasn't real… behind it hid {item}.\n+{xp} XP", "exp_gate": "🌀 The air tore open and a gate appeared. {item} fell into your hand.\n+{xp} XP", "exp_empty": "🍃 \n+{xp} XP", "bag_full": "🎒 Your bag has no more room.",
  "dly_done": "You've already taken today's share. Come back tomorrow.", "dly_ok": "🎁 Today's gift: <b>{coins}</b> 🪙\n🔥 Streak: {streak}",

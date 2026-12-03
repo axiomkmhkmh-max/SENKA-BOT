@@ -55,6 +55,8 @@ _KEY_LEGACY_DUNGEONS = 24  # the first 24 dungeons get their keys from the "key"
 _KEY_START = {"key": 0, "keyx": 24, "keyz": 29, "keyw": 35}  # keyw = the six Nov 22 dungeons (appended last, older ids unchanged)
 assert sum(c[1] for c in PLAN if c[0] in ("key", "keyx", "keyz", "keyw")) == 5 * len(DUNGEON_IDS), "key count must match DUNGEON_IDS x difficulties"
 STATS = ["zanjutsu", "kido", "hakuda", "hoho", "reiatsu"]
+ACC_STAT_K = 2.0    # x on every ring / necklace stat bonus
+HOHO_ACC_K = 1.35   # extra x on Hohō accessories (they gave the least)
 
 
 _STAT_EN = {"dmg": "damage", "def": "defense", "crit": "crit chance", "xp": "XP", "drop": "drop rate"}
@@ -185,7 +187,8 @@ def _build():
                 desc_en, desc_fa = f"+{stats['def']} defense.", f"+{stats['def']} دفاع."
             elif cat in ("ring", "necklace"):
                 st = STATS[(i + (2 if cat == "necklace" else 0)) % 5]
-                stats = {"stat": st, "bonus": 1 + tier * 2 + (i % 3)}
+                # Rings and necklaces were far too weak (+1..+21 on stats that run into the hundreds), and Hohō the weakest of all.
+                stats = {"stat": st, "bonus": max(1, round((1 + tier * 2 + (i % 3)) * ACC_STAT_K * (HOHO_ACC_K if st == "hoho" else 1.0)))}
                 if i % 7 == 0:
                     stats["luck"] = 1 + tier
                 desc_en, desc_fa = f"+{stats['bonus']} {st}.", f"+{stats['bonus']} {_RSTAT_FA[st]}."
