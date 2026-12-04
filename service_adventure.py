@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 from pymongo.errors import DuplicateKeyError
 
 from data_extras2 import (ELITE_MIN_LEVEL, ELITE_PRICE_K, ELITE_STOCK, ELITE_STOCK_100, INNER2, INNER_KEY,
-                          LEVEL_BOSS_KEY, LEVEL_BOSS_MYTHIC, LEVEL_BOSS_RELIC, LEVEL_BOSS_STONE, LEVEL_BOSSES, PET_MAX_TIER,
+                          LEVEL_BOSS_EGG, LEVEL_BOSS_KEY, LEVEL_BOSS_MYTHIC, LEVEL_BOSS_RELIC, LEVEL_BOSS_STONE, LEVEL_BOSSES, PET_MAX_TIER,
                           PET_UP_COINS, PET_UP_MATS, ROLL_COST, ROLL_EGG_SHARE, ROLL_JACKPOT_EVERY, ROLL_TEN_COST, ROLL_WEIGHTS,
                           TEMPER_STONE, level_band)
 from data_guildquest import ITEM_IDX, ZNP_BOND, ZNP_MASTERY, item_count, make_board
@@ -142,6 +142,9 @@ async def level_boss_loot(uid: int, band: int) -> dict:
         items.append(TEMPER_STONE)
     if random.random() < LEVEL_BOSS_KEY:
         items.append(INNER_KEY)
+    if random.random() < LEVEL_BOSS_EGG:
+        from data_extras2 import LEGENDARY_EGGS
+        items.append(random.choice(LEGENDARY_EGGS))
     if band == len(LEVEL_BOSSES) - 1 and MYTHIC_ACCESSORIES and random.random() < LEVEL_BOSS_MYTHIC:
         items.append(random.choice(MYTHIC_ACCESSORIES))
     if band == len(LEVEL_BOSSES) - 1 and random.random() < LEVEL_BOSS_MYTHIC * 2:

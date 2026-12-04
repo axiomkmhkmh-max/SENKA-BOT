@@ -113,6 +113,7 @@ TOWER_XP_MULT = 1.0  # Soul Tower XP reward multiplier (full XP again)
 # by TOWER_XP_STEP per floor up to TOWER_XP_MAX, and a Warden floor (every 5th, enemy x1.5) pays TOWER_XP_WARDEN times more.
 # Coins keep the old curve (x2 cap) so the economy does not move.
 # (Dec 3: replaced by data_extras.tower_xp: a smooth log curve with a per-floor ceiling, see there)
+from data_extras2 import TOWER_EGG_CHANCE  # noqa: E402
 TOWER_DROP_CHANCE = 0.5  # chance of an item on every cleared floor (the daily cap is gone, so no floor is unpaid)
 
 
@@ -164,6 +165,11 @@ async def tower_settle(doc: dict, win: bool) -> dict:
                     relic = random.choice(pool)
                     await inv_add(uid, relic, 1, force=True)
                     out["tower"]["relic"] = relic
+                if random.random() < TOWER_EGG_CHANCE:  # Dec 4: a Legendary spirit egg now and then
+                    from data_extras2 import LEGENDARY_EGGS
+                    egg = random.choice(LEGENDARY_EGGS)
+                    await inv_add(uid, egg, 1, force=True)
+                    out["tower"]["egg"] = egg
                 if floor % 50 == 0:  # every 50th floor: a Tempering Stone too
                     from data_extras2 import TEMPER_STONE
                     await inv_add(uid, TEMPER_STONE, 1, force=True)

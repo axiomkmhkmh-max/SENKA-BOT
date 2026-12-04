@@ -382,6 +382,8 @@ def _tower_result(ctx, doc, ev, o):
         lines.append(f"🧬 یادگار تکامل: {nm(t['relic'], L)}" if L == "fa" else f"🧬 Evolution relic: {nm(t['relic'], L)}")
     if t.get("stone"):
         lines.append("🪨 سنگ آبدیده‌سازی" if L == "fa" else "🪨 Tempering Stone")
+    if t.get("egg"):
+        lines.append(f"🥚 تخم افسانه‌ای: {nm(t['egg'], L)}" if L == "fa" else f"🥚 Legendary egg: {nm(t['egg'], L)}")
     lines.append(ctx.t("tw_next"))
     return Out("\n".join(lines), [[(ctx.t("b_tnext"), "bn", o["next"])], _tower_leave_row(ctx), nav(ctx)])
 

@@ -131,7 +131,7 @@ class RollWeights(unittest.TestCase):
         self.assertEqual(set(X.ROLL_WEIGHTS), {"Epic", "Legendary"})
         self.assertEqual(sum(X.ROLL_WEIGHTS.values()), 100)
         self.assertLessEqual(X.ROLL_WEIGHTS["Legendary"], 5)
-        self.assertEqual(X.ROLL_DAILY_LIMIT, 2)
+        self.assertEqual(X.ROLL_DAILY_LIMIT, 5)
         self.assertEqual(X.ROLL_TEN_COST, X.ROLL_COST * 9)
 
 

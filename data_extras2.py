@@ -23,6 +23,16 @@ NEW_ITEMS = [
           "A key to the deepest layer of your soul. Opens Inner World 2 once.",
           "کلید عمیق‌ترین لایه‌ی روحت. یک بار دنیای درون ۲ را باز می‌کند.", 40000, eff={"type": "inner_key"}, tradeable=False),
 ]
+# Dec 4: the Legendary spirit eggs (there were none: Legendary drops and the roll shop's Legendary roll could never give an egg).
+# Appended last so no older id moves. They enter the Legendary random pool by themselves (NEW_ITEMS is added to ITEMS before BY_RARITY is built).
+LEGENDARY_EGGS = ["it_e001", "it_e002", "it_e003"]
+for _i, (_en, _fa, _de, _df) in enumerate([
+        ("Hell Butterfly Egg", "تخم پروانه‌ی جهنمی", "A glowing egg that flutters when souls pass by.", "تخمی درخشان که با عبور ارواح می‌لرزد."),
+        ("Reishi Phoenix Egg", "تخم ققنوس ریشی", "An egg of pure reishi, warm as a small sun.", "تخمی از ریشی خالص، گرم مثل یک خورشید کوچک."),
+        ("Menos Spawn Egg", "تخم نوزاد منوس", "A dark egg that hums with Hollow reiatsu.", "تخمی تیره که با ریاتسوی هالو زمزمه می‌کند.")]):
+    NEW_ITEMS.append(_item(LEGENDARY_EGGS[_i], "egg", "Legendary", _en, _fa, f"{_de} Hatches a companion of a high grade (★5).",
+                           f"{_df} همراهی از درجه‌ی بالا (★۵) از آن بیرون می‌آید.", 9000, eff={"type": "pet", "tier": 4}, stack=99))
+
 
 # ---- new relics (kinds the old ones never had: damage, defence, crit, regeneration, XP, hunting) -----------------------
 _RV = {"dmg": [0.01, 0.015, 0.02, 0.03, 0.045], "def": [0.01, 0.015, 0.02, 0.03, 0.045], "crit": [0.004, 0.006, 0.009, 0.013, 0.02],
@@ -112,8 +122,10 @@ LEVEL_BOSS_SCALE = 2.6
 LEVEL_BOSS_REWARD = 4.0
 LEVEL_BOSS_RELIC = 0.25
 LEVEL_BOSS_STONE = 0.20
-LEVEL_BOSS_KEY = 0.02
+LEVEL_BOSS_KEY = 0.05             # Dec 4: 2% -> 5% (about one Inner World Key every 10 days at 2 fights a day)
 LEVEL_BOSS_MYTHIC = 0.03        # red accessory, top band only
+LEVEL_BOSS_EGG = 0.10           # Dec 4: chance of a Legendary spirit egg from a level boss win
+TOWER_EGG_CHANCE = 0.20         # Dec 4: chance of a Legendary spirit egg on a new-record tower floor that is a multiple of 10
 
 
 def level_band(level: int):
@@ -128,7 +140,7 @@ ROLL_COST = 3000
 ROLL_TEN_COST = 27000           # ten rolls for the price of nine
 ROLL_JACKPOT_EVERY = 100        # every 100th roll is a guaranteed jackpot
 ROLL_WEIGHTS = {"Epic": 96, "Legendary": 4}   # Kidō/race cards and spirit eggs: Epic and up only, Legendary is rare, no Mythic from rolls
-ROLL_DAILY_LIMIT = 2             # rolls a player may open per day (the x10 button is gone: it cannot fit this limit)
+ROLL_DAILY_LIMIT = 5             # rolls a player may open per day (Dec 4: 2 -> 5; the x10 button is gone: it cannot fit this limit)
 ROLL_EGG_SHARE = 0.35            # the rest are cards (Kidō cards for Shinigami/Visored, technique cards for others)
 
 # ---- companions: new spirits and upgrades -----------------------------------------------------------------------------------

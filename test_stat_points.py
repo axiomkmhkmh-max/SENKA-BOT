@@ -8,7 +8,8 @@ class StatPoints(unittest.TestCase):
         self.assertEqual(G["pts_per_level"], 2)
         self.assertEqual(G["stat_max"], 350)
         self.assertEqual(G["level_max"], 650)
-        self.assertEqual(total, 2 * 649)          # 1298 points from level 1 to 650
+        self.assertEqual(G["pts_every5"], 1)
+        self.assertEqual(total, 2 * 649 + 130)    # 1428 points from level 1 to 650 (+1 on every 5th level)
         self.assertLess(total, 5 * G["stat_max"])  # cannot max every stat
 
 
