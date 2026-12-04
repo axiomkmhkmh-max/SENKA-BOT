@@ -375,6 +375,29 @@ class Fixes(unittest.TestCase):
         self.assertIn("dg_drop_chance", admin_fa.__dict__.get("SETTING_FA", {}) or open("admin_fa.py", encoding="utf8").read())
 
 
+class StaleWorld(unittest.TestCase):
+    """A level-30 Shinigami in a starter world used to meet level 3-4 foes."""
+    def test_foes_never_fall_far_below_the_player(self):
+        for loc in data_races.LOCATIONS:
+            for lv in (1, 5, 12, 25, 30, 60, 150, 300):
+                for race in (None, "shinigami", "hollow", "quincy"):
+                    lo, hi = data_races.loc_band(loc, lv, race)
+                    self.assertGreaterEqual(lo, min(lv, lv - data_races.STALE_GAP) if lv > data_races.STALE_GAP else 1, (loc, lv, race))
+                    self.assertLessEqual(lo, hi)
+
+    def test_the_reported_case(self):
+        for loc in ("soul_society", "junrinan", "shinigami_academy", "karakura_high"):
+            lo, hi = data_races.loc_band(loc, 30, "shinigami")
+            self.assertGreaterEqual(lo, 20, loc)
+            self.assertLessEqual(hi, 30, loc)
+
+    def test_low_levels_and_higher_worlds_are_unchanged(self):
+        self.assertEqual(data_races.loc_band("junrinan", 5), (2, 4))
+        self.assertEqual(data_races.loc_band("dangai", 21), (45, 47))
+        self.assertEqual(data_races.loc_band(data_races.TOP_LOC, 37), (37, 37))
+        self.assertEqual(data_races.loc_band("hueco_mundo", 1, "hollow"), (1, 1))
+
+
 class DailyThemes(unittest.TestCase):
     def test_seven_days_small_bonuses(self):
         self.assertEqual(sorted(P.DAILY_THEMES), list(range(7)))

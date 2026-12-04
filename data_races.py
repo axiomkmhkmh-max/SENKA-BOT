@@ -375,6 +375,9 @@ BAND_WIDTH = 3
 TOP_LOC = max(LOCATIONS, key=lambda k: LOCATIONS[k]["level"])
 
 
+STALE_GAP = 10   # enemies of an ordinary world are at most this many levels under the player
+
+
 def loc_band(lid: str, player_level: int, race: str = None):
     """(lowest, highest) enemy level of a location for this player.
     Your own race's home world never starts above you: a new Hollow (home level 20), Arrancar (35) or Quincy (55)
@@ -384,9 +387,16 @@ def loc_band(lid: str, player_level: int, race: str = None):
         return lv, lv
     lo = int(LOCATIONS[lid]["level"])
     hi = lo + BAND_WIDTH - 1
+    lv = max(1, int(player_level))
     if race and (RACES.get(race) or {}).get("home") == lid:
-        lv = max(1, int(player_level))
-        return min(lo, lv), min(hi, lv)
+        lo, hi = min(lo, lv), min(hi, lv)
+    # Dec 3: a world's foes never fall more than STALE_GAP levels under you. A level-30 Shinigami who stayed in a starter world kept
+    # meeting level 3-4 foes (the band was fixed), which looked like a broken battle and paid almost nothing. Rewards still shrink with
+    # the gap (level_gap_k), so a higher world stays the better place to be.
+    floor = lv - STALE_GAP
+    if floor > lo:
+        lo, hi = floor, max(hi, floor + BAND_WIDTH - 1)
+        hi = min(hi, lv)
     return lo, hi
 
 

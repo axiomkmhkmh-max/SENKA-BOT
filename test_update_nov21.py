@@ -163,9 +163,10 @@ class Families(unittest.TestCase):
 
 class Worlds(unittest.TestCase):
     def test_bands(self):
-        self.assertEqual(loc_band("soul_society", 50), (1, 3))
+        self.assertEqual(loc_band("soul_society", 5), (1, 3))
+        self.assertEqual(loc_band("soul_society", 50), (40, 42))   # Dec 3: a far stronger player is no longer stuck with level 1-3 foes
         self.assertEqual(loc_band(TOP_LOC, 37), (37, 37))
-        self.assertEqual(band_mark("soul_society", 50), "🟢")
+        self.assertEqual(band_mark("soul_society", 50), "🟢")  # still easy: the foes are 10 levels under you
         self.assertEqual(band_mark("dangai", 21), "🔴")
         # a race's own home world never starts above the player: a level-1 Hollow must not meet level-20 foes
         self.assertEqual(loc_band("hueco_mundo", 1, "hollow"), (1, 1))
