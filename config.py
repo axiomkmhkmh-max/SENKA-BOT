@@ -44,6 +44,7 @@ settings = Settings()
 GAME_DEFAULTS = {
     "butterfly_on": 1, "butterfly_cooldown": 1800, "herald_window": 600,  # Hell Butterfly, Hollow Herald countdown (seconds)
     "maintenance": False,
+    "fj_open": 0,  # The Final Judgment event: 0 closed (default), 1 open. Switch from the admin panel settings.
     "xp_rate": 1.0, "coin_rate": 1.0, "drop_rate": 1.0, "pve_drop_chance": 0.45, "evo_drop_pct": 0.07, "evo_drop_elite": 0.30,
     "div_min_level": 10, "div_change_cost": 3000, "div_k": 1.0,  # allegiance: min level, change price, bonus strength
     "hlf_min_level": 40, "hlf_cost": 15000, "hlf_chance": 0.65,  # Hollowfication ritual (Shinigami -> Visored)

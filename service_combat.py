@@ -131,7 +131,9 @@ async def build_player(ch: dict, name: str = None):
             mods[key] = mods.get(key, 0.0) + v
     mods["dmg"] = mods.get("dmg", 1.0) * (1 + pb.get("dmg", 0) + bn["dmg"])
     from data_gangs import xcution_dmg_mult
-    mods["dmg"] *= xcution_dmg_mult(ch)  # Xcution rank: +2% damage per rank for members
+    _xc = xcution_dmg_mult(ch)
+    mods["dmg"] *= _xc  # Xcution rank: +2% damage per rank for members
+    mods["xc_mult"] = _xc  # kept so duels can cap the member bonus (engine.new_state)
     mods["def"] = mods.get("def", 1.0) * (1 + pb.get("def", 0) + bn["def"])
     # Preserve race/evolution Kidō modifiers while adding companion bonuses.
     mods["kido"] = mods.get("kido", 1.0) * (1 + pb.get("kido", 0))
@@ -510,7 +512,10 @@ async def pve_start(uid: int, lang: str, scale: float = 1.0, dungeon: dict = Non
     elif not tower and not fixed_dg and not war:  # dungeons and the battlefield stay fixed: no world-event scaling on top
         scale *= wm["enemy"]  # Hollow Threat + active world event strengthen every enemy
     player = await build_player(ch)
-    player["x"]["bstack"] = int((ch.get("bount") or {}).get("stacks", 0))  # soul stacks: PvE only, settled in pve_settle
+    # soul stacks: plain PvE fights only (settled in pve_settle). Tower, battlefield, Final Judgment and trials start at 0,
+    # so the Bount Seal can never be spammed in modes that do not settle stacks.
+    _plain = not (tower or war or trial or (dungeon and (dungeon.get("final_judgment") or dungeon.get("hog"))))
+    player["x"]["bstack"] = int((ch.get("bount") or {}).get("stacks", 0)) if _plain else 0
     if dungeon and dungeon.get("final_judgment"):
         player["fj_stage"] = int(dungeon.get("stage", 1))
         player["fj_no_potions"] = int(dungeon.get("stage", 1)) == 9

@@ -1,3 +1,4 @@
+import _testenv  # noqa: F401  (stubs missing aiogram/motor/pymongo)
 """Urahara's skill cards: a per-player daily cap (shop_card_daily), taken atomically, given back when the purchase fails.
 The database is faked in memory; the fake mimics Mongo's upsert-on-a-failed-filter -> DuplicateKeyError."""
 import asyncio
@@ -51,9 +52,9 @@ class FakeCol:
                 for k, v in upd["$inc"].items():
                     d[k] = d.get(k, 0) + v
             else:
-                raise DupKey()
+                raise sys.modules["pymongo.errors"].DuplicateKeyError()  # the class the service imports right now
         elif d is not None and upsert:
-            raise DupKey()
+            raise sys.modules["pymongo.errors"].DuplicateKeyError()  # the class the service imports right now
 
     async def find_one(self, flt):
         return self.docs.get(flt["_id"])

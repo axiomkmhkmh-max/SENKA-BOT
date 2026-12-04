@@ -27,7 +27,9 @@ class Nov26Requests(unittest.TestCase):
         self.assertRegex(src, r"(?m)^FJ_OPEN\s*=\s*False")
         self.assertIn('return "closed", None', src)
         combat = pathlib.Path(__file__).with_name("handlers_combat.py").read_text(encoding="utf-8")
-        self.assertNotIn('"fjd"', combat)
+        # the menu entry exists only behind the live admin setting fj_open (is_open), never unconditionally
+        self.assertIn("await fj_is_open()", combat)
+        self.assertEqual(combat.count('"fjd"'), 1)
 
     def test_bakudo_has_no_cooldown_after_casting(self):
         a, b = fighter("A"), fighter("B")

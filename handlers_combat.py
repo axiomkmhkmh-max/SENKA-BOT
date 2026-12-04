@@ -106,7 +106,7 @@ def _act_rows(ctx, f, sid, pub=False, pot=False, dist=None, side_on=False):
         special.append(mk((("🌙 جمع کردن: " if fa else "🌙 Gather: ") + (ab_label("gt") or "").split(" ", 1)[-1]) if fab.get("gt") else ctx.t("a_gc"), "gc"))
     if E.can(f, "gt"):  # gathered: release the wave
         special.append(mk(ab_label("gt") if fab.get("gt") else ctx.t("a_gt"), "gt"))
-    for act, key in (("blv", "a_blv"), ("bla", "a_bla"), ("bal", "a_bal"), ("neg", "a_neg"), ("gar", "a_gar")):
+    for act, key in (("blv", "a_blv"), ("bla", "a_bla"), ("bal", "a_bal"), ("neg", "a_neg"), ("gar", "a_gar"), ("bnt", "a_bnt")):
         if E.can(f, act):
             special.append(mk(ctx.t(key), act))
     if E.can(f, "if"):  # Iron Fist: only while Hierro holds
@@ -337,7 +337,10 @@ async def battle_menu(ctx, arg):
     doc = await active_pve(ctx.uid)
     if doc:
         return await battle_panel(ctx, doc, [])
-    rows = [[(ctx.t("b_fight"), "bs", ""), (ctx.t("m_dgn"), "dgn", "")], nav(ctx)]  # Nov 26: the Final Judgment event is closed (service_final_judgment.FJ_OPEN)
+    rows = [[(ctx.t("b_fight"), "bs", ""), (ctx.t("m_dgn"), "dgn", "")], nav(ctx)]
+    from service_final_judgment import is_open as fj_is_open
+    if await fj_is_open():  # admin setting fj_open: the entry only exists while the event is open
+        rows.insert(1, [("⚖️ " + ("داوری نهایی" if ctx.lang == "fa" else "The Final Judgment"), "fjd", "")])
     return Out(head(ctx, "ttl_bt") + ctx.t("bt_body"), rows)
 
 
@@ -398,6 +401,8 @@ async def _pve_result(ctx, doc, ev, o):
             else:
                 intro = (f"\n\n⚖️ مرحله‌ی {fj['stage']} پاک‌سازی شد. مرحله‌ی بعدی آغاز شد." if L == "fa"
                          else f"\n\n⚖️ Stage {fj['stage']} cleared. The next stage begins.")
+                if fj.get("coins"):
+                    intro += (f"\n🪙 پاداش مرحله: +{fnum(fj['coins'], L)}" if L == "fa" else f"\n🪙 Stage reward: +{fnum(fj['coins'], L)}")
             panel = await battle_panel(ctx, next_doc, [])
             panel.text = body + intro + "\n\n" + panel.text
             return panel

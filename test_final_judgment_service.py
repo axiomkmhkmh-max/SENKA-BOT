@@ -108,10 +108,10 @@ class FinalJudgmentServiceTests(unittest.TestCase):
         self.svc.FJ_OPEN = True
         self.addCleanup(setattr, self.svc, "FJ_OPEN", self._fj_open)
 
-    def _combat_stub(self, pve_start=None):
+    def _combat_stub(self, pve_start=None, open_battle=False):
         m = types.ModuleType("service_combat")
         async def active_pve(uid):
-            return None
+            return {"sid": "open"} if open_battle else None
         async def duel_busy(uid):
             return False
         async def start(uid, lang, dungeon=None, carry=None):
@@ -129,8 +129,24 @@ class FinalJudgmentServiceTests(unittest.TestCase):
         status, doc = asyncio.run(self.svc.start(42, "en"))
         self.assertEqual(status, "ok")
         self.assertEqual(doc["dungeon"]["wave_total"], 100)
+        # while that fight is still open the player must finish it first
+        sys.modules["service_combat"] = self._combat_stub(open_battle=True)
         status2, _ = asyncio.run(self.svc.start(42, "en"))
-        self.assertEqual(status2, "spent")
+        self.assertEqual(status2, "busy")
+        # a finished (lost) attempt is spent for the day
+        for d in self.collections["final_judgment_attempts"].docs.values():
+            d["status"] = "failed"
+        sys.modules["service_combat"] = self._combat_stub()
+        status3, _ = asyncio.run(self.svc.start(42, "en"))
+        self.assertEqual(status3, "spent")
+
+    def test_expired_fight_resumes_instead_of_burning_the_attempt(self):
+        sys.modules["service_combat"] = self._combat_stub()
+        asyncio.run(self.svc.start(42, "en"))
+        # the fight document expired (TTL): no open battle, attempt still running
+        status, doc = asyncio.run(self.svc.start(42, "en"))
+        self.assertEqual(status, "ok")
+        self.assertEqual((doc["dungeon"]["stage"], doc["dungeon"]["wave"]), (1, 1))
 
     def test_win_advances_to_next_wave_and_carries_resources(self):
         captured = {}
@@ -224,9 +240,10 @@ class FinalJudgmentServiceTests(unittest.TestCase):
         self.assertEqual((resumed["dungeon"]["stage"], resumed["dungeon"]["wave"]), (3, 1))
         self.assertAlmostEqual(resumed["carry"]["hp"], 0.5)
         self.assertEqual(resumed["carry"]["shield"], 7)
-        # and it can only be resumed once
+        # the resumed fight is now open: it cannot be started twice
+        sys.modules["service_combat"] = self._combat_stub(open_battle=True)
         status2, _ = asyncio.run(self.svc.start(42, "en"))
-        self.assertEqual(status2, "spent")
+        self.assertEqual(status2, "busy")
 
 
 if __name__ == "__main__":

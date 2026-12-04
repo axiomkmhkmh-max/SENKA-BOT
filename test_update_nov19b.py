@@ -1,3 +1,4 @@
+import _testenv  # noqa: F401  (stubs missing aiogram/motor/pymongo)
 """Nov 19 batch: 500 accessories, drop share, tempering stones, level bands, roll shop, Inner World 2, wheels."""
 import random
 import unittest
@@ -32,12 +33,15 @@ class AccessoryCatalog(unittest.TestCase):
         self.assertEqual(len(crosses), 1)
 
     def test_higher_colour_is_stronger(self):
+        # compared within one stat: Hohō carries a deliberate x1.3 boost (HOHO_ACC_K), so a Common Hohō ring may
+        # out-number an Uncommon ring of another stat. Inside the same stat a higher colour must always be stronger.
         best = {}
         for a in A.ACCESSORIES:
-            best.setdefault(a["rarity"], []).append(a["stats"]["bonus"])
-        order = [r for r in X.RARITIES if r in best]
-        for lo, hi in zip(order, order[1:]):
-            self.assertLess(max(best[lo]), min(best[hi]) + 1e-9)
+            best.setdefault((a["stats"]["stat"], a["rarity"]), []).append(a["stats"]["bonus"])
+        for stat in {k[0] for k in best}:
+            order = [r for r in X.RARITIES if (stat, r) in best]
+            for lo, hi in zip(order, order[1:]):
+                self.assertLess(max(best[(stat, lo)]), min(best[(stat, hi)]) + 1e-9, (stat, lo, hi))
 
     def test_mythic_reserved(self):
         self.assertEqual(len(D.MYTHIC_ACCESSORIES), 20)

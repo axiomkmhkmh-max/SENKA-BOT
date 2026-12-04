@@ -1963,6 +1963,13 @@ def new_state(a, b, rng, pvp=False, duel_rules=None):
         x["dmgx"] = BOSS_DMG_MULT if x.get("foe") in BOSS_FOES else DMG_MULT * ((PLAYER_VS_BOSS_DMG if y.get("foe") in BOSS_FOES else PLAYER_VS_PVE_DMG if y.get("foe") else 1.0) if not x.get("foe") else 1.0)
         x["duel"] = bool(duel and not x.get("wild") and x.get("foe") not in BOSS_FOES)
         x["dl_rel"] = 0
+    if duel:  # Xcution members: rank x surge x boss stacks to ~x1.26 in PvE; in duels the bonus is capped (balance)
+        from data_gangs import XCUTION_DUEL_DMG_CAP
+        for x in (a, b):
+            xm = float((x.get("mods") or {}).get("xc_mult", 1.0) or 1.0)
+            if xm > XCUTION_DUEL_DMG_CAP:
+                x["mods"]["dmg"] = x["mods"].get("dmg", 1.0) / xm * XCUTION_DUEL_DMG_CAP
+                x["mods"]["xc_mult"] = XCUTION_DUEL_DMG_CAP
     if pvp:  # no free revive for everyone any more (bug: every duel kill came back at half HP); Konpaku lives only come from the charm / Yhwach's Eye
         a["lives"], b["lives"] = int(a.get("lives", 0) or 0), int(b.get("lives", 0) or 0)
     for x in (a, b):  # Nov 26: artifacts that open the fight behind a barrier (data_artifacts "open_shield")

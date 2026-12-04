@@ -5,7 +5,16 @@ import time
 from database import col
 from service_player import get_char, today
 
-FJ_OPEN = False   # Nov 26: the event is closed until a new one comes. Flip to True to reopen it.
+FJ_OPEN = False   # code-level hard default; the live switch is the admin setting `fj_open` (GAME_DEFAULTS), see is_open()
+
+
+async def is_open() -> bool:
+    """The event is open when the admin setting `fj_open` is on. The module constant stays False as the safe default,
+    and tests may set it to True to force the event open."""
+    if FJ_OPEN:
+        return True
+    from database import game_settings
+    return bool(int((await game_settings()).get("fj_open", 0) or 0))
 
 STAGE_WAVES = {1: 100, 2: 5, 6: 30, 9: 5}
 STAGE_NAMES = {
@@ -34,7 +43,7 @@ def _attempt_id(uid: int, day: str) -> str:
 async def start(uid: int, lang: str):
     """Consume today's entry atomically before creating the first encounter."""
     from service_combat import active_pve, duel_busy, pve_start
-    if not FJ_OPEN:
+    if not await is_open():
         return "closed", None
     ch = await get_char(uid)
     if not ch:
@@ -57,9 +66,20 @@ async def start(uid: int, lang: str):
         # never burns the player's only daily attempt.
         parked = await col("final_judgment_attempts").find_one_and_update(
             {"_id": key, "status": "running", "resume": {"$exists": True}}, {"$unset": {"resume": ""}})
-        if not parked:
+        if parked:
+            rs = parked.get("resume") or {}
+        elif existing.get("status") == "running":
+            # The fight document expired (2h without a move) or was lost. No battle is open (checked above), so the
+            # run continues from the last encounter that was started, with its carried HP/Reiatsu, instead of burning.
+            claimed = await col("final_judgment_attempts").find_one_and_update(
+                {"_id": key, "status": "running", "resume": {"$exists": False}}, {"$set": {"updated_at": int(time.time())}})
+            if not claimed:
+                return "spent", None
+            last = claimed.get("last") or {}
+            rs = {"stage": int(last.get("stage", claimed.get("stage", 1))), "wave": int(last.get("wave", claimed.get("wave", 1))),
+                  "carry": last.get("carry")}
+        else:
             return "spent", None
-        rs = parked.get("resume") or {}
         try:
             doc = await pve_start(uid, lang, dungeon={
                 "id": "final_judgment", "stage": int(rs.get("stage", 1)), "total": 10, "diff": "legendary",
@@ -68,6 +88,8 @@ async def start(uid: int, lang: str):
         except Exception:
             await col("final_judgment_attempts").update_one({"_id": key, "status": "running"}, {"$set": {"resume": rs}})
             raise
+        await col("final_judgment_attempts").update_one({"_id": key, "status": "running"}, {"$set": {
+            "last": {"stage": int(rs.get("stage", 1)), "wave": int(rs.get("wave", 1)), "carry": rs.get("carry")}}})
         return "ok", doc
     try:
         doc = await pve_start(uid, lang, dungeon={"id": "final_judgment", "stage": 1, "total": 10,
@@ -87,6 +109,25 @@ def _carry_from(doc):
             "gauge": int((f.get("x") or {}).get("gauge", 0)),
             "shield": int(f.get("shield", 0)),
             "artifact_lives": int((f.get("mods") or {}).get("artifact_lives", 0))}
+
+
+def stage_coins(stage: int, level: int) -> int:
+    """Coins for clearing stage 1-9 (stage 10 pays the unique artifact instead). No artifacts, no items: coins only."""
+    return int((50 + 3 * max(1, int(level))) * int(stage))
+
+
+async def _pay_stage(uid: int, key: str, stage: int, level: int) -> int:
+    """Pay a cleared stage once per attempt (atomic marker). Never raises: a payout problem must not cost progress."""
+    try:
+        claimed = await col("final_judgment_attempts").update_one(
+            {"_id": key, "status": "running", "paid_stages": {"$ne": int(stage)}}, {"$addToSet": {"paid_stages": int(stage)}})
+        if not getattr(claimed, "modified_count", 0):
+            return 0
+        from service_player import add_coins
+        n = stage_coins(stage, level)
+        return n if await add_coins(uid, n, "final_judgment") else 0
+    except Exception:
+        return 0
 
 
 async def settle(doc, won: bool):
@@ -125,6 +166,7 @@ async def settle(doc, won: bool):
                       "reward": reward}})
         return {"final_judgment": {"won": True, "stage": 10, "reward": reward}}
 
+    paid = await _pay_stage(uid, key, stage, int(doc.get("lvl", 1))) if wave >= wave_total else 0
     carry = _carry_from(doc)
     # Park the run (stage, wave and carried state) BEFORE creating the next encounter: if pve_start fails, the
     # player re-enters through `start()` and continues from here instead of being locked out of the attempt.
@@ -135,9 +177,10 @@ async def settle(doc, won: bool):
         "id": "final_judgment", "stage": next_stage, "total": 10, "diff": "legendary",
         "final_judgment": True, "attempt_day": day, "wave": next_wave,
         "wave_total": STAGE_WAVES.get(next_stage, 1)}, carry=carry)
-    await col("final_judgment_attempts").update_one({"_id": key, "status": "running"}, {"$unset": {"resume": ""}})
+    await col("final_judgment_attempts").update_one({"_id": key, "status": "running"}, {
+        "$unset": {"resume": ""}, "$set": {"last": {"stage": next_stage, "wave": next_wave, "carry": carry}}})
     return {"final_judgment": {"won": True, "stage": stage, "wave": wave,
-                               "wave_total": wave_total, "next": next_doc}}
+                               "wave_total": wave_total, "next": next_doc, "coins": paid}}
 
 
 async def abandon(uid: int, sid: str):

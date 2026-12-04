@@ -25,6 +25,7 @@ SIPHON_DAILY_CAP = 60
 XCUTION_REJOIN_SECONDS = 24 * 3600
 
 SURGE_SECONDS = 30 * 60                               # a siphon win opens a surge for this long
+XCUTION_DUEL_DMG_CAP = 1.05                              # ranked/duel rules: the whole member damage bonus (rank x surge x boss) is capped here
 SURGE_DMG = 0.06
 
 BOSS_NAME = ("کوگو جینجو", "Kugo Ginjō")

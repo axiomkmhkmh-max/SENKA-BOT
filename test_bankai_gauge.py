@@ -1,3 +1,4 @@
+import _testenv  # noqa: F401  (stubs missing aiogram/motor/pymongo)
 """Spirit gauge, Bankai / Resurrección unleash, Hell Butterfly and Hollow Herald (no MongoDB / Telegram needed).
 
 Run:  python -m unittest discover -s tests -v   (from the project root)

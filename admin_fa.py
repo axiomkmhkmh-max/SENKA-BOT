@@ -29,7 +29,7 @@ ARG_ALIAS = {
 EXTRA_CMD = {"اخطار": "warn", "سکوت": "mute", "افزودن ادمین": "addadmin", "حذف ادمین": "rmadmin", "ادمین جدید": "addadmin", "ظهور باس": "spawn"}
 
 SETTING_FA = {
-    "maintenance": "حالت تعمیرات", "xp_rate": "ضریب تجربه", "coin_rate": "ضریب سکه", "drop_rate": "ضریب دراپ",
+    "maintenance": "حالت تعمیرات", "fj_open": "ایونت داوری نهایی باز؟ (۰/۱)", "xp_rate": "ضریب تجربه", "coin_rate": "ضریب سکه", "drop_rate": "ضریب دراپ",
     "div_min_level": "حداقل سطح لشکر", "div_change_cost": "هزینه‌ی تغییر لشکر", "div_k": "ضریب بونوس لشکر",
     "hlf_min_level": "حداقل سطح هالوی‌شدن", "hlf_cost": "هزینه‌ی هالوی‌شدن", "hlf_chance": "شانس هالوی‌شدن",
     "boss_dmg_mult": "ضریب آسیب باس", "boss_hp_mult": "ضریب جان باس", "boss_combo_window": "پنجره‌ی کومبوی باس",

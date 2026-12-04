@@ -1,3 +1,4 @@
+import _testenv  # noqa: F401  (stubs missing aiogram/motor/pymongo)
 """Update of 19 Nov: chain milestones and softer resets, merged materials, weapon focus, NPC retreats, cheaper ascension,
 easier Legendary dungeons."""
 import random

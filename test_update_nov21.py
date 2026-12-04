@@ -1,3 +1,4 @@
+import _testenv  # noqa: F401  (stubs missing aiogram/motor/pymongo)
 """Nov 21 update: stats, HP x6, ratio dodge, side stance, ability families, open worlds, narration, challenges."""
 import _isolate  # noqa: E402  (a clean module cache for this file; restored afterwards)
 
