@@ -230,7 +230,7 @@ async def event_start(kind: str):
     doc = {"_id": eid, "kind": kind, "status": "active", "start_at": now, "end_at": end, "goal": event_goal(await active_players(), st),
            "progress": 0, "contrib": {}, "nm": {}}
     await col("world_events").insert_one(doc)
-    await col("world_state").update_one({"_id": WS_ID}, {"$set": {"next_event_at": end + int(st["event_min_gap_minutes"]) * 60}})
+    await col("world_state").update_one({"_id": WS_ID}, {"$set": {"next_event_at": end + int(st["event_min_gap_minutes"]) * 60, "last_event_kind": kind}})
     await chronicle("event_start", ev_fa=t("fa", f"ev_{kind}_name"), ev_en=t("en", f"ev_{kind}_name"))
     invalidate()
     return doc

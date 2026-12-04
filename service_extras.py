@@ -8,13 +8,13 @@ from datetime import datetime, timedelta, timezone
 from pymongo.errors import DuplicateKeyError
 
 from data_chars import CHAR_BY_ID
-from data_extras import tower_season, INNER, MISSIONS, RARITY_MULT, SEATS, TOWER_BOSS_EVERY, WHEEL, seat_index
+from data_extras import tower_season, tower_xp, INNER, MISSIONS, RARITY_MULT, SEATS, TOWER_BOSS_EVERY, WHEEL, seat_index
 from data_items import ALL
 from data_weapons import RARITIES
 from database import bump_counter, col, counter_get, game_settings, try_cooldown
 from data_world import day_id
 from service_economy import gacha_doc, inv_add, roll_drop
-from service_player import add_coins, add_xp, energy_now, get_char, week
+from service_player import add_coins, add_xp, energy_now, get_char, week, xp_to_next
 
 # ---- item pools by category ---------------------------------------------------------------------------
 BY_CAT = {}
@@ -112,7 +112,7 @@ TOWER_XP_MULT = 1.0  # Soul Tower XP reward multiplier (full XP again)
 # Floors get 4.5% stronger each (enemy scale 1.045 ** floor) but XP used to stop growing at floor 50 (x2). Now XP keeps climbing
 # by TOWER_XP_STEP per floor up to TOWER_XP_MAX, and a Warden floor (every 5th, enemy x1.5) pays TOWER_XP_WARDEN times more.
 # Coins keep the old curve (x2 cap) so the economy does not move.
-TOWER_XP_STEP, TOWER_XP_MAX, TOWER_XP_WARDEN = 0.04, 6.0, 1.5
+# (Dec 3: replaced by data_extras.tower_xp: a smooth log curve with a per-floor ceiling, see there)
 TOWER_DROP_CHANCE = 0.5  # chance of an item on every cleared floor (the daily cap is gone, so no floor is unpaid)
 
 
@@ -134,8 +134,7 @@ async def tower_settle(doc: dict, win: bool) -> dict:
     if True:  # every cleared floor pays: the daily floor cap was removed
         xp, coins = _rewards(doc["lvl"], 1.0, gs)
         k = min(2.0, 1 + 0.02 * floor)
-        xk = min(TOWER_XP_MAX, 1 + TOWER_XP_STEP * floor) * (TOWER_XP_WARDEN if floor % TOWER_BOSS_EVERY == 0 else 1.0)
-        xp, coins = int(xp * xk * TOWER_XP_MULT), int(coins * k)
+        xp, coins = tower_xp(xp * TOWER_XP_MULT, floor, xp_to_next(int(doc["lvl"]))), int(coins * k)
         _ch, lv, got = await add_xp(uid, xp, "tower")
         await add_coins(uid, coins, "tower")
         out.update(xp=got, coins=coins, levels=lv)
@@ -144,6 +143,8 @@ async def tower_settle(doc: dict, win: bool) -> dict:
             iid = await roll_drop(uid, floor_idx=min(4, floor // 20))
             if await inv_add(uid, iid, 1):
                 out["drop"] = iid
+            else:
+                out["drop_full"] = iid  # shown to the player instead of vanishing
     best = int(t.get("best", 0))
     wk_best = int(t.get("wk_best", 0)) if t.get("wk") == wk else 0
     upd = {"tower.wk": wk, "tower.wk_best": max(wk_best, floor), "tower.best": max(best, floor)}
@@ -231,7 +232,8 @@ async def chain_win(uid: int):
     item, full, ms = None, None, None
     every = int(st["chain_bonus_every"])
     if every > 0 and n % every == 0:
-        item = await roll_drop(uid, source_mult=1.3, floor_idx=chain_floor(n))
+        from service_economy import CHAIN_CARD_SHARE
+        item = await roll_drop(uid, source_mult=1.3, floor_idx=chain_floor(n), card_share=CHAIN_CARD_SHARE if ch.get("race") in ("shinigami", "visored") else None)
         if not await inv_add(uid, item, 1):
             full, item = item, None  # bag full: the caller tells the player instead of losing it silently
     hit = chain_milestone(n)

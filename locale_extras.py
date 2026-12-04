@@ -217,3 +217,10 @@ EN.update({
     "ev_mask_masquerade_name": "Masquerade of Masks",
     "ev_mask_masquerade_desc": "A masked ball among the spirits. Explore, gather keys and earn more coins and XP; Soul Cores can drop too.",
 })
+
+
+# ---- event pack 4 texts (Dec 3): copied from data_pack7.EVENT_TEXT so names and descriptions live next to the data ----
+from data_pack7 import EVENT_TEXT as _EV7  # noqa: E402
+for _k, (_nf, _ne, _df, _de) in _EV7.items():
+    FA[f"ev_{_k}_name"], FA[f"ev_{_k}_desc"] = _nf, _df
+    EN[f"ev_{_k}_name"], EN[f"ev_{_k}_desc"] = _ne, _de

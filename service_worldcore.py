@@ -69,7 +69,13 @@ async def world_set(**vals):
 async def mods_for(loc: str) -> dict:
     st = await game_settings()
     ws, ev = await get_world()
-    return world_mods(ws, loc, st, ev)
+    m = world_mods(ws, loc, st, ev)
+    if st.get("daily_theme_on", True):  # Dec 3: a small different bonus every weekday (Tehran time)
+        from data_boost import tehran_struct
+        from data_pack7 import daily_theme
+        for k, v in daily_theme(tehran_struct().tm_wday)[3].items():
+            m[k] = m[k] * v
+    return m
 
 
 # ---- population helpers ---------------------------------------------------------------------------------------

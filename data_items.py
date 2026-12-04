@@ -328,6 +328,7 @@ for _x in ABILITY_CARD_ITEMS:
 # keep working (service_migrate_rework moves them once: MAT_MERGE for materials, ACC_SWAP for accessories).
 from data_accessories import ACCESSORIES  # noqa: E402
 from data_extras2 import NEW_ITEMS, NEW_RELICS  # noqa: E402
+from data_pack7 import PACK7_ITEMS  # noqa: E402  (Dec 3 variety pack: leveled elixirs, scrolls, high-level gear, place relics)
 
 _POOL_CATS = ("material", "potion", "accessory", "book", "egg", "relic")
 # the share of each colour's random drops that were accessories BEFORE the rework: kept as it was (pick_shared)
@@ -373,8 +374,8 @@ for _x in ITEMS:
     ACC_SWAP[_x["_id"]] = _targets[_n % len(_targets)]
 MAT_MERGE.update(ACC_SWAP)  # merged() also upgrades an old accessory in a listing or trade
 
-ITEMS += ACCESSORIES + NEW_ITEMS + NEW_RELICS
-for _x in ACCESSORIES + NEW_ITEMS + NEW_RELICS:
+ITEMS += ACCESSORIES + NEW_ITEMS + NEW_RELICS + PACK7_ITEMS
+for _x in ACCESSORIES + NEW_ITEMS + NEW_RELICS + PACK7_ITEMS:
     ALL[_x["_id"]] = _x
 MYTHIC_ACCESSORIES = [a["_id"] for a in ACCESSORIES if a["special"]]  # red: jackpots, roll shop, level boss, summons only
 
@@ -394,14 +395,28 @@ _REST_POOL = {r: [merged(x["_id"]) for x in ITEMS if x["rarity"] == r and x["cat
                   and (not x.get("retired") or x.get("merge_into"))] for r in RARITIES}
 
 
+_NEW7 = {x["_id"] for x in PACK7_ITEMS}
+
+
+def _pick_weighted(pool, rng):
+    """Dec 3 pack items each count as PACK7_DROP_WEIGHT of an old item, so the new variety does not crowd the old drops out."""
+    from data_pack7 import PACK7_DROP_WEIGHT
+    x = rng.choice(pool)
+    for _ in range(12):
+        if x not in _NEW7 or rng.random() < PACK7_DROP_WEIGHT:
+            return x
+        x = rng.choice(pool)
+    return x
+
+
 def pick_shared(rarity: str, rng=None):
     """A random shared drop of one colour: an accessory with the share accessories always had, else anything else."""
     import random as _random
     rng = rng or _random
     acc, rest = _ACC_POOL.get(rarity) or [], _REST_POOL.get(rarity) or []
     if acc and (not rest or rng.random() < ACC_SHARE.get(rarity, 0.0)):
-        return rng.choice(acc)
-    return rng.choice(rest) if rest else None
+        return _pick_weighted(acc, rng)
+    return _pick_weighted(rest, rng) if rest else None
 
 
 # Race-only drops: the race's own armour, and its cards (Kidō cards for Shinigami / Visored, technique cards for the rest).

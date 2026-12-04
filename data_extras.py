@@ -154,3 +154,24 @@ def tower_season(st: dict, now: float = None) -> tuple:
         return 0, 0
     d = int((time.time() if now is None else now) // 86400)
     return d // days, days - d % days
+
+
+# ---- Soul Tower XP curve (Dec 3) ----------------------------------------------------------------------------------------
+# Old curve: 1 + 0.04 per floor up to x6, x1.5 on a Warden floor, no ceiling. Enemy HP grows 4.5% per floor, so the XP per floor
+# was out of step with the fight: at level 200 a floor with a 3M-HP enemy paid 2M XP (75% of a level) while the XP stopped
+# growing at x6 (floor 125) no matter how deep you went. Now XP grows smoothly with the depth (logarithmic) AND a single floor can
+# never pay more than a share of the player's next-level cost; that share also grows with the depth, so deeper is always worth
+# more but one clear never jumps half a level. Every number is a constant here.
+TOWER_XP_LOG, TOWER_XP_M_MAX, TOWER_XP_WARDEN = 1.2, 3.5, 1.25     # x(1 + 1.2*log10(1+floor/10)), Warden floor x1.25
+TOWER_CAP0, TOWER_CAP1, TOWER_CAP_WARDEN, TOWER_CAP_MAX = 0.10, 0.10, 1.4, 0.25   # ceiling = (0.10 + 0.10*log10(1+floor/10)) of one level, never above 25% (Warden x1.4)
+
+
+def tower_xp(base_xp: float, floor: int, need: float) -> int:
+    """XP of one cleared tower floor. base_xp = the normal PvE win at the player's level, need = xp_to_next(level)."""
+    import math
+    f = max(0, int(floor))
+    warden = f % TOWER_BOSS_EVERY == 0
+    depth = math.log10(1 + f / 10)
+    xp = base_xp * min(TOWER_XP_M_MAX, 1 + TOWER_XP_LOG * depth) * (TOWER_XP_WARDEN if warden else 1.0)
+    cap = float(need) * min(TOWER_CAP_MAX, TOWER_CAP0 + TOWER_CAP1 * depth) * (TOWER_CAP_WARDEN if warden else 1.0)
+    return int(max(1, min(xp, cap)))

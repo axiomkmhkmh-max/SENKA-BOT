@@ -255,3 +255,25 @@ def end_reward(level: int, pts: int, side_avg: float, result: str):
     lk = 1 + level / 10
     m = SIDE_MULT[result]
     return int(REWARD_XP * lk * m * perf), int(REWARD_COINS * lk * m * perf)
+
+
+# ---- event pack 4 (Dec 3) ----
+WARS.update({
+    "hunting_season": ("hollows", "gotei", ("hollow", "arrancar"), ("shinigami", "visored", "quincy", "fullbringer", "human")),
+    "soul_olympics": ("red", "white", (), ()),
+    "dungeon_surge": ("darkones", "gotei", (), ("shinigami",)),
+    "bankai_trial": ("div11", "div2", (), ()),
+    "wanderers_road": ("red", "white", (), ()),
+    "fullbring_rush": ("xcution", "gotei", ("fullbringer",), ("shinigami",)),
+    "arrancar_raid": ("aizen", "gotei", ("hollow", "arrancar"), ("shinigami", "visored")),
+})
+FRIENDLY = FRIENDLY + ("soul_olympics", "bankai_trial", "wanderers_road")
+WAR_STORY.update({
+    "hunting_season": ("فصل شکار هالوها باز شده؛ سپاه هالوها در برابر گوتی ۱۳.", "The Hollow hunting season is open: the Hollow Horde against the Gotei 13."),
+    "soul_olympics": ("المپیک ارواح: مسابقه‌ی دوستانه‌ی تیم سرخ و تیم سفید.", "The Soul Olympics: a friendly Red vs White contest."),
+    "dungeon_surge": ("دانجن‌ها سرریز کرده‌اند و تاریک‌زادگان از آن‌ها بیرون می‌ریزند؛ گوتی ۱۳ باید جلویشان را بگیرد.", "The dungeons overflow and the Dark Ones spill out; the Gotei 13 must hold them."),
+    "bankai_trial": ("آزمون بانکای: دسته‌ی یازدهم و دسته‌ی دوم در رزمایشی دوستانه.", "The Bankai Trial: the 11th and 2nd Divisions in a friendly drill."),
+    "wanderers_road": ("جاده‌ی سرگردان: تیم سرخ و تیم سفید در مسابقه‌ی دوستانه‌ی مسافران.", "Wanderer's Road: Red and White teams in a friendly traveler's race."),
+    "fullbring_rush": ("اکسکیوشن به سیرایتی هجوم آورده؛ گوتی ۱۳ در برابرش ایستاده.", "Xcution rushes the Seireitei and the Gotei 13 stand against it."),
+    "arrancar_raid": ("آرانکارهای آیزن از هوئکو موندو سرازیر شده‌اند؛ گوتی ۱۳ باید آن‌ها را برگرداند.", "Aizen's Arrancar pour out of Hueco Mundo; the Gotei 13 must drive them back."),
+})

@@ -48,6 +48,24 @@ def prize_lines(L: str) -> str:
 
 
 async def happy_line(L: str) -> str:
+    parts = [x for x in (await _happy_only(L), await theme_line(L)) if x]
+    return "\n".join(parts)
+
+
+async def theme_line(L: str) -> str:
+    """Today's weekday theme (data_pack7.DAILY_THEMES), one line."""
+    st = await game_settings()
+    if not st.get("daily_theme_on", True):
+        return ""
+    from data_boost import tehran_struct
+    from data_pack7 import daily_theme
+    icon, fa, en, mods = daily_theme(tehran_struct().tm_wday)
+    nm = {"drop": ("دراپ", "drops"), "coin": ("سکه", "coins"), "xp": ("تجربه", "XP")}
+    txt = " · ".join(f"{nm[k][0]} +{fnum(round((v - 1) * 100), L)}٪" if L == "fa" else f"{nm[k][1]} +{round((v - 1) * 100)}%" for k, v in mods.items())
+    return f"{icon} <b>{fa if L == 'fa' else en}</b>: {txt}"
+
+
+async def _happy_only(L: str) -> str:
     st = await game_settings()
     m = happy_mult(time.time(), st)
     if m > 1.0:

@@ -5,6 +5,8 @@ ROLE_ALIAS = {v: k for k, v in ROLE_FA.items()} | {"سوپر": "super", "ناظ�
 EVENT_FA = {"garganta": "گارگانتا", "siege": "محاصره", "wandenreich": "وندن‌رایش", "winter_war": "جنگ زمستانی", "dangai": "دانگای",
             "black_eclipse": "خورشید سیاه", "reishi_storm": "طوفان ریشی", "hollow_tide": "موج هالوها", "soul_bazaar": "بازار ارواح", "shinigami_drill": "رزمایش شینیگامی",
             "core_rift": "شکاف هسته‌ی روح", "kenpachi_rampage": "یورش کنپاچی", "blade_festival": "جشن تیغه‌ها", "mask_masquerade": "مهمانی نقاب‌ها"}
+EVENT_FA.update({"hunting_season": "فصل شکار", "soul_olympics": "المپیک ارواح", "dungeon_surge": "هجوم دانجن‌ها", "bankai_trial": "آزمون بانکای",
+                 "wanderers_road": "جاده‌ی سرگردان", "fullbring_rush": "هجوم فول‌برینگ", "arrancar_raid": "یورش آرانکارها"})
 LANG_FA = {"fa": "فارسی", "en": "انگلیسی"}
 ACTION_FA = {
     "ban": "بن", "unban": "آنبن", "warn": "اخطار", "mute": "سکوت", "reset": "ریست بازیکن", "set": "تغییر تنظیم", "item": "تغییر آیتم",
@@ -120,7 +122,7 @@ SETTING_FA.update({
     "levelup_coin_base": "جایزه‌ی سکه‌ی لول‌آپ (پایه)", "levelup_coin_per_level": "جایزه‌ی سکه‌ی لول‌آپ (به ازای هر لول)",
     "levelup_milestone_every": "صندوق نقطه‌عطف هر چند لول", "levelup_milestone_mult": "ضریب سکه‌ی صندوق نقطه‌عطف",
     "happy_on": "ساعت طلایی تجربه روشن؟", "happy_start_hour": "شروع ساعت طلایی (ساعت ایران)", "happy_hours": "مدت ساعت طلایی (ساعت)",
-    "happy_mult": "ضریب ساعت طلایی", "happy_weekend_mult": "ضریب پنجشنبه و جمعه",
+    "happy_mult": "ضریب ساعت طلایی", "happy_weekend_mult": "ضریب پنجشنبه و جمعه", "daily_theme_on": "تم روزانه‌ی هفته روشن؟", "dg_drop_on": "دراپ آیتم از مرحله‌های دانجن", "dg_drop_chance": "شانس دراپ هر مرحله‌ی دانجن", "dg_drop_day_cap": "سقف روزانه‌ی دراپ دانجن",
     "abyss_on": "رید ورطه روشن؟", "abyss_dmg_k": "ضریب آسیب ضربه‌ی رید", "abyss_hado_k": "ضریب آسیب هادو در رید", "abyss_hp_k": "ضریب جان غول رید",
     "abyss_hours": "مدت رید (ساعت)", "abyss_daily_entries": "تعداد باز کردن رید در روز", "abyss_min_level_k": "ضریب حداقل لول رید",
     "race_on": "مسابقه‌ی روح روشن؟", "race_gap_minutes": "فاصله‌ی مسابقه‌ها (دقیقه)", "race_duration_minutes": "مدت مسابقه (دقیقه)",

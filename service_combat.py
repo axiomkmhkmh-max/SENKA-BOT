@@ -767,7 +767,7 @@ async def pve_settle(doc: dict):
         await asyncio.gather(add_coins(uid, coins, "pve") if coins > 0 else asyncio.sleep(0),
                              col("characters").update_one({"user_id": uid}, {"$inc": {"wins": 1, f"bond.{__import__('data_zanpakuto').bond_key(ch or {})}": 1, **({"zanpakuto.mastery": 1} if (ch0.get("zanpakuto") or {}).get("shikai") and int((ch0.get("zanpakuto") or {}).get("mastery", 0)) < int(gs.get("znp_mastery_cap", 1000)) else {}), **({"race_progress.hunts": 1} if (ch or {}).get("race") in ("hollow", "arrancar") else {})}}),
                              bump_quest(uid, "battle_win", 1))
-        out.update(xp=got, coins=coins, levels=lv, lvl_coins=int((ch or {}).get("_lvl_coins", 0)), lvl_miles=list((ch or {}).get("_lvl_miles", [])))
+        out.update(xp=got, coins=coins, levels=lv, lvl_coins=int((ch or {}).get("_lvl_coins", 0)), lvl_miles=list((ch or {}).get("_lvl_miles", [])), lvl_items=list((ch or {}).get("_lvl_items", [])))
         from service_gangs_hook import gang_rewards  # Xcution siphon and Bount absorption (rules in data_gangs.py)
         out["gang"] = await gang_rewards(uid, doc) if not d else {}  # dungeons pay no coins (Bount absorption included)
         from service_worldstate import on_action, territory_income
@@ -799,6 +799,22 @@ async def pve_settle(doc: dict):
                 out["drop"] = iid
             else:
                 out["drop_full"] = iid  # bag full: shown to the player (it used to vanish silently)
+        if d and not (d.get("war") or d.get("lboss") or d.get("gq") or d.get("tower")) and int(gs.get("dg_drop_on", 1)):
+            # Dec 3: dungeons dropped nothing but the one capped final drop, so they felt dead. Now every stage can drop an item
+            # (the last stage always does), richer on harder difficulties; a daily cap keeps it from being a farm.
+            from data_dungeon_drops import usable_max_idx
+            from data_world import day_id
+            from database import bump_counter
+            last = d["stage"] >= d["total"]
+            diff = d.get("diff", "normal")
+            if (last or random.random() < float(gs.get("dg_drop_chance", 0.30))) and \
+                    await bump_counter(f"dgdrop:{uid}:{day_id()}", 1, int(gs.get("dg_drop_day_cap", 40))):
+                fl = min(usable_max_idx(int(doc.get("lvl", 1))), {"normal": 0, "hard": 1, "nightmare": 2, "abyss": 2, "legendary": 3}.get(diff, 0)) if last else 0
+                iid = await roll_drop(uid, source_mult={"normal": 1.0, "hard": 1.2, "nightmare": 1.5, "abyss": 1.8, "legendary": 2.2}.get(diff, 1.0), floor_idx=fl)
+                if await inv_add(uid, iid, 1):
+                    out["drop"] = iid
+                else:
+                    out["drop_full"] = iid
         if d and d["stage"] < d["total"]:
             f = st["a"]
             hp_frac = f["hp"] / f["max_hp"]

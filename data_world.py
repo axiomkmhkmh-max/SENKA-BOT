@@ -70,6 +70,30 @@ EVENTS.update({
                         "locs": None, "mods": {"enemy": 1.0, "drop": 1.15, "xp": 1.15, "coin": 1.25}, "mod_locs": None, "core": 1.5,
                         "win": {"threat": 0.0, "stability": 12.0}, "lose": {"threat": 2.0, "stability": -6.0}},
 })
+# ---- event pack 4 (Dec 3): seven more events with different play styles. Texts: data_pack7.EVENT_TEXT (copied to locale_extras). ----
+EVENTS.update({
+    "hunting_season": {"icon": "🏹", "pts": {"elite_win": 4, "boss_hit": 2, "pve_win": 1, "key": 1},
+                       "locs": None, "mods": {"enemy": 1.20, "drop": 1.35, "xp": 1.0, "coin": 1.10}, "mod_locs": HOLLOW_LOCS, "core": 1.5,
+                       "win": {"threat": -10.0, "stability": 4.0}, "lose": {"threat": 6.0, "stability": -4.0}},
+    "soul_olympics": {"icon": "🏅", "pts": {"pvp_win": 4, "pve_win": 1, "explore": 1, "key": 2},
+                      "locs": None, "mods": {"enemy": 1.0, "drop": 1.0, "xp": 1.25, "coin": 1.20}, "mod_locs": None, "core": 1.5,
+                      "win": {"threat": 0.0, "stability": 12.0}, "lose": {"threat": 2.0, "stability": -6.0}},
+    "dungeon_surge": {"icon": "🗝️", "pts": {"dungeon_clear": 7, "elite_win": 2, "pve_win": 1, "key": 3},
+                      "locs": None, "mods": {"enemy": 1.15, "drop": 1.30, "xp": 1.20, "coin": 1.0}, "mod_locs": None, "core": 2.0,
+                      "win": {"threat": -8.0, "stability": 6.0}, "lose": {"threat": 5.0, "stability": -5.0}},
+    "bankai_trial": {"icon": "🌸", "pts": {"boss_hit": 3, "elite_win": 3, "pvp_win": 2, "pve_win": 1, "key": 1},
+                     "locs": None, "mods": {"enemy": 1.10, "drop": 1.10, "xp": 1.30, "coin": 1.0}, "mod_locs": None, "core": 1.5,
+                     "win": {"threat": -5.0, "stability": 10.0}, "lose": {"threat": 3.0, "stability": -6.0}},
+    "wanderers_road": {"icon": "🧭", "pts": {"explore": 3, "pve_win": 1, "key": 2},
+                       "locs": None, "mods": {"enemy": 1.0, "drop": 1.20, "xp": 1.20, "coin": 1.20}, "mod_locs": None, "core": 1.5,
+                       "win": {"threat": 0.0, "stability": 12.0}, "lose": {"threat": 2.0, "stability": -6.0}},
+    "fullbring_rush": {"icon": "🃏", "pts": {"pve_win": 1, "elite_win": 3, "pvp_win": 3, "key": 1},
+                       "locs": None, "mods": {"enemy": 1.15, "drop": 1.25, "xp": 1.20, "coin": 1.0}, "mod_locs": None, "core": 1.5,
+                       "win": {"threat": -6.0, "stability": 8.0}, "lose": {"threat": 5.0, "stability": -6.0}},
+    "arrancar_raid": {"icon": "💀", "pts": {"elite_win": 3, "dungeon_clear": 4, "boss_hit": 2, "pve_win": 1, "key": 1},
+                      "locs": None, "mods": {"enemy": 1.25, "drop": 1.25, "xp": 1.15, "coin": 1.0}, "mod_locs": HOLLOW_LOCS, "core": 1.5,
+                      "win": {"threat": -12.0, "stability": 4.0}, "lose": {"threat": 8.0, "stability": -6.0}},
+})
 EVENT_KINDS = list(EVENTS)
 
 
@@ -172,7 +196,8 @@ def pick_event_kind(ws: dict, st: dict, rng) -> str:
     if stab <= float(st["event_stab_trigger"]):
         return "siege"
     if rng.random() < float(st["event_random_chance"]):
-        return rng.choice(EVENT_KINDS)
+        last = ws.get("last_event_kind")  # never the same event twice in a row
+        return rng.choice([k for k in EVENT_KINDS if k != last] or EVENT_KINDS)
     return None
 
 

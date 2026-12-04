@@ -175,7 +175,7 @@ async def add_coins(uid: int, n: int, reason: str = "") -> bool:
     return bool(r.modified_count)
 
 
-async def _levelup_reward(uid: int, before: int, after: int, st: dict):
+async def _levelup_reward(uid: int, before: int, after: int, st: dict, items_out: list = None):
     """Dec 1: levelling now pays. Coins for every level gained; every Nth level a milestone chest (coins x mult + a free item).
     Never breaks the XP grant itself."""
     try:
@@ -186,7 +186,9 @@ async def _levelup_reward(uid: int, before: int, after: int, st: dict):
             from service_economy import roll_drop
             iid = await roll_drop(uid, source_mult=1.5, floor_idx=1)
             from service_economy import inv_add
-            await inv_add(uid, iid, 1)
+            await inv_add(uid, iid, 1, force=True)  # a milestone chest is never lost to a full bag (it used to vanish silently)
+            if items_out is not None:
+                items_out.append(iid)
         return int(coins), miles
     except Exception as e:
         logging.getLogger("senka.levelup").warning("level-up reward failed for %s: %s", uid, e)
@@ -229,7 +231,9 @@ async def add_xp(uid: int, amount: int, source: str = "", apply_rate: bool = Tru
             if gained:
                 from config import BAG_PER_LEVEL
                 await col("inventories").update_one({"user_id": uid}, {"$inc": {"capacity": BAG_PER_LEVEL * gained}})
-                ch["_lvl_coins"], ch["_lvl_miles"] = await _levelup_reward(uid, level - gained, level, st)  # shown in the fight result (not stored)
+                _its = []
+                ch["_lvl_coins"], ch["_lvl_miles"] = await _levelup_reward(uid, level - gained, level, st, _its)  # shown in the fight result (not stored)
+                ch["_lvl_items"] = _its
                 await bump_quest(uid, "level", 0, absolute=level)
                 log_event("lvl", uid, f"به سطح {level} رسید (+{gained})", level=level)
             if gain and ch.get("apps"):  # a master: this fight's XP also feeds their apprentices (a marker, so nobody else pays a query)

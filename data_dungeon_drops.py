@@ -49,7 +49,7 @@ def final_drops(dungeon_id: str) -> list:
     rars = drop_rarities(lvl)
     out = []
     for cat in FINAL_CATEGORIES:
-        pool = sorted(i for i, x in ALL.items() if x.get("category") == cat and x.get("rarity") in rars and not x.get("retired"))
+        pool = sorted(i for i, x in ALL.items() if x.get("category") == cat and x.get("rarity") in rars and not x.get("retired") and not x.get("p7"))  # pack-7 items never shift the fixed final drops
         if pool:
             out.append(pool[zlib.crc32(f"{dungeon_id}:{cat}".encode()) % len(pool)])
     return out

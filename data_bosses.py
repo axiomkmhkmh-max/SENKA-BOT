@@ -227,4 +227,6 @@ BOSSES = BOSSES + _build_extra3(len(BOSSES) + 1)
 BOSSES = BOSSES + _build_extra4(len(BOSSES) + 1)
 BOSSES = BOSSES + _build_extra5(len(BOSSES) + 1)
 BOSSES = BOSSES + _build_extra6(len(BOSSES) + 1)
+from data_pack7 import build_extra7  # noqa: E402  (Dec 3: 21 more bosses that fill the level gaps)
+BOSSES = BOSSES + build_extra7(len(BOSSES) + 1)
 BOSS_BY_ID = {b["_id"]: b for b in BOSSES}

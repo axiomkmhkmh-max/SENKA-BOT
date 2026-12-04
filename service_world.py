@@ -37,9 +37,14 @@ async def set_group_lang(chat_id: int, lang: str):
     await col("groups").update_one({"chat_id": chat_id}, {"$set": {"lang": lang, "lang_set": True}, "$setOnInsert": {"chat_id": chat_id}}, upsert=True)
 
 
-def pick_boss(levels: list) -> dict:
+def pick_boss(levels: list, rng=random, recent=(), window: int = 8) -> dict:
+    """A boss near the typical player level. It used to be the single closest boss, so the very same one came back every
+    time; now it is a random pick among the `window` closest, and never one of the bosses that spawned recently."""
     target = sorted(levels)[len(levels) // 2] if levels else 3
-    return min(BOSSES, key=lambda b: abs(b["level"] - target))
+    ranked = sorted(BOSSES, key=lambda b: (abs(b["level"] - target), b["_id"]))
+    skip = set(recent or ())
+    pool = [b for b in ranked if b["_id"] not in skip][:max(1, int(window))]
+    return rng.choice(pool or ranked[:1])
 
 
 # ---- boss lifecycle (one global boss) ---------------------------------------------------------------------------
@@ -59,7 +64,7 @@ async def spawn_boss(chat_id: int = None, boss_id: str = None):
         return None
     try:
         levels = await active_levels()
-        b = BOSS_BY_ID.get(boss_id) if boss_id else pick_boss(levels)
+        b = BOSS_BY_ID.get(boss_id) if boss_id else pick_boss(levels, random, ws.get("recent_bosses") or ())
         online = max(1, await online_players(int(st["boss_online_minutes"])))
         from data_misc import WORLD_BOSS_HP_MULT
         hp = max(1, boss_hp_roll(online, st, random) * WORLD_BOSS_HP_MULT)  # players hit x2 now (Nov 21): far more HP
@@ -70,6 +75,10 @@ async def spawn_boss(chat_id: int = None, boss_id: str = None):
                "expires_at": now + int(st["boss_duration_minutes"]) * 60, "contrib": {}, "nm": {}, "hits": 0, "last_hitter": None,
                "edit_at": 0, "msgs": {}, "refresh_at": now, "combo": 0, "last_at": 0, "feed": []}
         await col("boss_sessions").insert_one(doc)
+        try:  # remember the last ten bosses so the picker does not bring the same one back; never allowed to break a spawn
+            await col("world_state").update_one({"_id": WS_ID}, {"$push": {"recent_bosses": {"$each": [b["_id"]], "$slice": -10}}})
+        except Exception:
+            pass
     except Exception:
         await col("world_state").update_one({"_id": WS_ID, "boss_id": sid}, {"$set": {"boss_id": None}})
         raise

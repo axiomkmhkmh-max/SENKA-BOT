@@ -151,14 +151,14 @@ class BakudoCap(unittest.TestCase):
         st, a, b = self._cast(2000)
         ref = min(E._atk_reference(st, "b"), E.duel_cap_hp(st) * DUEL["hit_cap"])
         E.do_action(st, "bk", random.Random(5))
-        self.assertLessEqual(a["shield"], int(ref * DUEL["bak_hit_share"]) + 1)
+        self.assertLessEqual(a["shield"], int(ref * E.bak_cap_share(81)) + 1)
         self.assertGreater(a["shield"], 0)
 
     def test_cap_not_applied_outside_duels(self):
         st, a, b = self._cast(2000, duel=False)
         ref = E._atk_reference(st, "b")
         E.do_action(st, "bk", random.Random(5))
-        self.assertGreater(a["shield"], ref * DUEL["bak_hit_share"])
+        self.assertGreater(a["shield"], ref * E.bak_cap_share(81))
 
 
 class TurnClock(unittest.TestCase):

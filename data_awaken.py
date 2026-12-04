@@ -10,6 +10,8 @@ AWAKEN_MAX = 3
 LEVEL_GATES = [100, 160, 240]            # character level for stage 1, 2, 3
 COINS = [300_000, 1_200_000, 4_000_000]  # taken when the trial is won
 RELICS = [(4, 2), (5, 3), (6, 3)]        # (evolution relics, minimum rarity index) per stage
+RELIC_VALUE = (1, 2, 4, 8, 16, 32)         # Dec 3: what one evolution relic is worth by colour (Common 1 ... Legendary 16). A stage needs
+#                                           count x value(min colour) points: 4 Rare = 16 points = also 16 Common, or 8 Uncommon, or 2 Rare + 8 Common...
 TRIAL_SCALE = [1.9, 2.3, 2.8]            # shadow strength per stage (x evo_trial_scale / 1.3)
 NAMES = [("بیداری ۱", "Awakening I"), ("بیداری ۲", "Awakening II"), ("بیداری ۳", "Awakening III")]
 
@@ -54,6 +56,29 @@ PATHS = {
         (("قلب کاراکورا", "Heart of Karakura"), {"release_turns": 1, "dmg": 0.10, "regen": 0.02}, ("بیداری روح ۱ نوبت بیشتر، +۱۰٪ آسیب، ۲٪ بازیابی", "Soul awakening +1 turn, +10% damage, 2% regen")),
     ],
 }
+
+
+def relic_points(n: int, tier: int) -> int:
+    """Relic value a stage needs: `n` relics of colour `tier`, expressed in points (RELIC_VALUE)."""
+    return int(n) * RELIC_VALUE[max(0, min(len(RELIC_VALUE) - 1, int(tier)))]
+
+
+def plan_relics(n: int, tier: int, owned: list):
+    """owned: [(item_id, colour index, qty)]. Spend the cheapest relics first until the points are covered.
+    Returns ({item_id: qty}, points held) - the plan is None when the points are not there."""
+    need = relic_points(n, tier)
+    held = sum(RELIC_VALUE[c] * q for _i, c, q in owned)
+    if held < need:
+        return None, held
+    plan, got = {}, 0
+    for iid, c, q in sorted(owned, key=lambda x: (x[1], x[0])):
+        take = min(q, -(-(need - got) // RELIC_VALUE[c]))   # ceil: the fewest relics of this colour that still cover what is left
+        if take > 0:
+            plan[iid] = take
+            got += take * RELIC_VALUE[c]
+        if got >= need:
+            break
+    return plan, held
 
 
 def awaken_stage(ch: dict) -> int:

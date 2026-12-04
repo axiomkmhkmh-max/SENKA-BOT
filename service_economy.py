@@ -141,6 +141,9 @@ async def use_item(uid: int, item_id: str):
     if not eff:
         return "nouse", None
     t = eff["type"]
+    need = int(it.get("level_req", 1) or 1)
+    if t in ("buff", "xp", "bond", "kido_book") and not it.get("slot") and need > 1 and ch["level"] < need:
+        return "level", need  # Dec 3 leveled elixirs / scrolls: the tier says which level can use it
     if t in ("kido", "kido_book"):
         from data_race_rules import race_allows
         if not race_allows(ch.get("race"), "kd"):  # only Shinigami / Visored cast Kidō: other races used to lose the item for nothing
@@ -249,7 +252,7 @@ TOP_MULT_CAP = 1.5      # legendary and mythic get a gentler cap: the drop buff 
 
 
 async def roll_drop(uid: int, source_mult: float = 1.0, weapon_chance: float = 0.1, floor_idx: int = 0, rng=random,
-                    exact_idx: int = None):
+                    exact_idx: int = None, card_share: float = None):
     """One random item for this player. exact_idx: skip the rarity roll and pity, and give exactly that colour
     (dungeon-shop chests hold only their own colours)."""
     st = await game_settings()
@@ -282,14 +285,16 @@ async def roll_drop(uid: int, source_mult: float = 1.0, weapon_chance: float = 0
     for name, tier_idx, thr in PITY:
         pity[name] = 0 if idx >= tier_idx else pity.get(name, 0) + 1
     await col("characters").update_one({"user_id": uid}, {"$set": {"pity": pity}})
-    return _pick_of_rarity(ch, idx, weapon_chance, rng)
+    return _pick_of_rarity(ch, idx, weapon_chance, rng, card_share)
 
 
 RACE_ARMOUR_SHARE = 0.25   # share of drops that are the player's own race armour
 RACE_CARD_SHARE = 0.10     # ... and their race cards (Kidō cards for Shinigami / Visored, technique cards for the rest)
+RACE_CARD_SHARE_KIDO = 0.22  # Dec 3: Shinigami / Visored live on Hadō and Bakudō cards, but only 10% of their drops were cards (and 25% armour)
+CHAIN_CARD_SHARE = 0.45      # the win-chain bonus item is a card this often for a Kidō race
 
 
-def _pick_of_rarity(ch: dict, idx: int, weapon_chance: float, rng=random):
+def _pick_of_rarity(ch: dict, idx: int, weapon_chance: float, rng=random, card_share: float = None):
     """An item of rarity index `idx` (falls back to lower colours only if that colour has nothing). Armour and cards
     are the player's own race's: other races' gear never drops for them."""
     from data_items import RACE_ARMOUR_BY_RARITY, race_cards
@@ -303,7 +308,8 @@ def _pick_of_rarity(ch: dict, idx: int, weapon_chance: float, rng=random):
         if roll < RACE_ARMOUR_SHARE and armour:
             return rng.choice(armour)
         cards = race_cards(race, r) if race else []
-        if roll < RACE_ARMOUR_SHARE + RACE_CARD_SHARE and cards:
+        cs = card_share if card_share is not None else (RACE_CARD_SHARE_KIDO if race in ("shinigami", "visored") else RACE_CARD_SHARE)
+        if roll < RACE_ARMOUR_SHARE + cs and cards:
             return rng.choice(cards)
         if BY_RARITY[r]:
             from data_items import pick_shared

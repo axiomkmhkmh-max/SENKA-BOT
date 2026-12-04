@@ -64,6 +64,8 @@ GAME_DEFAULTS = {
     "dungeon_xp_boost": 1.5,   # extra on top for dungeon stages; the per-stage / final XP caps grow with battle_xp_boost x dungeon_xp_boost
     "levelup_coin_base": 150, "levelup_coin_per_level": 12, "levelup_milestone_every": 10, "levelup_milestone_mult": 6,  # coins for every level gained; a bigger chest every Nth level
     "happy_on": True, "happy_start_hour": 20, "happy_hours": 2, "happy_mult": 2.0,  # daily XP happy hour (Tehran time, UTC+3:30)
+    "dg_drop_on": 1, "dg_drop_chance": 0.30, "dg_drop_day_cap": 40,  # Dec 3: items from dungeon stages (last stage always), daily cap
+    "daily_theme_on": True,  # a small different bonus every weekday (data_pack7.DAILY_THEMES), Tehran time
     "happy_weekend_mult": 1.5,  # Thursday & Friday: all-day bonus (stacks by taking the larger of the two)
     # ---- Soul Rush: the automatic race event (first to the target wins and the event ends by itself) ----
     "abyss_on": True, "abyss_dmg_k": 150.0, "abyss_hado_k": 60.0, "abyss_hp_k": 1.0, "abyss_hours": 72, "abyss_solo_k": 1.10, "abyss_daily_entries": 2, "abyss_min_level_k": 1.0,

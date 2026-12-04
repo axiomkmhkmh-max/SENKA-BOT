@@ -1,6 +1,6 @@
 """Race Awakening (بیداری نژاد): requirements, the trial and the payout. Rules in data_awaken.py.
 The trial is an evolution-style PvE fight (trial={"stage": n, "awk": True}); relics and coins are taken only when it is won."""
-from data_awaken import AWAKEN_MAX, awaken_stage, next_requirement
+from data_awaken import AWAKEN_MAX, awaken_stage, next_requirement, plan_relics
 from data_crafting import evo_stage, plan_inputs
 from data_items import ALL
 from data_races import RACES
@@ -23,8 +23,10 @@ async def status(uid: int):
         return ch, None, None, True
     _s, _gate, _coins, n, tier = nxt
     inv = await inv_get(uid)
-    plan = plan_inputs([{"cat": "evolution", "n": n, "t": tier}], inv["items"], ALL)
-    return ch, nxt, plan, True
+    from data_weapons import RARITIES
+    owned = [(i, RARITIES.index(ALL[i]["rarity"]), q) for i, q in inv["items"].items() if q > 0 and i in ALL and ALL[i].get("category") == "evolution"]
+    plan, held = plan_relics(n, tier, owned)  # Dec 3: lower colours count for less instead of not at all
+    return ch, nxt, plan, held   # 4th value: relic points held
 
 
 async def start(uid: int, lang: str):

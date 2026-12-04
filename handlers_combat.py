@@ -371,8 +371,14 @@ def _tower_result(ctx, doc, ev, o):
         lines.append(ctx.t("bt_drop", item=nm(o["drop"], L)))
     if t["record"]:
         lines.append(ctx.t("tw_record", n=fnum(t["floor"], L)))
+    if o.get("drop_full"):
+        lines.append(f"🎒 کیفت پره! «{nm(o['drop_full'], L)}» دراپ شد ولی جا نداشت." if L == "fa" else f"🎒 Bag full! «{nm(o['drop_full'], L)}» dropped but there was no room.")
     if t["milestone"]:
         lines.append(ctx.t("tw_milestone", coins=fnum(t["milestone"], L)) + " · " + nm(t["milestone_item"], L))
+    if t.get("relic"):
+        lines.append(f"🧬 یادگار تکامل: {nm(t['relic'], L)}" if L == "fa" else f"🧬 Evolution relic: {nm(t['relic'], L)}")
+    if t.get("stone"):
+        lines.append("🪨 سنگ آبدیده‌سازی" if L == "fa" else "🪨 Tempering Stone")
     lines.append(ctx.t("tw_next"))
     return Out("\n".join(lines), [[(ctx.t("b_tnext"), "bn", o["next"])], _tower_leave_row(ctx), nav(ctx)])
 
@@ -479,6 +485,10 @@ async def _pve_result(ctx, doc, ev, o):
         lines.append(ctx.t("evo_done", title=o["evo"]["title_fa" if L == "fa" else "title_en"]))
     if o.get("awk"):
         lines.append((f"🌌 بیداری نژاد کامل شد: <b>{o['awk']['title_fa']}</b>!" if L == "fa" else f"🌌 Race awakening complete: <b>{o['awk']['title_en']}</b>!"))
+    elif (doc.get("trial") or {}).get("awk") and o.get("win", True):
+        # the trial was won but the payment/relic check failed at the end: say so (it used to show nothing, and nothing was taken)
+        lines.append("🌌 آزمون بیداری را بردی ولی سکه یا یادگارها دیگر کافی نبودند؛ چیزی از تو کم نشد. دوباره از پنل بیداری شروع کن." if L == "fa"
+                     else "🌌 You won the awakening trial but the coins or relics were no longer enough; nothing was taken. Start again from the awakening panel.")
     terr = o.get("terr")
     if terr:
         lines.append(ctx.t("ter_got_mine", c=fnum(terr["coins"], L), x=fnum(terr["xp"], L)) if terr.get("mine") else ctx.t("ter_got_tax", n=fnum(terr["tax"], L)))
@@ -808,9 +818,10 @@ def _lvl_reward_line(L, o) -> str:
     if c <= 0:
         return ""
     box = bool(o.get("lvl_miles"))
+    got = " · ".join(nm(i, L) for i in (o.get("lvl_items") or []))
     if L == "fa":
-        return f"🎁 جایزه‌ی لول‌آپ: +{fnum(c, L)} 🪙" + (" + 📦 صندوق نقطه‌عطف" if box else "")
-    return f"🎁 Level-up reward: +{fnum(c, L)} 🪙" + (" + 📦 milestone chest" if box else "")
+        return f"🎁 جایزه‌ی لول‌آپ: +{fnum(c, L)} 🪙" + (" + 📦 صندوق نقطه‌عطف" + (f": {got}" if got else "") if box else "")
+    return f"🎁 Level-up reward: +{fnum(c, L)} 🪙" + (" + 📦 milestone chest" + (f": {got}" if got else "") if box else "")
 
 
 def _final(ctx, doc, outcome):

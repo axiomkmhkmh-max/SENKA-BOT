@@ -1168,12 +1168,25 @@ def start_turn(state, rng):
     return merge_heals(ev), False
 
 
+def bak_cap_share(n: int) -> float:
+    """Duel cap of a Bakudō barrier, in plain foe blows. It was a flat 0.9 for every spell, so Bakudō No. 97 gave the same ~450 as No. 10
+    against a foe dealing 10k. Now it grows with the spell number: 0.9 at No. 1 up to bak_hit_share_max (3.0) at No. 97."""
+    lo, hi = float(DUEL["bak_hit_share"]), float(DUEL.get("bak_hit_share_max", DUEL["bak_hit_share"]))
+    return lo + (hi - lo) * max(0.0, min(1.0, (int(n) - 1) / 96))
+
+
+ARTIFACT_DUEL_REVIVE_K = 0.6   # share of an artifact's revive HP that a duel gives back (PvE: all of it)
+
+
 def _check_end(state, ev=None):
     a, b = state["a"], state["b"]
     for f in (a, b):
-        if f["hp"] <= 0 and int(f.get("mods", {}).get("artifact_lives", 0)) > 0 and not (state.get("pvp") or state.get("duel")):  # Nov 26: no Konpaku revive in duels
+        if f["hp"] <= 0 and int(f.get("mods", {}).get("artifact_lives", 0)) > 0:
+            # Dec 3: an artifact's revive now works in duels too (it was switched off there, so the Armor of the Undying King and the
+            # other revive artifacts looked broken). In a duel it restores only ARTIFACT_DUEL_REVIVE_K of its normal HP share.
             f["mods"]["artifact_lives"] -= 1
-            f["hp"] = max(1, int(f["max_hp"] * float(f["mods"].get("artifact_revive_hp", 0.50))))
+            k_ = ARTIFACT_DUEL_REVIVE_K if (state.get("pvp") or state.get("duel")) else 1.0
+            f["hp"] = max(1, int(f["max_hp"] * float(f["mods"].get("artifact_revive_hp", 0.50)) * k_))
             f["fx"] = [e for e in f["fx"] if e["k"] not in DOT and e["k"] not in ("fear", "weaken", "shock")]
             if ev is not None:
                 ev.append({"k": "konpaku", "a": f["name"]})
@@ -1617,7 +1630,7 @@ def _do_action(state, action, rng, max_turns=MAX_TURNS):
             gain *= DUEL["bak_share"]
             # no immortal shield-spammers: the barrier is at most bak_hit_share (90%) of one ordinary blow the foe lands on the caster
             foe_hit = min(_atk_reference(state, "b" if side == "a" else "a"), duel_cap_hp(state) * DUEL["hit_cap"])
-            gain = min(gain, DUEL["bak_hit_share"] * foe_hit)
+            gain = min(gain, bak_cap_share(n) * foe_hit)
         _shield_add(f, int(gain))
         ev.append({"k": "shield", "a": f["name"], "n": f["shield"], "num": n, "spell": KIDO_NAMES.get(("bak", n), "")})
         # the bind is the spell's own: Sai / Hainawa often, Rikujōkōrō always, Sajō Sabaku for two turns; the walls

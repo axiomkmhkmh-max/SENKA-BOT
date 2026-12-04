@@ -349,7 +349,7 @@ ARTIFACTS.extend([
      "lore_en": "A future-sight relic that reads an opening before it becomes an attack.",
      "lore_fa": "یادگاری از دیدن آینده که شکاف دفاعی را پیش از تبدیل‌شدن به حمله تشخیص می‌دهد."},
     {"_id": "art_transcendent_armor", "icon": "🛡️", "name_en": "Armor of the Undying King", "name_fa": "زره پادشاه نامیرا",
-     "bonus": {"def": 0.18, "regen": 0.12}, "rarity": "Transcendent", "tier": 7,
+     "bonus": {"def": 0.22, "regen": 0.12}, "rarity": "Transcendent", "tier": 7,
      "effect": {"kind": "revive", "uses": 1, "hp": 0.50},
      "lore_en": "Once per battle, the armor rejects a fatal blow and restores half its bearer's vitality.",
      "lore_fa": "این زره در هر نبرد یک بار مرگ را رد می‌کند و صاحبش را با نیمی از جان زنده نگه می‌دارد."},
@@ -595,7 +595,7 @@ ANIME_EXTRA = {
     "art_ice": {"dodge": 0.12, "stun_p": 0.25, "pierce": 0.15, "thorns": 0.12},
     # Yhwach
     "art_almighty": {"foresight": 3, "no_crit": True, "dodge": 0.10, "stun_p": 0.12, "revive": [1, 0.60], "pierce": 0.15},
-    "art_transcendent_armor": {"revive": [1, 0.60], "thorns": 0.15, "hit_cap": 0.30},
+    "art_transcendent_armor": {"revive": [1, 0.65], "thorns": 0.20, "hit_cap": 0.22, "mitigate": 0.08},
     "art_shadow_monarch": {"echo": 0.22, "lifesteal": 0.08},
     # captains and arrancar relics
     "art_ryujin_cane": {"opener": 0.25, "echo": 0.06},
@@ -642,7 +642,7 @@ def _extra_text(ex: dict):
     if ex.get("mitigate"): add(f"{p(ex['mitigate'])}٪ کاهش هر دمیج دریافتی", f"{p(ex['mitigate'])}% less damage from every blow")
     if ex.get("turn_heal"): add(f"هر نوبت {p(ex['turn_heal'])}٪ ترمیم", f"heals {p(ex['turn_heal'])}% each turn")
     if ex.get("low_hp"): add(f"زیر {p(ex['low_hp'][0])}٪ جان: +{p(ex['low_hp'][1])}٪ دمیج", f"below {p(ex['low_hp'][0])}% HP: +{p(ex['low_hp'][1])}% damage")
-    if ex.get("revive"): add(f"یک احیا با {p(ex['revive'][1])}٪ جان", f"one revive at {p(ex['revive'][1])}% HP")
+    if ex.get("revive"): add(f"یک احیا با {p(ex['revive'][1])}٪ جان (در دوئل ۶۰٪ این مقدار)", f"one revive at {p(ex['revive'][1])}% HP (60% of that in a duel)")
     return "، ".join(fa), "; ".join(en)
 
 
