@@ -35,6 +35,14 @@ class Settings:
         self.join_channel_url = os.getenv("JOIN_CHANNEL_URL", "https://t.me/SenkaChannel").strip()
         self.join_group_id = _int("JOIN_GROUP_ID", 0)
         self.join_group_url = os.getenv("JOIN_GROUP_URL", "https://t.me/+4rDKHnpMhcFhYTY8").strip()
+        # AI panel art (Cloudflare Workers AI). Every picture is generated once, then served from Telegram's file_id cache.
+        # Empty CF_ACCOUNT_ID / CF_API_TOKEN = feature off (panels stay text-only).
+        self.cf_account_id = os.getenv("CF_ACCOUNT_ID", "").strip()
+        self.cf_api_token = os.getenv("CF_API_TOKEN", "").strip()
+        self.cf_image_model = os.getenv("CF_IMAGE_MODEL", "@cf/black-forest-labs/flux-1-schnell").strip()
+        self.ai_images = _int("AI_IMAGES", 1) == 1
+        self.ai_img_daily_max = _int("AI_IMG_DAILY_MAX", 140)  # real generations per UTC day (free tier: 10,000 neurons/day)
+        self.ai_img_wait = _int("AI_IMG_WAIT", 14)  # seconds a player waits for a first-time picture before the text shows alone
 
 
 settings = Settings()

@@ -154,15 +154,20 @@ async def join_check_button(ctx, arg):
     return await reg.reg_panel(ctx)
 
 
-async def send_out(message: Message, ctx: Ctx, out: Out):
+async def send_out(message: Message, ctx: Ctx, out: Out, code: str = None, arg: str = ""):
     if out.text:
-        await message.answer(out.text, reply_markup=markup(ctx, out.rows))
+        kb = markup(ctx, out.rows)
+        if code:  # AI panel art: the same panel as a picture with the text as its caption (falls back to plain text)
+            import service_aiimage
+            if await service_aiimage.send_new(message, ctx, out, kb, code, arg):
+                return
+        await message.answer(out.text, reply_markup=kb)
 
 
 async def show_home_or_reg(message: Message, ctx: Ctx):
     ch = await get_char(ctx.uid)
     if ch:
-        return await send_out(message, ctx, await REGISTRY["home"](ctx, ""))
+        return await send_out(message, ctx, await REGISTRY["home"](ctx, ""), "home")
     if not await user_lang(ctx.uid):
         return await send_out(message, ctx, reg.lang_panel(ctx))
     await send_out(message, ctx, await reg.reg_panel(ctx))
@@ -302,7 +307,7 @@ async def handle_text(message: Message, text: str):
         return
     out = await weapon_gate(ctx, code) or await REGISTRY[code](ctx, arg)
     out.new = True
-    await send_out(message, ctx, out)
+    await send_out(message, ctx, out, code, arg)
 
 
 async def _admin_prompt_in_group(message: Message, text: str) -> bool:
@@ -451,7 +456,7 @@ async def on_callback(cb: CallbackQuery):
         log.exception("callback failed: %s %s", code, arg)
         return await cb.answer(ctx.t("error"), show_alert=True)
     log_action(user.id, code, arg, bool((await game_settings()).get("log_nav")))
-    await _deliver(cb, ctx, out)
+    await _deliver(cb, ctx, out, code, arg)
 
 
 async def _answer_quiet(cb: CallbackQuery, out: Out):
@@ -461,13 +466,16 @@ async def _answer_quiet(cb: CallbackQuery, out: Out):
         pass
 
 
-async def _deliver(cb: CallbackQuery, ctx: Ctx, out: Out):
+async def _deliver(cb: CallbackQuery, ctx: Ctx, out: Out, code: str = None, arg: str = ""):
     # the popup ack and the message edit are independent Telegram calls: run them together (saves one round trip)
     if not out.text or cb.message is None:
         return await _answer_quiet(cb, out)
     ack = asyncio.create_task(_answer_quiet(cb, out))
     kb = markup(ctx, out.rows)
     try:
+        import service_aiimage  # AI panel art: photo + caption, or a photo message turned back into text; False = normal text path
+        if await service_aiimage.deliver(cb, ctx, out, kb, code, arg):
+            return
         if out.new:
             await cb.message.answer(out.text, reply_markup=kb)
         else:

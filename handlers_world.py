@@ -650,11 +650,19 @@ def boss_kb(sid: str, mode: str = "fa"):
     return InlineKeyboardMarkup(inline_keyboard=[[make_button("⚔️ " + gl(mode, "حمله", "Attack"), make_cb("bh", sid, 0), "bh")]])
 
 
-async def _send_groups(bot, text_fn, kb=None, limit: int = 300, want_ids: bool = False):
+async def _send_groups(bot, text_fn, kb=None, limit: int = 300, want_ids: bool = False, pic=None, pic_caption=None):
     ids = {}
     for g in await broadcast_groups(limit):
         try:
             mode = glang(g)
+            if pic is not None:  # AI art goes out as its own photo just above the message; the message itself is edited as before
+                try:
+                    from service_aiimage import send_pic
+                    await send_pic(bot, g["chat_id"], pic, pic_caption(mode) if callable(pic_caption) else (pic_caption or ""))
+                except TelegramForbiddenError:
+                    raise
+                except Exception:
+                    log.warning("boss picture failed for %s", g["chat_id"])
             msg = await bot.send_message(g["chat_id"], both(mode, text_fn), reply_markup=kb(mode) if callable(kb) else kb)
             ids[str(g["chat_id"])] = (msg.message_id, mode)
         except TelegramForbiddenError:
@@ -679,7 +687,19 @@ async def announce_herald(bot, minutes: int):
 
 async def post_global_boss(bot, doc):
     st = await game_settings()
-    ids = await _send_groups(bot, lambda L: boss_text(L, doc), (lambda m, _s=doc["_id"]: boss_kb(_s, m)), int(st["boss_broadcast_cap"]))
+    pic, pic_cap = None, None
+    try:  # AI picture of the boss (drawn once, then cached); any failure just means no picture
+        from service_aiimage import boss_prompt, ensure
+        from data_bosses import EPITHET
+        prompt = boss_prompt(doc.get("boss_id") or "")
+        if prompt:
+            pic = await ensure(f"boss:{doc['boss_id']}", prompt, wait=30)
+            ep = EPITHET.get(doc.get("name_en") or "")
+            pic_cap = lambda L: (f"👹 <b>{esc(doc.get('name_fa' if L == 'fa' else 'name_en') or '')}</b>"
+                                 + (f"\n<i>{esc(ep[0 if L == 'fa' else 1])}</i>" if ep else ""))
+    except Exception:
+        log.exception("boss picture skipped")
+    ids = await _send_groups(bot, lambda L: boss_text(L, doc), (lambda m, _s=doc["_id"]: boss_kb(_s, m)), int(st["boss_broadcast_cap"]), pic=pic, pic_caption=pic_cap)
     await col("boss_sessions").update_one({"_id": doc["_id"]}, {"$set": {"msgs": {k: v[0] for k, v in ids.items()}, "refresh_at": int(time.time())}})
     # private, sound-on alert to the players who play in each announced group
     from html import escape as _h

@@ -122,10 +122,13 @@ async def main():
         await premium_emoji.load_saved()  # emoji that admins taught the bot (kept in MongoDB)
     except Exception:
         log.exception("could not load saved premium emoji")
+    from service_aiimage import install as install_ai_images
+    install_ai_images(bot)  # AI panel art (Cloudflare Workers AI); also lets every edit_text work on a picture panel
     import handlers_premiumemoji  # noqa: F401  (admin sends premium emoji / a pack link in private chat -> bot learns the ids)
     from handlers_core import router
     from handlers_admincmd import router as admin_cmd_router  # admin slash commands + /redeem + /tokens (must come before the text router)
     import handlers_admincmd2  # noqa: F401  (admin slash commands, batch 2)
+    import handlers_aiimage  # noqa: F401  (/genimg: AI art status, pre-draw, redraw)
     import handlers_grouplinks  # noqa: F401
     import handlers_final_judgment  # noqa: F401  (The Final Judgment solo gauntlet)  (/groups: links of the groups the bot is in + join/leave tracking)
     import scheduler
