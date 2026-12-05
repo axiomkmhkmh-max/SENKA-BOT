@@ -14,6 +14,7 @@ from engine_range import (START_DIST, ZONE_MAX, MOVES, reach_for, can_move, appl
                           apply_knockback, zone_mult, SIDESTEP)
 import data_kido as KD
 import data_balance as BAL
+import data_zanka as ZK  # Ryūjin Jakka's scorch
 from data_bleachfx import (CERO_BREAK_AI, CERO_BREAK_PLAYER, CHANT_BAK, CHANT_HADO, CHANT_OPEN, GAUGE, RESOLVE,
                            RESURRECCION, RESURRECCION_RACES, SHUNPO_COUNTER, SIG)
 
@@ -1129,6 +1130,10 @@ def start_turn(state, rng):
             d = max(1, int(_hb(f) * DOT[x["k"]] * (x["s"] if x["k"] == "poison" else 1)))
             f["hp"] = max(0, f["hp"] - d)
             ev.append({"k": "dot", "d": f["name"], "n": d, "fx": x["k"]})
+        elif x["k"] in ("scorch", "scorch_s"):  # Ryūjin Jakka (data_zanka): a share of the base pool every turn, not cleansable
+            d = max(1, int(f["max_hp"] / max(1.0, float(f.get("hpk", 1.0))) * float(x.get("p", 0.0))))  # share of the real pool; a player's bonus HP does not inflate it
+            f["hp"] = max(0, f["hp"] - d)
+            ev.append({"k": "dot", "d": f["name"], "n": d, "fx": x["k"]})
         if x["k"] != "skip":
             x["t"] -= 1
     f["fx"] = [x for x in f["fx"] if x["t"] > 0 or x["k"] == "skip"]
@@ -1695,6 +1700,7 @@ def _do_action(state, action, rng, max_turns=MAX_TURNS):
         if n:
             f["form"]["used"][n - 1] = 1
             ev.append({"k": "form", "a": f["name"], "n": n, "r": f["race"]})
+            _zanka_scorch(state, side, n, ev)
         # Kyoka Bankai's extra multiplier is applied dynamically while the form is active.
         _deal(state, side, GAUGE["strike"] * fixed_k(f, "rel"), rng, ev, "hvy", src="abl")  # arrives with the release: Bankai is an attack, not a pause
         if f.get("mv") and ev and ev[-1].get("k") == "hit":
@@ -1704,6 +1710,7 @@ def _do_action(state, action, rng, max_turns=MAX_TURNS):
         f["form"].update(on=1, mult=FORM1[0], left=FORM1[1] + int(evb(f, "mask_turns", 0)), fx=None, fat_turns=FORM1[2])
         f["form"]["used"][0] = 1
         ev.append({"k": "form", "a": f["name"], "n": 1, "r": f["race"]})
+        _zanka_scorch(state, side, 1, ev)
     elif action == "f2":
         c = FORM2.get(f["race"], FORM2["default"])
         f["re"] -= int(f["max_re"] * c[3])
@@ -1711,6 +1718,7 @@ def _do_action(state, action, rng, max_turns=MAX_TURNS):
                          fx=list(FORM2_EFFECT.get(f["weapon"]["type"], ("pierce", 0.15))))
         f["form"]["used"][1] = 1
         ev.append({"k": "form", "a": f["name"], "n": 2, "r": f["race"]})
+        _zanka_scorch(state, side, 2, ev)
     _check_end(state, ev)
     if not state["done"]:
         advance(state, max_turns)
@@ -1732,6 +1740,28 @@ def _parse_kido(f, action):
         return action[:2]
     _x(f)["pick"] = None
     return action
+
+
+def _zanka_scorch(state, side, form_n, ev, turns=None):
+    """Ryūjin Jakka / Zanka no Tachi (data_zanka): the release burns the foe at the start of each of its turns. Bankai lights
+    `scorch` (strong, for as long as the form lasts), Shikai lights `scorch_s` (light, for the fight). Neither is a DOT kind, so
+    cleansing does not remove them."""
+    f = state[side]
+    if f.get("blade") != ZK.BLADE_ID or f.get("race") not in ZK.RACES or form_n not in ZK.SCORCH:
+        return
+    foe = state["b" if side == "a" else "a"]
+    left = int(turns if turns is not None else f["form"]["left"])
+    if foe["hp"] <= 0 or left <= 0:
+        return
+    kind = "boss" if foe.get("foe") in BOSS_FOES else "pvp" if (state.get("pvp") and not foe.get("wild")) else "pve"
+    share, key = ZK.SCORCH[form_n][kind], ("scorch" if form_n == 2 else "scorch_s")
+    for x in foe["fx"]:
+        if x["k"] == key:
+            x["t"], x["p"] = max(x["t"], left), max(x.get("p", 0.0), share)
+            break
+    else:
+        foe["fx"].append({"k": key, "t": left, "s": 1, "p": share})
+    ev.append({"k": "fx", "a": f["name"], "d": foe["name"], "fx": key})
 
 
 def _blade_fx(f, foe, spec, rng, ev):
@@ -2496,6 +2526,7 @@ def sk_run(state, side, ev):
     else:
         x["perm"] = x.get("perm", 0.0) + AB.SHIKAI_DMG * AB.lv_k(lv)
     ev.append({"k": SHIKAI_EVENTS.get(f["race"], "shikai"), "a": f["name"], "mv": f.get("mv"), "bl": f.get("blade")})
+    _zanka_scorch(state, side, 1, ev, turns=ZK.SHIKAI_TURNS)
 
 
 def if_can(f) -> bool:

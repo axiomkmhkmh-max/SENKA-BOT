@@ -231,6 +231,10 @@ def player_bonus(ch: dict, catalog: dict, st: dict, now: float = None) -> dict:
     pets = ch.get("pets") or []
     if pets:
         role, per = PET_ROLES.get(pets[0]["sp"] % len(PET_ROLES), ("dmg", 0.01))
+        from service_economy import MOON_SP  # the exclusive Moon Sovereign Cub (data_moon_raid.PET_ROLE) beats the common companions
+        if pets[0]["sp"] == MOON_SP:
+            from data_moon_raid import PET_ROLE
+            role, per = PET_ROLE
         b[{"luck": "drop"}.get(role, role)] += per * (pets[0]["tier"] + 1) * k_p
     from effects import relic_slots
     for rid in list(dict.fromkeys(ch.get("relics") or []))[: relic_slots(int(ch.get("level", 1)), st)]:  # distinct; levels scale
@@ -248,6 +252,10 @@ def player_bonus(ch: dict, catalog: dict, st: dict, now: float = None) -> dict:
         b[kind] += v
     from data_skins import skin_bonus  # the equipped skin: small useful passives (xp / coin / drop / calm / stab), never damage
     for kind, v in skin_bonus(ch).items():
+        if kind in b:
+            b[kind] += v
+    from data_moon_raid import title_bonus  # the equipped Moon title (a Mythic title; one at a time)
+    for kind, v in title_bonus(ch).items():
         if kind in b:
             b[kind] += v
     art = (_ART_BY_ID.get(ch.get("artifact") or "") or {}).get("bonus") or {}

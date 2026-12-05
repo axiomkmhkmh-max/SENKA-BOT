@@ -21,6 +21,11 @@ PETS = [("Spirit Fox", "روباه روحی"), ("Moon Cat", "گربه‌ی ما�
         ("Tide Serpent", "مار جزرومد"), ("Hollow Pup", "توله‌ی تهی"), ("Storm Hawk", "عقاب توفان")]
 from data_extras2 import NEW_PETS  # noqa: E402
 PETS += NEW_PETS  # appended, so the species of companions already hatched (index sp) never change
+HATCH_POOL = len(PETS)  # random eggs hatch only species below this index; later species are exclusive (raid rewards)
+from data_moon_raid import PET_NAME as _MOON_PET  # noqa: E402
+MOON_SP = len(PETS)     # the Moon Sovereign Cub (an exclusive companion: it never comes from a random egg)
+PETS.append(_MOON_PET)
+EXCLUSIVE_SP = {"moon": MOON_SP}
 DROP_W = [55, 27, 12, 5, 0.9, 0.1]  # Nov 23: Legendary 2.5 -> 0.9, Mythic 0.5 -> 0.1 (it dropped far too often)
 # Pity: this many drops in a row below the tier guarantees it. It used to be 1000 / 200 / 50, which almost nobody ever reached.
 PITY = (("legendary", 4, 400), ("epic", 3, 60), ("rare", 2, 20))

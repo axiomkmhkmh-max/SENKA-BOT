@@ -75,6 +75,17 @@ async def tick(bot):
             _bg_task(handlers_abyss.announce_abyss(bot, adoc, False))
     except Exception:
         log.exception("abyss tick failed")
+    # ---- Moon Raid: expiry + announcements ----
+    try:
+        import handlers_moon_raid
+        from service_moon_raid import tick as moon_tick
+        mres = await moon_tick()
+        for mdoc in mres["dead"]:
+            _bg_task(handlers_moon_raid.announce_moon(bot, mdoc, True))
+        for mdoc in mres["expired"]:
+            _bg_task(handlers_moon_raid.announce_moon(bot, mdoc, False))
+    except Exception:
+        log.exception("moon raid tick failed")
     # ---- Battle Rank: crown the finished season's Kenpachi (once) ----
     if not await try_cooldown("br_crown", 300):
         from service_battlerank import crown_due

@@ -78,6 +78,8 @@ GAME_DEFAULTS = {
     "happy_weekend_mult": 1.5,  # Thursday & Friday: all-day bonus (stacks by taking the larger of the two)
     # ---- Soul Rush: the automatic race event (first to the target wins and the event ends by itself) ----
     "abyss_on": True, "abyss_dmg_k": 150.0, "abyss_hado_k": 60.0, "abyss_hp_k": 1.0, "abyss_hours": 72, "abyss_solo_k": 1.10, "abyss_daily_entries": 2, "abyss_min_level_k": 1.0,
+    # ---- Moon Raid (data_moon_raid): party-only, one fighter's damage counts up to moon_cap_share of the boss's HP; OFF until an admin turns it on ----
+    "moon_on": False, "moon_dmg_k": 150.0, "moon_hp_k": 1.0, "moon_hours": 72, "moon_cap_share": 0.10, "moon_daily_openings": 1, "moon_min_level_k": 1.0, "moon_max_active": 2,
     "race_on": True, "race_gap_minutes": 240, "race_duration_minutes": 90, "race_min_level": 5, "race_target_k": 1.0,
     "race_part_share": 0.30, "race_first_gap_minutes": 20,
     "pvp_xp_mult": 1.5,    # Pack 1: a duel win pays this many PvE wins' worth of XP at the winner's level (was a flat 30 + 8/level)

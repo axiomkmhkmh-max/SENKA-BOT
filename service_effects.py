@@ -10,7 +10,7 @@ from data_items import ALL
 from data_races import LEVEL_GATES, RACES
 from database import col, game_settings, try_cooldown
 from effects import (BUFF_KEYS, active_buffs, evo_can, evo_stage_cap, passive_mods, relic_slots)
-from service_economy import PETS, inv_add, inv_get, inv_remove
+from service_economy import EXCLUSIVE_SP, HATCH_POOL, PETS, inv_add, inv_get, inv_remove
 from service_player import add_coins, get_char, today
 
 PET_CAP = 12
@@ -148,11 +148,12 @@ async def use_egg(uid: int, item_id: str):
         return "missing", None
     role = eff.get("role", "fang")
     if explores <= 0:
-        sp = random.randrange(len(PETS))
+        sp = EXCLUSIVE_SP[eff["sp_key"]] if eff.get("sp_key") in EXCLUSIVE_SP else random.randrange(HATCH_POOL)
         await col("characters").update_one({"user_id": uid}, {"$push": {"pets": {"sp": sp, "tier": eff["tier"], "role": role}}})
         return "ok", sp
     r = await col("characters").update_one({"user_id": uid, "incubator": {"$exists": False}},
-                                           {"$set": {"incubator": {"tier": eff["tier"], "role": role, "left": explores}}})
+                                           {"$set": {"incubator": {"tier": eff["tier"], "role": role, "left": explores,
+                                                                   **({"sp": EXCLUSIVE_SP[eff["sp_key"]]} if eff.get("sp_key") in EXCLUSIVE_SP else {})}}})
     if not r.modified_count:
         await inv_add(uid, item_id, 1, force=True)
         return "incubating", None
@@ -180,7 +181,7 @@ async def tick_incubator(uid: int):
     if not before:
         return None
     inc = before["incubator"]
-    pet = {"sp": random.randrange(len(PETS)), "tier": inc["tier"], "role": inc["role"]}
+    pet = {"sp": int(inc["sp"]) if inc.get("sp") is not None else random.randrange(HATCH_POOL), "tier": inc["tier"], "role": inc["role"]}
     await c.update_one({"user_id": uid}, {"$push": {"pets": pet}})
     return pet
 

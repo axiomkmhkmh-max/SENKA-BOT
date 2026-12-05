@@ -6,10 +6,11 @@ import locale_en
 import locale_bleachfx
 import locale_extras
 import locale_fa
+import locale_gotei_pack
 import locale_rework
 
-LOCALES = {"fa": {**locale_fa.TEXT, **locale_extras.FA, **locale_drops.FA, **locale_bleachfx.FA, **locale_rework.FA},
-           "en": {**locale_en.TEXT, **locale_extras.EN, **locale_drops.EN, **locale_bleachfx.EN, **locale_rework.EN}}
+LOCALES = {"fa": {**locale_fa.TEXT, **locale_extras.FA, **locale_drops.FA, **locale_bleachfx.FA, **locale_rework.FA, **locale_gotei_pack.FA},
+           "en": {**locale_en.TEXT, **locale_extras.EN, **locale_drops.EN, **locale_bleachfx.EN, **locale_rework.EN, **locale_gotei_pack.EN}}
 _FA = str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹")
 _RLM = "\u200f"
 

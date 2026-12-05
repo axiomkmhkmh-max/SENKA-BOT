@@ -452,3 +452,8 @@ from data_abyss import RAID_ITEMS  # noqa: E402  (Abyss Raid: quest items + very
 ITEMS += RAID_ITEMS
 for _x in RAID_ITEMS:
     ALL[_x["_id"]] = _x
+from data_moon_raid import MOON_ITEMS, MOON_WEAPON  # noqa: E402  (Moon Raid: Mythic relics, egg, aura, charms and one weapon; never in a random pool)
+ITEMS += MOON_ITEMS
+for _x in MOON_ITEMS:
+    ALL[_x["_id"]] = _x
+ALL[MOON_WEAPON["_id"]] = MOON_WEAPON

@@ -124,6 +124,8 @@ SETTING_FA.update({
     "happy_on": "ساعت طلایی تجربه روشن؟", "happy_start_hour": "شروع ساعت طلایی (ساعت ایران)", "happy_hours": "مدت ساعت طلایی (ساعت)",
     "happy_mult": "ضریب ساعت طلایی", "happy_weekend_mult": "ضریب پنجشنبه و جمعه", "daily_theme_on": "تم روزانه‌ی هفته روشن؟", "dg_drop_on": "دراپ آیتم از مرحله‌های دانجن", "dg_drop_chance": "شانس دراپ هر مرحله‌ی دانجن", "dg_drop_day_cap": "سقف روزانه‌ی دراپ دانجن",
     "abyss_on": "رید ورطه روشن؟", "abyss_dmg_k": "ضریب آسیب ضربه‌ی رید", "abyss_hado_k": "ضریب آسیب هادو در رید", "abyss_hp_k": "ضریب جان غول رید",
+    "moon_on": "رید ماه شکسته روشن؟", "moon_dmg_k": "ضریب آسیب رید ماه", "moon_hp_k": "ضریب جان غول ماه", "moon_hours": "مدت رید ماه (ساعت)",
+    "moon_cap_share": "سقف سهم هر نفر از جان غول ماه", "moon_daily_openings": "تعداد باز کردن رید ماه در روز", "moon_min_level_k": "ضریب حداقل لول رید ماه", "moon_max_active": "حداکثر ریدهای ماه هم‌زمان",
     "abyss_hours": "مدت رید (ساعت)", "abyss_daily_entries": "تعداد باز کردن رید در روز", "abyss_min_level_k": "ضریب حداقل لول رید",
     "race_on": "مسابقه‌ی روح روشن؟", "race_gap_minutes": "فاصله‌ی مسابقه‌ها (دقیقه)", "race_duration_minutes": "مدت مسابقه (دقیقه)",
     "race_min_level": "حداقل لول مسابقه", "race_target_k": "ضریب هدف مسابقه", "race_part_share": "حداقل سهم هدف برای جایزه‌ی شرکت",
