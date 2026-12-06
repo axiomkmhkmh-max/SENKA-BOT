@@ -611,6 +611,9 @@ async def gacha_pull(uid: int, n: int = 1):
     if "mythic" not in g:
         g["mythic"] = sum(int(c) for cid, c in (g.get("chars") or {}).items() if (CHAR_BY_ID.get(cid) or {}).get("rarity") == "Mythic")
     mythic_cap = int(st["gacha_mythic_cap"])  # 0 = no limit
+    pity_myth = int(st.get("gacha_pity_mythic", 0))  # a Mythic is guaranteed within this many pulls (0 = off); never above the lifetime cap
+    if "since_myth" not in g:  # players from before this counter: someone who never got a Mythic starts at the edge of the guarantee
+        g["since_myth"] = max(0, min(pity_myth - 1, int(g.get("total", 0)))) if (pity_myth > 0 and g["mythic"] == 0) else 0
     rng = random.Random()
     results = []
     won = {}  # character id -> copies won in this pull (written with $inc, see below)
@@ -629,23 +632,30 @@ async def gacha_pull(uid: int, n: int = 1):
         idx = rng.choices(range(6), list(GACHA_RATES.values()))[0]
         g["since_rare"] += 1
         g["since_leg"] += 1
-        if g["since_leg"] >= int(st["gacha_pity_legendary"]) and idx < 4:
+        g["since_myth"] += 1
+        capped = mythic_cap > 0 and g["mythic"] >= mythic_cap
+        by_pity = False
+        if pity_myth > 0 and not capped and g["since_myth"] >= pity_myth:
+            idx, by_pity = 5, True  # the Mythic guarantee (not once the lifetime cap is reached: then it would fire on every pull)
+        elif g["since_leg"] >= int(st["gacha_pity_legendary"]) and idx < 4:
             idx = 4
         elif g["since_rare"] >= int(st["gacha_pity_rare"]) and idx < 2:
             idx = 2
-        if idx == 5 and mythic_cap > 0 and g["mythic"] >= mythic_cap:
+        if idx == 5 and capped:
             idx = 4  # Mythic limit reached: this roll becomes a Legendary
         if idx >= 2:
             g["since_rare"] = 0
         if idx >= 4:
             g["since_leg"] = 0
+        if idx == 5:
+            g["since_myth"] = 0
         rar = RARITIES[idx]
         pool = [c["_id"] for c in CHARS if c["rarity"] == rar]
         if pool and rng.random() < 0.6:
             cid = rng.choice(pool)
             g["chars"][cid] = g["chars"].get(cid, 0) + 1
             won[cid] = won.get(cid, 0) + 1
-            results.append({"t": "char", "id": cid, "rar": rar, "copies": g["chars"][cid]})
+            results.append({"t": "char", "id": cid, "rar": rar, "copies": g["chars"][cid], "pity": by_pity})
         else:
             from data_items import MYTHIC_ACCESSORIES, pick_shared
             if rar == "Mythic" and MYTHIC_ACCESSORIES:  # a red item roll pays one of the red accessories
@@ -653,7 +663,7 @@ async def gacha_pull(uid: int, n: int = 1):
             else:
                 iid = pick_shared(rar if BY_RARITY[rar] else "Legendary", rng)
             await inv_add(uid, iid, 1, force=True)
-            results.append({"t": "item", "id": iid, "rar": ALL[iid]["rarity"]})
+            results.append({"t": "item", "id": iid, "rar": ALL[iid]["rarity"], "pity": by_pity})
         if results[-1]["rar"] == "Mythic":  # count what the player really received (a Mythic roll can land on a lower item)
             g["mythic"] += 1
     g["total"] += n
@@ -661,7 +671,7 @@ async def gacha_pull(uid: int, n: int = 1):
     # written back, so a character sold while the pull was running came back (sold for coins and kept).
     await col("gacha").update_one({"user_id": uid},
                                   {"$inc": {**{f"chars.{cid}": k for cid, k in won.items()}, "total": n},
-                                   "$set": {"since_rare": g["since_rare"], "since_leg": g["since_leg"], "mythic": g["mythic"]}},
+                                   "$set": {"since_rare": g["since_rare"], "since_leg": g["since_leg"], "since_myth": g["since_myth"], "mythic": g["mythic"]}},
                                   upsert=True)
     await bump_quest(uid, "gacha_pull", n)
     top = [r for r in results if r["rar"] in ("Epic", "Legendary", "Mythic")]
@@ -672,7 +682,7 @@ async def gacha_pull(uid: int, n: int = 1):
 
 async def gacha_doc(uid: int) -> dict:
     g = await col("gacha").find_one({"user_id": uid}) or {"user_id": uid}
-    for k, v in (("since_rare", 0), ("since_leg", 0), ("chars", {}), ("total", 0)):
+    for k, v in (("since_rare", 0), ("since_leg", 0), ("chars", {}), ("total", 0)):  # since_myth is seeded by gacha_pull (legacy players)
         g.setdefault(k, v)  # a pull that only gave items creates the document without "chars"
     return g
 

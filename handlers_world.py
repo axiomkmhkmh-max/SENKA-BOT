@@ -9,6 +9,7 @@ from aiogram.exceptions import TelegramAPIError, TelegramForbiddenError
 from aiogram.types import InlineKeyboardMarkup
 
 from effects import RELIC_MAX_LVL, relic_level_mult
+import craftinfo
 from data_crafting import (GROUPS, PET_ROLES, evo_next, evo_stage, player_bonus, plan_inputs, race_title_ev, tagged_name, temper_recipe, _fits)
 from data_items import ALL
 from data_races import LOCATIONS, RACES
@@ -333,10 +334,28 @@ def _req_lines(ctx, inputs: list, items: dict) -> list:
 
 @action("crf")
 async def craft_hub(ctx, arg):
+    L = ctx.lang
+    inv = await inv_get(ctx.uid)
+    ready = craftinfo.craftable_now(RECIPES, inv["items"], ALL)
     rows = [[(ctx.t("crf_pot"), "crp", ""), (ctx.t("crf_key"), "crk", "0")],
             [(ctx.t("crf_tmp"), "crv", ""), (ctx.t("crf_evo"), "evo", "")],
+            [((f"✅ همین الان می‌سازی ({fnum(len(ready), L)})" if L == "fa" else f"✅ Craftable now ({len(ready)})"), "crn", ""),
+             (("📖 راهنمای مواد" if L == "fa" else "📖 Materials guide"), "crg", "")],
             [(ctx.t("m_eqp"), "eqp", ""), (ctx.t("b_forge"), "frg", "")], nav(ctx)]
-    return Out(head(ctx, "ttl_crf") + "<i>" + pick(ctx.lang, "epi_crf") + "</i>\n\n" + ctx.t("crf_body"), rows)
+    tip = ("\n\n💡 " + (f"الان مواد {fnum(len(ready), L)} دستور را داری؛ دکمه‌ی «همین الان می‌سازی» را بزن." if ready else
+                         "هنوز مواد هیچ دستوری را کامل نداری؛ «راهنمای مواد» را بخوان یا یک دستور را باز کن تا ببینی چه کم داری.")) if L == "fa" else \
+        ("\n\n💡 " + (f"You have the materials for {len(ready)} recipe(s); tap “Craftable now”." if ready else
+                       "You cannot make anything yet; read the materials guide or open a recipe to see what you are missing."))
+    return Out(head(ctx, "ttl_crf") + "<i>" + pick(ctx.lang, "epi_crf") + "</i>\n\n" + ctx.t("crf_body") + tip, rows)
+
+
+def _recipe_lines(ctx, items: dict, recs: list) -> str:
+    """One line per recipe under the list: what it is, so nobody has to open each one to find out."""
+    out = []
+    for r in recs:
+        ok = craftinfo.is_ready(r, items, ALL)
+        out.append(f"{'✅' if ok else '▫️'} <b>{nm(r['out'], ctx.lang)}</b> — {craftinfo.summary_line(r, ALL, ctx.lang)}")
+    return "\n\n" + "\n".join(out) if out else ""
 
 
 def _recipe_buttons(ctx, items: dict, recs: list):
@@ -352,8 +371,9 @@ def _recipe_buttons(ctx, items: dict, recs: list):
 async def craft_potions(ctx, arg):
     ch = await get_char(ctx.uid)
     inv = await inv_get(ctx.uid)
-    rows = _recipe_buttons(ctx, inv["items"], recipes_for(ch, "potion"))
-    return Out(head(ctx, "ttl_crf") + ctx.t("crf_pot_body"), rows + [nav(ctx, ("crf", ""))])
+    recs = recipes_for(ch, "potion")
+    rows = _recipe_buttons(ctx, inv["items"], recs)
+    return Out(head(ctx, "ttl_crf") + ctx.t("crf_pot_body") + _recipe_lines(ctx, inv["items"], recs), rows + [nav(ctx, ("crf", ""))])
 
 
 @action("crk")
@@ -363,7 +383,8 @@ async def craft_keys(ctx, arg):
     recs = recipes_for(ch, "key")
     pages = max(1, -(-len(recs) // PER_PAGE))
     page = max(0, min(int(arg or 0), pages - 1))
-    rows = _recipe_buttons(ctx, inv["items"], recs[page * PER_PAGE:(page + 1) * PER_PAGE])
+    page_recs = recs[page * PER_PAGE:(page + 1) * PER_PAGE]
+    rows = _recipe_buttons(ctx, inv["items"], page_recs)
     pg = []
     if page > 0:
         pg.append(("◀️", "crk", str(page - 1), False, "none"))
@@ -379,7 +400,7 @@ async def craft_keys(ctx, arg):
         rows.append([((f"• {fnum(i + 1, ctx.lang)} •" if i == page else fnum(i + 1, ctx.lang)), "crk", str(i), False, "none")
                      for i in shown])
     pg_line = f"\n📄 {'صفحه' if ctx.lang == 'fa' else 'Page'} {fnum(page + 1, ctx.lang)}/{fnum(pages, ctx.lang)}"
-    return Out(head(ctx, "ttl_crf") + ctx.t("crf_key_body") + pg_line, rows + [nav(ctx, ("crf", ""))])
+    return Out(head(ctx, "ttl_crf") + ctx.t("crf_key_body") + pg_line + _recipe_lines(ctx, inv["items"], page_recs), rows + [nav(ctx, ("crf", ""))])
 
 
 @action("crw")
@@ -390,8 +411,12 @@ async def craft_view(ctx, arg):
     st = await game_settings()
     inv = await inv_get(ctx.uid)
     ok = plan_inputs(r["in"], inv["items"], ALL) is not None
-    text = (head(ctx, "ttl_crf") + item_card(ctx, r["out"]) + "\n\n" + ctx.t("crf_needs") + "\n" +
-            "\n".join(_req_lines(ctx, r["in"], inv["items"])) + f"\n🪙 {fnum(scaled_coins(r, st), ctx.lang)}")
+    L = ctx.lang
+    items = inv["items"]
+    extra = (craftinfo.spend_lines(r, items, ALL, L, nm) if ok else craftinfo.missing_lines(r, items, ALL, L))
+    text = (head(ctx, "ttl_crf") + item_card(ctx, r["out"]) + "\n\n" + "\n".join(craftinfo.what_it_is(r, ALL, L, nm)) + "\n\n" + ctx.t("crf_needs") + "\n" +
+            "\n".join(craftinfo.material_lines(r, items, ALL, L, nm)) + f"\n🪙 {fnum(scaled_coins(r, st), L)}" +
+            ("\n\n" + "\n".join(extra) if extra else ""))
     if r["type"] == "potion":
         back = ("crp", "")
     else:  # Back returns to the key page this recipe is on
@@ -399,6 +424,37 @@ async def craft_view(ctx, arg):
         back = ("crk", str(ids.index(arg) // PER_PAGE if arg in ids else 0))
     rows = [[(ctx.t("b_craft"), "crd", arg)]] if ok else []
     return Out(text, rows + [nav(ctx, back)])
+
+
+@action("crn")
+async def craft_now(ctx, arg):
+    """Everything the bag can make right now, so a player who does not know what to craft just picks one."""
+    L = ctx.lang
+    ch = await get_char(ctx.uid)
+    inv = await inv_get(ctx.uid)
+    pool = recipes_for(ch, "potion") + recipes_for(ch, "key")
+    ready = craftinfo.craftable_now(pool, inv["items"], ALL)
+    lines = [head(ctx, "ttl_crf"), "✅ <b>" + ("همین الان می‌توانی بسازی" if L == "fa" else "You can craft these right now") + "</b>"]
+    rows = []
+    for r in ready[:14]:
+        lines.append(f"• <b>{nm(r['out'], L)}</b> — {craftinfo.summary_line(r, ALL, L)}")
+        rows.append([(f"{nm(r['out'], L)}".replace("<", "").replace(">", "")[:40], "crw", r["id"])])
+    if len(ready) > 14:
+        lines.append(("و " + fnum(len(ready) - 14, L) + " مورد دیگر…") if L == "fa" else f"…and {len(ready) - 14} more")
+    if not ready:
+        lines.append("هنوز مواد هیچ دستوری را کامل نداری." if L == "fa" else "You do not have the materials for any recipe yet.")
+        near = craftinfo.closest(pool, inv["items"], ALL, 3)
+        if near:
+            lines += ["", "🎯 <b>" + ("نزدیک‌ترین‌ها" if L == "fa" else "Closest to ready") + "</b>"]
+            for r in near:
+                lines.append(f"• <b>{nm(r['out'], L)}</b> — " + "؛ ".join(x.replace("❗ ", "") for x in craftinfo.missing_lines(r, inv["items"], ALL, L)))
+                rows.append([(f"{nm(r['out'], L)}".replace("<", "").replace(">", "")[:40], "crw", r["id"])])
+    return Out("\n".join(lines), rows + [nav(ctx, ("crf", ""))])
+
+
+@action("crg")
+async def craft_guide(ctx, arg):
+    return Out(head(ctx, "ttl_crf") + "\n".join(craftinfo.guide(ctx.lang)), [nav(ctx, ("crf", ""))])
 
 
 @action("crd")

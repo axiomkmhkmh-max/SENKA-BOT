@@ -697,6 +697,23 @@ async def shop_buy_cb(ctx, arg):
 
 
 # ---- gacha ------------------------------------------------------------------------------------------
+def summon_progress(L: str, st: dict, g: dict) -> str:
+    """The Mythic guarantee and the lifetime Mythic count, so a long dry streak (or a reached cap) is never a mystery."""
+    pm, cap = int(st.get("gacha_pity_mythic", 0)), int(st.get("gacha_mythic_cap", 0))
+    got = int(g.get("mythic") or 0)
+    lines = []
+    capped = cap > 0 and got >= cap
+    if pm > 0 and not capped:
+        left = max(0, pm - int(g.get("since_myth") or 0))
+        lines.append((f"🔮 ضمانت اسطوره‌ای: حداکثر تا {fnum(left, L)} احضار دیگر" if L == "fa" else f"🔮 Mythic guarantee: at most {left} more pulls"))
+    if cap > 0:
+        lines.append((f"👑 اسطوره‌ای‌های احضار تو: {fnum(got, L)}/{fnum(cap, L)}" if L == "fa" else f"👑 Your summon Mythics: {got}/{cap}"))
+    if capped:
+        lines.append("⚠️ به سقف اسطوره‌ای احضار رسیده‌ای؛ از این به بعد احضار اسطوره‌ای نمی‌دهد و به افسانه‌ای تبدیل می‌شود." if L == "fa" else
+                     "⚠️ You reached the summon Mythic limit; from now on a Mythic roll becomes a Legendary.")
+    return ("\n" + "\n".join(lines)) if lines else ""
+
+
 @action("gch")
 async def gacha(ctx, arg):
     L = ctx.lang
@@ -705,6 +722,7 @@ async def gacha(ctx, arg):
     rates = " | ".join(f"{RARITY_ICON[r]} {pctf(p, L)}" for r, p in GACHA_RATES.items())
     body = ctx.t("gch_body", cost=fnum(st["gacha_cost"], L), rates=rates, pr=fnum(int(st["gacha_pity_rare"]) - g["since_rare"], L),
                  pl=fnum(int(st["gacha_pity_legendary"]) - g["since_leg"], L), total=fnum(g["total"], L), owned=fnum(len(g["chars"]), L), allc=fnum(len(CHARS), L))
+    body += summon_progress(L, st, g)
     rows = [[(ctx.t("b_pull1") + f" ({fnum(st['gacha_cost'], L)})", "gp", "1")],
             [(ctx.t("b_pull10") + f" ({fnum(int(st['gacha_cost']) * 10, L)})", "gp", "10")],
             [(ctx.t("m_pty"), "pty", "0")],
@@ -1039,6 +1057,8 @@ async def gacha_do(ctx, arg):
                 lines.append("   <i>" + esc(CHAR_EPI[c["name_en"]][0 if L == "fa" else 1]) + "</i>")
         else:
             lines.append(f"{icon} {nm(r['id'], L)}")
+    if any(r.get("pity") for r in res):
+        lines.append("✨ ضمانت اسطوره‌ای فعال شد!" if L == "fa" else "✨ The Mythic guarantee kicked in!")
     rows = [[(ctx.t("b_pull1"), "gp", "1"), (ctx.t("b_pull10"), "gp", "10")], nav(ctx, ("gch", ""))]
     return Out(head(ctx, "ttl_gch") + "\n".join(lines), rows)
 
