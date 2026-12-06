@@ -284,6 +284,8 @@ async def battle_panel(ctx, doc, events=None):
     elif d and d.get("gq"):
         from data_guildquest import title as gq_title
         title += ctx.t("gq_stage", title=gq_title(d, ctx.lang), n=fnum(d["stage"], ctx.lang), t=fnum(d["total"], ctx.lang)) + "\n"
+    elif d and d.get("xmas"):  # THE LAST CHRISTMAS Frozen World fight
+        title += ctx.t("xm_fight_title", zone=ctx.t("xm_zone_" + d["zone"])) + "\n"
     elif d and not d.get("final_judgment"):
         title += ctx.t("dg_stage", n=fnum(d["stage"], ctx.lang), t=fnum(d["total"], ctx.lang), diff=ctx.t("diff_" + d["diff"])) + "\n"
         flavor = dungeon_line(d.get("id"), d["stage"], d["total"], ctx.lang)
@@ -312,6 +314,8 @@ async def battle_panel(ctx, doc, events=None):
         rows.append(_tower_leave_row(ctx))
     if d and d.get("final_judgment") and not st.get("done"):  # the Judgment can always be left from the fight screen
         rows.append([("🚪 " + ("خروج از داوری" if ctx.lang == "fa" else "Leave the Judgment"), "fjq", doc["sid"])])
+    if d and d.get("xmas") and not st.get("done"):  # a Frozen World fight can be left: the enemy returns to its zone
+        rows.append([(ctx.t("xm_leave"), "xmq", doc["sid"])])
     if d and d.get("hog") and not st.get("done"):  # a Hōgyoku duel can be given up (no penalty, the try stays spent)
         rows.append([("🏳️ " + ("تسلیم" if ctx.lang == "fa" else "Forfeit"), "vrf", doc["sid"])])
     return Out(text, rows)
@@ -391,6 +395,9 @@ def _tower_result(ctx, doc, ev, o):
 async def _pve_result(ctx, doc, ev, o):
     L = ctx.lang
     log = events_text(L, ev)
+    if o.get("xmas"):
+        from handlers_xmas import hunt_result
+        return await hunt_result(ctx, doc, ev, o)
     if o.get("final_judgment"):
         fj = o["final_judgment"]
         body = battle_text(L, doc["state"], ev, head(ctx, "ttl_bt"))

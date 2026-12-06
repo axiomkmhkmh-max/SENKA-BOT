@@ -4,3 +4,4 @@ pymongo>=4.8,<5
 Pillow>=10.0,<13
 arabic-reshaper>=3.0,<4
 python-bidi>=0.4.2,<1
+tzdata

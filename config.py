@@ -43,6 +43,8 @@ class Settings:
         self.ai_images = _int("AI_IMAGES", 1) == 1
         self.ai_img_daily_max = _int("AI_IMG_DAILY_MAX", 140)  # real generations per UTC day (free tier: 10,000 neurons/day)
         self.ai_img_wait = _int("AI_IMG_WAIT", 14)  # seconds a player waits for a first-time picture before the text shows alone
+        # THE LAST CHRISTMAS opens on 25 Dec 00:00 and closes on 26 Dec 00:00 in this IANA timezone (e.g. Asia/Tehran). Unset or unknown = UTC.
+        self.event_timezone = os.getenv("EVENT_TIMEZONE", "").strip() or "UTC"
 
 
 settings = Settings()
@@ -80,6 +82,14 @@ GAME_DEFAULTS = {
     "abyss_on": True, "abyss_dmg_k": 150.0, "abyss_hado_k": 60.0, "abyss_hp_k": 1.0, "abyss_hours": 72, "abyss_solo_k": 1.10, "abyss_daily_entries": 2, "abyss_min_level_k": 1.0,
     # ---- Moon Raid (data_moon_raid): party-only, one fighter's damage counts up to moon_cap_share of the boss's HP; OFF until an admin turns it on ----
     "moon_on": False, "moon_dmg_k": 150.0, "moon_hp_k": 1.0, "moon_hours": 72, "moon_cap_share": 0.10, "moon_daily_openings": 1, "moon_min_level_k": 1.0, "moon_max_active": 2,
+    # ---- THE LAST CHRISTMAS (data_xmas / service_xmas): automatic 25 Dec 00:00 -> 26 Dec 00:00 (EVENT_TIMEZONE). Every number is live-tunable; HP is fixed when the event opens ----
+    "xmas_on": 1, "xmas_min_level": 5, "xmas_boss_hp": 300_000, "xmas_seal_hp": 40_000, "xmas_hp_min_players": 30, "xmas_hp_max_players": 1500,  # HP PER ACTIVE PLAYER (24h) at opening
+     "xmas_dmg_k": 6.0, "xmas_hit_cd": 20, "xmas_support_cd": 45,
+    "xmas_warm_minutes": 10, "xmas_warm_per": 0.02, "xmas_warm_max": 8, "xmas_chill_max": 10, "xmas_chill_decay_min": 5.0, "xmas_chill_re": 0.06,
+    "xmas_corr_start": 25.0, "xmas_corr_rate": 0.12, "xmas_corr_kill": 0.25, "xmas_corr_scale": 0.5, "xmas_corr_resist": 0.20,
+    "xmas_world_enemy": 0.20, "xmas_world_drop": 0.10, "xmas_spawn_per_min": 6.0, "xmas_foe_cap": 40, "xmas_foe_start": 15, "xmas_enemy_k": 0.9,
+    "xmas_elite_chance": 0.12, "xmas_hunt_cap": 300, "xmas_reward_k": 0.5, "xmas_seal_unlock": 25, "xmas_gift_per_min": 0.6, "xmas_gift_cap": 12,
+    "xmas_gift_start": 5, "xmas_gift_cd": 90, "xmas_gift_player_cap": 15, "xmas_miracle_corr": 45, "xmas_survivor_wp": 150, "xmas_mission_k": 1.0,
     "race_on": True, "race_gap_minutes": 240, "race_duration_minutes": 90, "race_min_level": 5, "race_target_k": 1.0,
     "race_part_share": 0.30, "race_first_gap_minutes": 20,
     "pvp_xp_mult": 1.5,    # Pack 1: a duel win pays this many PvE wins' worth of XP at the winner's level (was a flat 30 + 8/level)

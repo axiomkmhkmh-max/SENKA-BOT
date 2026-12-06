@@ -117,6 +117,10 @@ async def ensure_indexes():
         "mentor_requests": [([("master", ASCENDING), ("at", DESCENDING)], {}), ([("expire_at", ASCENDING)], {"expireAfterSeconds": 0})],
         "espada": [([("holder", ASCENDING)], {})],
         "quincy_raids": [([("status", ASCENDING), ("end_at", ASCENDING)], {})],
+        # THE LAST CHRISTMAS
+        "xmas_members": [([("year", ASCENDING), ("wp", DESCENDING)], {}), ([("year", ASCENDING), ("bwp", DESCENDING)], {}), ([("year", ASCENDING), ("chill", ASCENDING)], {})],
+        "xmas_rewards": [([("year", ASCENDING), ("status", ASCENDING)], {}), ([("year", ASCENDING), ("uid", ASCENDING)], {})],
+        "xmas_claims": [([("expire_at", ASCENDING)], {"expireAfterSeconds": 0})],
         # event battlefield
         "wars": [([("status", ASCENDING), ("ended_at", DESCENDING)], {}), ([("expire_at", ASCENDING)], {"expireAfterSeconds": 0})],
         "war_members": [([("eid", ASCENDING), ("side", ASCENDING), ("p", DESCENDING)], {}),

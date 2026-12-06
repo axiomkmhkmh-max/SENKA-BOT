@@ -42,6 +42,7 @@ import handlers_battlerank  # noqa: F401  (Battle Rank: panel, ladder, flee)
 import handlers_gangs  # noqa: F401  (Xcution membership panel)
 import handlers_towerx  # noqa: F401  (Soul Tower, Dispatch and Gotei Seat panels)
 import handlers_abyss  # noqa: F401  (Abyss Raid + Hadō Awakening)
+import handlers_xmas  # noqa: F401  (THE LAST CHRISTMAS: automatic 25 Dec event)
 import handlers_moon_raid  # noqa: F401  (Moon Raid: party-only, capped share, Moon Coin shop)
 import handlers_race  # noqa: F401  (Soul Rush: the automatic race event + XP happy hour line)
 import handlers_adventure  # noqa: F401  (adventures, level bosses, roll shop, elite shop, Inner World 2)
@@ -198,7 +199,7 @@ COMMANDS = {"home": "home", "profile": "profile", "explore": "explore", "battle"
             "map": "adventure", "boss": "boss", "duel": "duel", "friendly": "duel_friendly", "minigame": "mini", "forge": "forge",
             "party": "party", "trade": "trdhub", "ترید": "trdhub", "mentor": "mnt", "respec": "resp", "soul": "soul", "ریست استت": "resp", "تغییر نژاد": "resp", "settings": "settings", "help": "help", "world": "world", "craft": "craft", "season": "season", "commands": "commands",
             "zanpakuto": "zanpakuto", "znp": "zanpakuto", "kido": "kido", "racepath": "racepath", "faction": "faction", "bleach": "bleach_hub", "senkaimon": "senkaimon", "portal": "senkaimon", "tower": "tower", "dispatch": "dispatch", "wheel": "wheel", "seat": "seat", "inner": "inner", "artifact": "artifact",
-            "battlerank": "battle_rank", "upgrade": "upgrade", "weapon": "race_weapon", "division": "division", "hollow": "hollow", "event": "event", "race": "race", "rush": "race", "abyss": "abyss", "moon": "moonraid",
+            "battlerank": "battle_rank", "upgrade": "upgrade", "weapon": "race_weapon", "division": "division", "hollow": "hollow", "event": "event", "race": "race", "rush": "race", "abyss": "abyss", "moon": "moonraid", "xmas": "xmas", "christmas": "xmas",
             "chronicle": "chronicle", "territory": "territory", "bounty": "bounty", "relics": "gear", "evolve": "evolution",
             "exchange": "artifact_mkt", "registry": "artifact_reg", "admin": "admin",
             "shop": "shop", "listings": "listings", "auction": "auction", "mylistings": "mylistings", "pets": "pets", "cosmetics": "cosmetics",

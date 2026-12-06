@@ -75,6 +75,12 @@ async def mods_for(loc: str) -> dict:
         from data_pack7 import daily_theme
         for k, v in daily_theme(tehran_struct().tm_wday)[3].items():
             m[k] = m[k] * v
+    try:  # Winter Corruption of THE LAST CHRISTMAS (neutral outside the event day)
+        from service_xmas import world_mods as xmas_mods
+        for k, v in xmas_mods().items():
+            m[k] = m[k] * v
+    except Exception:
+        pass
     return m
 
 

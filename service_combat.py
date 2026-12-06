@@ -209,6 +209,16 @@ async def build_player(ch: dict, name: str = None):
         mods["artifact_lives"] = int(mods.get("artifact_lives", 0)) + 1
         mods["artifact_revive_hp"] = max(float(mods.get("artifact_revive_hp", 0.0)), 0.60)
         mods["hogyoku_true"] = True
+    # THE LAST CHRISTMAS gear (data_xmas): Crown / Heart / Mantle effects ride on the same modifiers artifacts use; permanent, not event-gated
+    from data_xmas import combat_effects
+    _gx = combat_effects(ch)
+    if _gx.get("re_pool"):
+        re = int(re * (1.0 + _gx["re_pool"]))
+    for _k in ("art_mitigate", "art_open_shield", "art_thorns"):
+        if _gx.get(_k):
+            mods[_k] = float(mods.get(_k, 0.0)) + _gx[_k]
+    if _gx.get("regen"):
+        mods["regen"] = mods.get("regen", 0.0) + _gx["regen"]
     # Kyōka's release bonuses are applied by the actual Shikai/Bankai combat actions, not merely
     # because the character has unlocked those forms in the profile.
     # Release stages feed the existing weapon-skill multiplier; no parallel combat engine.
@@ -476,6 +486,14 @@ async def pve_start(uid: int, lang: str, scale: float = 1.0, dungeon: dict = Non
     if war:  # event battlefield: the enemy faction's soldier, officer or general (a shadow is built from the player below)
         from service_war import war_foe
         lvl, name, scale, sig_race, pick = war_foe(dungeon, int(ch["level"]), lang, rng)
+    xm = bool(dungeon and dungeon.get("xmas"))
+    if xm:  # THE LAST CHRISTMAS: a Frozen World enemy at the player's level; its strength was fixed by the zone's Corruption (service_xmas.start_hunt)
+        from i18n import t as _tr
+        lvl, scale, sig_race = int(ch["level"]), float(dungeon["scale"]), None
+        _zi = dungeon["zone"]
+        _k = {"frost": f"xm_foe_{_zi}_{rng.randint(1, 3)}", "elite": f"xm_elite_{_zi}", "hidden": "xm_mimic"}[dungeon.get("kind", "frost")]
+        name = ("💀 " if dungeon.get("kind") == "elite" else "🎁 " if dungeon.get("kind") == "hidden" else "❄️ ") + _tr(lang, _k)
+        pick = (_tr("fa", _k), _tr("en", _k))
     if tower:  # Soul Tower: endless floors, a Warden every 5th
         from data_extras import TOWER_BOSS_EVERY, TOWER_ENEMIES
         floor = int(dungeon["stage"])
@@ -484,7 +502,7 @@ async def pve_start(uid: int, lang: str, scale: float = 1.0, dungeon: dict = Non
         if floor % TOWER_BOSS_EVERY == 0:
             scale *= 1.5
             name = "👑 " + name
-    elif dungeon and not war:
+    elif dungeon and not war and not xm:
         stage, total = dungeon["stage"], dungeon["total"]
         mult = DIFFICULTY[dungeon["diff"]] * (1 + 0.12 * (stage - 1))
         if stage == total:
@@ -509,7 +527,7 @@ async def pve_start(uid: int, lang: str, scale: float = 1.0, dungeon: dict = Non
             scale, name = float(gs["evo_trial_scale"]) * TRIAL_SCALE[max(0, min(len(TRIAL_SCALE) - 1, trial["stage"] - 1))], "🌌 " + name
         else:
             scale, name = float(gs["evo_trial_scale"]) * (1 + 0.2 * (trial["stage"] - 1)), "🌀 " + name
-    elif not tower and not fixed_dg and not war:  # dungeons and the battlefield stay fixed: no world-event scaling on top
+    elif not tower and not fixed_dg and not war and not xm:  # dungeons and the battlefield stay fixed: no world-event scaling on top
         scale *= wm["enemy"]  # Hollow Threat + active world event strengthen every enemy
     player = await build_player(ch)
     # soul stacks: plain PvE fights only (settled in pve_settle). Tower, battlefield, Final Judgment and trials start at 0,
@@ -598,7 +616,7 @@ async def pve_start(uid: int, lang: str, scale: float = 1.0, dungeon: dict = Non
         from data_misc import LEGEND_S1_HP, LEGEND_S1_DMG  # legendary dungeon, stage 1: more HP, weaker blows
         foe["max_hp"] = foe["hp"] = int(foe["max_hp"] * LEGEND_S1_HP)
         foe["mods"]["dmg"] = foe["mods"].get("dmg", 1.0) * LEGEND_S1_DMG
-    if fixed_dg or (dungeon and not war and not tower and not dungeon.get("gq") and not dungeon.get("lboss")
+    if fixed_dg or (dungeon and not war and not xm and not tower and not dungeon.get("gq") and not dungeon.get("lboss")
                     and not (dungeon.get("final_judgment") and int(dungeon.get("stage", 1)) == 7)):
         # dungeon foes are slow (Nov 21): the boss of the last stage has 60% less Hohō, its guards 30% less, so a
         # high-level dungeon is not a wall of dodged blows and fast counter-hits
@@ -694,6 +712,9 @@ async def pve_settle(doc: dict):
     if (doc.get("dungeon") or {}).get("final_judgment"):
         from service_final_judgment import settle as settle_final_judgment
         return await settle_final_judgment(doc, win)
+    if (doc.get("dungeon") or {}).get("xmas"):  # THE LAST CHRISTMAS: its own settlement (shared world, Frost Shards, missions)
+        from service_xmas import settle_hunt
+        return await settle_hunt(doc, st["winner"] == "a")
     from service_gangs_hook import bount_settle  # soul stacks left after the fight, +1 for a mansion win
     out["bstacks"] = await bount_settle(uid, doc, st)
     if (doc.get("dungeon") or {}).get("tower"):

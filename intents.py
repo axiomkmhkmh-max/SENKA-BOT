@@ -65,6 +65,7 @@ RAW = {
     "event": ("evt", "", ["رویداد", "رویداد جهانی", "event", "world event"]),
     "abyss": ("abr", "", ["رید ورطه", "رید بزرگ", "ورطه", "رید غول", "abyss raid", "abyss", "big raid"]),
     "moonraid": ("mnr", "", ["رید ماه", "رید ماه شکسته", "ماه شکسته", "فروشگاه رید", "moon raid", "moonraid", "shattered moon", "raid shop"]),
+    "xmas": ("xms", "", ["کریستمس", "ایونت کریستمس", "کریسمس", "آخرین کریسمس", "christmas", "xmas", "the last christmas", "winter event"]),
     "race": ("rce", "", ["مسابقه", "مسابقه روح", "مسابقه‌ی روح", "ریس", "soul rush", "race", "rush"]),
     "shop": ("shp", "0", ["فروشگاه", "اوراهارا", "فروشگاه اوراهارا", "urahara shop", "urahara", "npc shop"]),
     "listings": ("mkb", "0", ["بازار بازیکنان", "آگهی ها", "آگهی‌ها", "player market", "listings", "marketplace"]),

@@ -457,3 +457,8 @@ ITEMS += MOON_ITEMS
 for _x in MOON_ITEMS:
     ALL[_x["_id"]] = _x
 ALL[MOON_WEAPON["_id"]] = MOON_WEAPON
+from data_xmas import XM_ITEMS, XM_WEAPON  # noqa: E402  (THE LAST CHRISTMAS: Silent Frost, King's Crown, Frozen Heart, Winter Mantle + two cosmetics; never in a random pool)
+ITEMS += XM_ITEMS
+for _x in XM_ITEMS:
+    ALL[_x["_id"]] = _x
+ALL[XM_WEAPON["_id"]] = XM_WEAPON

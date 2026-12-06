@@ -86,6 +86,19 @@ async def tick(bot):
             _bg_task(handlers_moon_raid.announce_moon(bot, mdoc, False))
     except Exception:
         log.exception("moon raid tick failed")
+    # ---- THE LAST CHRISTMAS: automatic open/close on 25-26 Dec, world simulation, ending, reward batches ----
+    try:
+        import handlers_xmas
+        from service_xmas import tick as xmas_tick
+        xres = await xmas_tick()
+        if xres["started"]:
+            _bg_task(handlers_xmas.announce_start(bot, xres["started"]))
+        if xres["boss_dead"]:
+            _bg_task(handlers_xmas.announce_boss_dead(bot, xres["boss_dead"]))
+        if xres["ended"]:
+            _bg_task(handlers_xmas.announce_end(bot, xres["ended"]))
+    except Exception:
+        log.exception("xmas tick failed")
     # ---- Battle Rank: crown the finished season's Kenpachi (once) ----
     if not await try_cooldown("br_crown", 300):
         from service_battlerank import crown_due
