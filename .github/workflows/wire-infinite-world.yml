@@ -25,30 +25,23 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
       - name: Apply surgical patches
         run: python tools/wire_infinite_world.py
       - name: Syntax validation
-        run: |
-          python -m py_compile handlers_panels.py locale_fa.py locale_en.py service_aiimage.py service_combat.py scheduler.py
+        run: python -m py_compile handlers_panels.py locale_fa.py locale_en.py locale_infinite.py service_aiimage.py service_combat.py scheduler.py
       - name: Wiring assertions
         run: |
-          python - <<'PY'
-          import ast
-          from pathlib import Path
-          files = {
-              "handlers_panels.py": '("m_inf", "inf")',
-              "locale_fa.py": '"m_inf"',
-              "locale_en.py": '"m_inf"',
-              "service_aiimage.py": '["inf"]',
-              "service_combat.py": 'player_combat_mods',
-              "scheduler.py": 'settle_won_raids',
-          }
-          for name, needle in files.items():
-              text = Path(name).read_text(encoding="utf8")
-              assert needle in text, (name, needle)
-              ast.parse(text, filename=name)
-          print("all Infinite World live wiring is present and parses")
-          PY
+          grep -q '("m_inf", "inf")' handlers_panels.py
+          test "$(grep -c '"m_inf"' locale_infinite.py)" -ge 2
+          grep -q '\["inf"\]' service_aiimage.py
+          grep -q '\["ird"\]' service_aiimage.py
+          grep -q 'player_combat_mods' service_combat.py
+          grep -q 'settle_won_raids' scheduler.py
+          echo "all Infinite World live wiring is present"
       - name: Run expansion tests
         run: python -m unittest -v test_infinite_world test_infinite_integration
       - name: Run full suite
@@ -61,6 +54,6 @@ jobs:
           fi
           git config user.name senka-ci
           git config user.email senka-ci@users.noreply.github.com
-          git add handlers_panels.py locale_fa.py locale_en.py service_aiimage.py service_combat.py scheduler.py
-          git commit -m "wire: activate Infinite World in menu, combat, scheduler and visual panels"
+          git add handlers_panels.py locale_fa.py locale_en.py locale_infinite.py service_aiimage.py service_combat.py scheduler.py
+          git commit -m "wire: Infinite World panel art in service_aiimage.STATIC"
           git push origin HEAD:expansion/infinite-world-visual
