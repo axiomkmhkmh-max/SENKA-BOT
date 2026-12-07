@@ -46,11 +46,11 @@ def next_forge_passive(plus):
 # A format is chosen when the duel is challenged and stored on the battle doc (`fmt`) and the state. "std" is today's duel.
 #   ban        actions a fighter cannot use (engine.can); the buttons disappear and a forced press becomes a plain strike
 #   turns      turn limit; at the limit the higher HP share wins, inside `draw_band` it is a draw (no rating, no XP)
-#   ranked_ok  may the duel be ranked (rating + Battle Rank)? Formats that can end on a coin-flip-sized HP gap stay friendly.
+#   ranked_ok  may the duel be ranked (rating + Battle Rank)? All three formats may; a draw never moves rating or Battle Rank.
 DUEL_FORMATS = {
     "std":   {"ban": (), "turns": 0, "draw_band": 0.0, "ranked_ok": True},
     "pure":  {"ban": ("kd", "bk", "ch", "f1", "f2", "sk"), "turns": 0, "draw_band": 0.0, "ranked_ok": True},   # blade and body only: no Kidō, no release
-    "blitz": {"ban": (), "turns": 12, "draw_band": 0.03, "ranked_ok": False},                                 # 12 turns, then HP share decides
+    "blitz": {"ban": (), "turns": 12, "draw_band": 0.03, "ranked_ok": True},                                  # 12 turns, then HP share decides (a draw moves no rating)
 }
 
 

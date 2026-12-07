@@ -13,7 +13,7 @@ class Formats(unittest.TestCase):
     def test_table(self):
         self.assertTrue(X.valid_format("std")); self.assertFalse(X.valid_format("nope")); self.assertFalse(X.valid_format(None))
         self.assertEqual(X.duel_format("forged")["turns"], 0)  # unknown = standard
-        self.assertTrue(X.DUEL_FORMATS["std"]["ranked_ok"]); self.assertFalse(X.DUEL_FORMATS["blitz"]["ranked_ok"])
+        self.assertTrue(X.DUEL_FORMATS["std"]["ranked_ok"]); self.assertTrue(X.DUEL_FORMATS["blitz"]["ranked_ok"])
 
     def test_pure_bans_kido_and_release(self):
         st = duel(); CB.apply_format(st, "pure")
@@ -72,7 +72,11 @@ class Service(unittest.TestCase):
         import asyncio, service_combat as SC
         run = lambda c: asyncio.new_event_loop().run_until_complete(c)
         self.assertEqual(run(SC.duel_challenge(1, 1, 2, False, "zzz"))[0], "badfmt")
-        self.assertEqual(run(SC.duel_challenge(1, 1, 2, True, "blitz"))[0], "fmt_ranked")
+        X.DUEL_FORMATS["blitz"]["ranked_ok"] = False  # the guard still works for any format flagged friendly-only
+        try:
+            self.assertEqual(run(SC.duel_challenge(1, 1, 2, True, "blitz"))[0], "fmt_ranked")
+        finally:
+            X.DUEL_FORMATS["blitz"]["ranked_ok"] = True
 
     def test_locale_and_intents(self):
         import i18n, intents

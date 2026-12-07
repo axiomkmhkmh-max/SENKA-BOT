@@ -66,8 +66,8 @@ GAME_DEFAULTS = {
     # mode 1 = the player gets an extra boss_burst_cd seconds of cooldown, 2 = the boss takes
     # (1 - boss_burst_reduce) less damage from that player meanwhile, 3 = both. boss_burst_dmg 0 AND boss_burst_pct 0 = off.
     "boss_burst_dmg": 100000, "boss_burst_pct": 0.10, "boss_burst_announce_gap": 60, "boss_burst_mode": 1, "boss_burst_cd": 20, "boss_burst_seconds": 30, "boss_burst_reduce": 0.5,
-    "level_max": 650, "stat_max": 350,  # Nov 23: level cap, and the most any one stat can reach by spending points (was 500)
-    "pts_per_level": 2, "pts_every5": 1,  # stat points per level-up, and the extra point on every 5th level (Dec 4: 0 -> 1): 650 levels = 1428 points, still below 5 x stat_max so not every stat can be maxed
+    "level_max": 2000, "pts_max_level": 1000, "stat_max": 450,  # Dec 7: level cap 650 -> 2000 (stat points stop at level pts_max_level=1000); stat cap 350 -> 450 so 1000 levels (2198 points) still cannot max all five stats (5 x 450 = 2250). Was 650 / 350 (Nov 23)
+    "pts_per_level": 2, "pts_every5": 1,  # stat points per level-up, and the extra point on every 5th level (Dec 4: 0 -> 1): 1000 levels = 2198 points, still below 5 x stat_max so not every stat can be maxed
     "xp_curve_k": 1.6,  # level-up difficulty (Pack 1: 2.5 -> 1.6, ~36% less XP per level): XP needed per level is multiplied by this (live: `set xp_curve_k 2.2`)
     "newbie_xp_level": 40, "newbie_xp_mult": 1.5,  # Pack 1: below this level every XP gain is x newbie_xp_mult (catch-up for new players)
     # ---- Dec 1 mega update: much faster levelling (live-tunable from the admin panel) ----

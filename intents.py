@@ -91,7 +91,7 @@ RAW = {
     "duel": ("*duel", "r", ["دوئل", "دوئل رنکد", "duel", "ranked duel", "challenge"]),
     "duel_friendly": ("*duel", "f", ["دوئل دوستانه", "friendly duel", "friendly"]),
     "duel_pure": ("*duel", "r:pure", ["دوئل خالص", "pure duel"]),  # Tactical Duel Rules: blade and body, no Kidō / release
-    "duel_blitz": ("*duel", "f:blitz", ["دوئل برق", "blitz duel"]),  # 12 turns, HP share decides, friendly only
+    "duel_blitz": ("*duel", "r:blitz", ["دوئل برق", "blitz duel"]),  # 12 turns, HP share decides, ranked
 }
 # one travel intent per location, so every place gets its own word and /go_<place> command
 from data_races import LOCATIONS as _LOCS

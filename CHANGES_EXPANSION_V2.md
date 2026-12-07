@@ -34,3 +34,10 @@ Deploy: replace/add the files in this zip, push to Railway as usual.
 - Pre-fight pick is consumed when the fight object is built (build_player), not when the first action is taken.
 - Format is not shown on the duel panel itself, only on the invite card.
 - Callback-duplication relies on existing mechanisms (pvp_act rev check, pve_settle claim); not re-audited feature by feature.
+
+## Follow-up (Dec 7)
+- Ranked duels now allowed for ALL formats incl. blitz (draws still move no rating / Battle Rank). "blitz duel" is ranked by default.
+- Level cap 650 -> 1000 (config.GAME_DEFAULTS level_max). stat_max 350 -> 450 so total stat points at 1000 (2198) stay below 5 x stat_max (2250).
+  Existing players keep their level/XP/points. NOTE: if an admin ever saved `level_max` / `stat_max` in the game settings doc, that stored
+  value overrides the default: set them again in the admin panel ("سقف لول" / "سقف هر استت").
+- Level cap raised again: 1000 -> 2000. New setting pts_max_level=1000: levels above 1000 give no stat points (invariant total < 5 x stat_max kept).

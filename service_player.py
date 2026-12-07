@@ -217,11 +217,13 @@ async def add_xp(uid: int, amount: int, source: str = "", apply_rate: bool = Tru
         level, xp, pts, gained = ch["level"], ch["xp"] + gain, ch.get("points", 0), 0
         lmax = int(st.get("level_max", 650))
         ppl, p5 = int(st.get("pts_per_level", 2)), int(st.get("pts_every5", 0))
+        pmax = int(st.get("pts_max_level", lmax))  # levels above this still count but give no stat points (keeps stats balanced)
         while level < lmax and xp >= xp_to_next(level) and gained < 200:
             xp -= xp_to_next(level)
             level += 1
             gained += 1
-            pts += ppl + (p5 if level % 5 == 0 else 0)
+            if level <= pmax:
+                pts += ppl + (p5 if level % 5 == 0 else 0)
         if level >= lmax:
             xp = 0  # at the level cap XP no longer piles up (a player already above the cap keeps their level)
         upd = {"xp": xp, "level": level, "points": pts}
