@@ -15,6 +15,7 @@ from engine_range import (START_DIST, ZONE_MAX, MOVES, reach_for, can_move, appl
 import data_kido as KD
 import data_balance as BAL
 import data_zanka as ZK  # Ryūjin Jakka's scorch
+import engine_combo as CB  # Combo Chain / Guard-Break (Roadmap v2.0)
 from data_bleachfx import (CERO_BREAK_AI, CERO_BREAK_PLAYER, CHANT_BAK, CHANT_HADO, CHANT_OPEN, GAUGE, RESOLVE,
                            RESURRECCION, RESURRECCION_RACES, SHUNPO_COUNTER, SIG)
 
@@ -118,7 +119,9 @@ def _new_x():
             "stun_im": 0,
             # Kyōka Suigetsu: separate cooldowns and short-lived control effects.
             "ks_cd": {}, "ks_mirror": 0, "ks_dom": 0, "ks_dodge": 0, "ks_def_down": 0, "ks_decoy": 0, "hog_stage": 0,
-            "kyoka_shikai_t": 0, "kyoka_shikai_cd": 0, "kyoka_hogyoku": 0, "bu_cd": 0, "b2_cd": 0, "b3_cd": 0, "b4_cd": 0, "b5_cd": 0}
+            "kyoka_shikai_t": 0, "kyoka_shikai_cd": 0, "kyoka_hogyoku": 0, "bu_cd": 0, "b2_cd": 0, "b3_cd": 0, "b4_cd": 0, "b5_cd": 0,
+            # Combo Chain / Guard-Break (engine_combo): chain stacks, the last landed action, Guard lock (own turns)
+            "cc_n": 0, "cc_last": "", "cc_lock": 0}
 
 
 def _x(f):
@@ -424,7 +427,13 @@ def _deal(state, side, power, rng, ev, kind="atk", allow_procs=True, extra_pierc
     tm = _take_mult(dfn)
     if tmp.get("ng") and dfn["guard"]:  # Cero Oculto: the Guard does not soften it
         tm /= 0.5
+    gbk = False
+    if kind not in ("counter", "echo", "dot", "reflect") and CB.gb_ready(att, dfn, kind):  # Guard-Break: this blow ignores the Guard
+        if not tmp.get("ng"):
+            tm /= 0.5
+        gbk = True
     dmg *= tm
+    dmg *= CB.mult(state, att, kind)  # Combo Chain bonus: applied once, after mitigation, before any hit cap in _apply
     opener = float((att.get("mods") or {}).get("art_opener", 0.0))  # Nov 26: the first real blow of a fight hits harder (short fights: no waiting on a burn tick)
     if opener > 0 and kind not in ("counter", "echo", "dot", "reflect") and not _x(att).get("opener_used"):
         _x(att)["opener_used"] = 1
@@ -434,7 +443,14 @@ def _deal(state, side, power, rng, ev, kind="atk", allow_procs=True, extra_pierc
     shadow_echo = float(att.get("mods", {}).get("artifact_shadow_echo", 0.0))
     if shadow_echo > 0 and kind not in ("dot", "reflect", "counter", "echo"):
         dmg *= 1.0 + min(0.50, max(0.0, shadow_echo))
-    return _apply(state, side, int(max(1, dmg)), crit, rng, ev, kind, allow_procs)
+    sh0 = dfn["shield"]
+    res = _apply(state, side, int(max(1, dmg)), crit, rng, ev, kind, allow_procs)
+    landed = bool(res) or dfn["shield"] < sh0  # a blow soaked by a barrier still struck the Guard
+    if gbk and landed and dfn["hp"] > 0:
+        CB.break_guard(state, side, ev)
+    if crit and landed and kind not in ("counter", "echo", "dot", "reflect"):
+        CB.interrupt(dfn, ev)
+    return res
 
 
 def _atk_reference(state, side) -> float:
@@ -831,7 +847,12 @@ def _range_move(state, side, action):
 
 
 def can(f, action, state=None):
-    if action in ("atk", "df"):
+    ban = f.get("fmt_ban")
+    if ban and str(action).split(":")[0] in ban:  # Tactical Duel Rules: the format forbids this action
+        return False
+    if action == "df":
+        return CB.can_guard(f)  # a shattered Guard cannot be raised again at once
+    if action == "atk":
         return True
     if f.get("fj_limited") and action not in ("atk", "df", "mvs", "mvn", "rt", "sd", "kd", "bk"):  # Silent Zone seals blades/race skills, not Hadō/Bakudō
         return False
@@ -1219,10 +1240,12 @@ def advance(state, max_turns=MAX_TURNS):
     state["cur"] = "b" if state["cur"] == "a" else "a"
     if state["cur"] == state["first"]:
         state["turn"] += 1
-        if state["turn"] > max_turns:
+        fmt_turns = int(state.get("fmt_turns", 0) or 0)  # Tactical Duel Rules: a format may set a shorter turn limit
+        if state["turn"] > (min(max_turns, fmt_turns) if fmt_turns else max_turns):
             state["done"] = True
             ra, rb = state["a"]["hp"] / state["a"]["max_hp"], state["b"]["hp"] / state["b"]["max_hp"]
-            state["winner"] = "a" if ra > rb else "b" if rb > ra else "draw"
+            band = float(state.get("fmt_draw_band", 0.0) or 0.0) if fmt_turns else 0.0
+            state["winner"] = "draw" if abs(ra - rb) < band else "a" if ra > rb else "b" if rb > ra else "draw"
 
 
 def _signature(state, side, rng, ev):
@@ -1783,8 +1806,13 @@ def do_action(state, action, rng, max_turns=MAX_TURNS):
     """Resolve one action; control effects it causes are measured against the acting fighter (see _control_potency)."""
     prev = dict(_ACTOR)
     _ACTOR["f"], _ACTOR["rng"] = state[state["cur"]], rng
+    cside = state["cur"]
+    cfoe = state["b" if cside == "a" else "a"]
+    hp0, sh0 = cfoe["hp"], cfoe["shield"]
     try:
-        return _do_action_dist(state, action, rng, max_turns)
+        ev = _do_action_dist(state, action, rng, max_turns)
+        CB.after_action(state, cside, action, hp0, sh0, ev)  # chain build / break once per action (never per hit)
+        return ev
     finally:
         _ACTOR.update(prev)
 

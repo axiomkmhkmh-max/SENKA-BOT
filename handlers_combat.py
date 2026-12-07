@@ -168,12 +168,13 @@ def _act_rows(ctx, f, sid, pub=False, pot=False, dist=None, side_on=False):
                  mk("↔️✔" if side_on else "↔️", "sd")])  # side stance: a free toggle (no turn)
 
     # 5. DEFEND
-    r3 = [mk(ctx.t("a_df"), "df")]
+    r3 = [mk(ctx.t("a_df"), "df")] if E.can(f, "df") else []  # a Guard-Broken fighter cannot raise a Guard this turn
     if E.can(f, "f1"):
         r3.append(mk("✨ " + form1[i], "f1"))
     if E.can(f, "f2"):
         r3.append(mk("🌟 " + form2[i], "f2"))
-    rows.append(r3)
+    if r3:
+        rows.append(r3)
     if pot and not ((f.get("fj_stage") == 9) or f.get("fj_no_potions")):
         rows.append([mk(ctx.t("a_pot"), "pot")])
     return rows
@@ -528,6 +529,8 @@ async def _pve_result(ctx, doc, ev, o):
         lines.append(ctx.t("dg_done"))
         if o.get("dp"):
             lines.append(f"💠 دانجن پوینت: +{fnum(o['dp'], L)}" if L == "fa" else f"💠 Dungeon Points: +{fnum(o['dp'], L)}")
+        if o.get("elite_dp"):
+            lines.append(ctx.t("elite_dp", n=fnum(o["elite_dp"], L)))
         if o.get("final"):
             fid, fq = o["final"]
             lines.append(f"🏆 دراپ پایان دانجن: {nm(fid, L)} ×{fq}" if L == "fa" else f"🏆 Final-stage drop: {nm(fid, L)} x{fq}")
@@ -698,7 +701,8 @@ async def dungeon_diff(ctx, arg):
     d = DUNGEONS.get(arg)
     if not d:
         return Out()
-    rows = [[(ctx.t("diff_" + k) + f" ×{DIFFICULTY[k]:g}" + (" 🔑" if k != "normal" else ""), "dgs", f"{arg}.{k}")] for k in DIFFICULTY]
+    rows = [[(ctx.t("diff_" + k) + f" ×{DIFFICULTY[k]:g}" + (" 🔑" if k != "normal" else ""), "dgs", f"{arg}.{k}"),
+             (ctx.t("elite_btn"), "dgs", f"{arg}.{k}.e")] for k in DIFFICULTY]  # 💀 = Elite Challenge (feature 4)
     rows.append(nav(ctx, ("dgn", "")))
     lvl_line = (f"\n🎚 سطح دشمنان ثابت: {fnum(d['level'], L)} — ضریب سختی روی قدرت دشمن و پاداش اثر می‌گذارد."
                 if L == "fa" else f"\n🎚 Fixed enemy level: {d['level']}. The difficulty multiplier scales enemy power and rewards.")
@@ -707,10 +711,11 @@ async def dungeon_diff(ctx, arg):
 
 @action("dgs")
 async def dungeon_start(ctx, arg):
-    did, _, diff = arg.partition(".")
-    if did not in DUNGEONS or diff not in DIFFICULTY:
+    did, _, rest = arg.partition(".")
+    diff, _, flag = rest.partition(".")
+    if did not in DUNGEONS or diff not in DIFFICULTY or flag not in ("", "e"):
         return Out()
-    status, doc = await start_dungeon(ctx.uid, ctx.lang, did, diff)
+    status, doc = await start_dungeon(ctx.uid, ctx.lang, did, diff, elite=(flag == "e"))
     if status != "ok":
         return Out(alert=ctx.t("dgn_e_" + status))
     return await battle_panel(ctx, doc, [])
@@ -741,12 +746,14 @@ def _invite_text(L, d, ca, cb, ranked):
     if ranked:
         lines.append("🎖 " + ("برنده رتبه و رنک نبرد می‌گیره؛ بازنده از دست می‌ده." if fa
                               else "The winner gains rating and Battle Rank; the loser drops."))
+    if d.get("fmt") and d["fmt"] != "std":  # Tactical Duel Rules: say what the format changes
+        lines.append(t(L, "fmt_" + d["fmt"]))
     return "\n".join(lines)
 
 
-async def _invite(chat_id, a_uid, b_uid, ranked):
+async def _invite(chat_id, a_uid, b_uid, ranked, fmt="std"):
     """Create the duel and build its invite. Returns (status, extra, text, kb)."""
-    status, extra = await duel_challenge(chat_id, a_uid, b_uid, ranked)
+    status, extra = await duel_challenge(chat_id, a_uid, b_uid, ranked, fmt)
     if status != "ok":
         return status, extra, None, None
     d = extra
@@ -763,9 +770,9 @@ async def _invite(chat_id, a_uid, b_uid, ranked):
     return status, extra, text, kb
 
 
-async def challenge(ctx, target, ranked: bool):
+async def challenge(ctx, target, ranked: bool, fmt: str = "std"):
     """Called from the text router when someone replies 'duel' to another player."""
-    status, extra, text, kb = await _invite(ctx.chat_id, ctx.uid, target.id, ranked)
+    status, extra, text, kb = await _invite(ctx.chat_id, ctx.uid, target.id, ranked, fmt)
     if status != "ok":
         return Out(ctx.t("duel_e_" + status, n=extra or ""))
     return Out(text, new=True), kb
@@ -941,7 +948,7 @@ async def duel_rematch_cb(ctx, arg):
     if ctx.uid not in (doc["a_uid"], doc["b_uid"]):
         return Out(alert=ctx.t("duel_notplayer"))
     other = doc["b_uid"] if ctx.uid == doc["a_uid"] else doc["a_uid"]
-    status, extra, text, kb = await _invite(doc["chat_id"], ctx.uid, other, bool(doc.get("ranked")))
+    status, extra, text, kb = await _invite(doc["chat_id"], ctx.uid, other, bool(doc.get("ranked")), doc.get("fmt") or "std")
     if status != "ok":
         return Out(alert=ctx.t("duel_e_" + status, n=extra or ""))
     await ctx.bot.send_message(doc["chat_id"], text, reply_markup=kb)

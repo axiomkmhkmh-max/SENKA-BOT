@@ -53,12 +53,31 @@ def picks(ch: dict) -> dict:
     return out
 
 
+def prefight(ch: dict, now: float = None) -> dict:
+    """The live one-fight picks {button: type id} (Roadmap v2.0 feature 2), or {} when none / expired.
+    Stored as abil.pre = {"pick": {button: tid}, "exp": unix time}. Validity of each type is re-checked by picks()."""
+    pre = (ch.get("abil") or {}).get("pre") or {}
+    if float(pre.get("exp", 0) or 0) <= (time.time() if now is None else now):
+        return {}
+    return {a: t for a, t in (pre.get("pick") or {}).items() if isinstance(t, str)}
+
+
+def effective_picks(ch: dict, now: float = None) -> dict:
+    """Permanent picks with the one-fight picks laid over them. An unowned / wrong-family type falls back like any pick."""
+    pre = prefight(ch, now)
+    if not pre:
+        return picks(ch)
+    abil = dict(ch.get("abil") or {})
+    abil["pick"] = {**(abil.get("pick") or {}), **pre}
+    return picks({**ch, "abil": abil})
+
+
 def loadout(ch: dict) -> dict:
     """What build_player puts on the fighter: ab (buttons), abx (fixed levels), kpick and klv (Kidō)."""
     race = ch.get("race")
     if race not in AB.RACE_SLOTS:
         return {}
-    pk = picks(ch)
+    pk = effective_picks(ch)
     ab = {}
     for act, fam, _i in AB.slots_of(race):
         if fam in AB.KIDO_FAMS:
@@ -96,6 +115,43 @@ async def set_pick(uid: int, act: str, tid: str) -> str:
         return "infight"  # the choice is locked during a fight
     await col("characters").update_one({"user_id": uid}, {"$set": upd})
     return "ok"
+
+
+async def set_prefight(uid: int, act: str, tid: str) -> str:
+    """Pick a type for the NEXT fight only; the saved loadout is untouched. Returns ok / nochar / bad / notowned / infight."""
+    from data_expansion import PREFIGHT
+    ch = await get_char(uid)
+    if not ch:
+        return "nochar"
+    race = ch.get("race")
+    fam = next((f for a, f, _i in AB.slots_of(race) if a == act), None)
+    if not fam or fam in AB.KIDO_FAMS:
+        return "bad"
+    if tid not in owned(ch).get(fam, []):
+        return "notowned"
+    if await col("battles").find_one({"user_id": uid, "status": "active"}, {"_id": 1}):
+        return "infight"
+    exp = time.time() + int(PREFIGHT["ttl_seconds"])
+    cur = prefight(ch)
+    cur[act] = tid
+    others = [a for a, f, _i in AB.slots_of(race) if f == fam and a != act]
+    for a in others:  # Arrancar Cero pair: the same type cannot sit on both buttons, the other one takes this button's type
+        if cur.get(a) == tid or (not cur.get(a) and picks(ch).get(a) == tid):
+            cur[a] = effective_picks(ch).get(act) or picks(ch).get(act)
+    await col("characters").update_one({"user_id": uid}, {"$set": {"abil.pre": {"pick": cur, "exp": exp}}})
+    return "ok"
+
+
+async def clear_prefight(uid: int) -> bool:
+    r = await col("characters").update_one({"user_id": uid, "abil.pre": {"$exists": True}}, {"$unset": {"abil.pre": ""}})
+    return bool(getattr(r, "modified_count", 0))
+
+
+async def consume_prefight(uid: int, ch: dict = None) -> bool:
+    """A fight has started with the one-fight picks: drop them (atomic, so a double start spends them once)."""
+    if ch is not None and not prefight(ch):
+        return False
+    return await clear_prefight(uid)
 
 
 async def set_kpick(uid: int, branch: str, n: int) -> str:

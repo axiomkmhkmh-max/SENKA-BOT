@@ -169,6 +169,10 @@ def events_text(lang: str, events: list) -> str:
                    "flash", "shunpo", "hiren", "cero_charge", "charge_break", "chant", "resolve", "guts", "pressure",
                    "gauge_full", "unleash_end", "resurrect", "konpaku", "gather", "blut_vene", "blut_arterie", "negacion", "garganta"):
             out.append(pick(lang, "lg_" + k, a=a, d=d, n=n))
+        elif k in ("cc_chain", "cc_lost"):
+            out.append(pick(lang, "lg_" + k, a=a, n=n))
+        elif k == "cc_break":
+            out.append(pick(lang, "lg_cc_break", a=a, d=d, n=n))
         elif k == "tech":  # canon race technique (data_race_tech)
             out.append(pick(lang, "lg_tech_" + str(e.get("id")), a=a, d=d))
         elif k == "shadow_echo":
@@ -272,6 +276,10 @@ def fighter_line(lang: str, f: dict, icon: str) -> str:
             fx += ic
     if x.get("buff_t", 0) > 0:
         fx += "💢"
+    if int(x.get("cc_n", 0) or 0) > 0:  # Combo Chain stacks
+        fx += t(lang, "cc_chain_tag", n=int(x["cc_n"]))
+    if int(x.get("cc_lock", 0) or 0) > 0:
+        fx += "💔"
     warn = edge_warning(lang, f)
     return card(lang, f, icon, chips=((fx + "  " if fx else "") + warn).strip())
 

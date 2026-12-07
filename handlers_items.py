@@ -1129,4 +1129,10 @@ async def forge_panel(ctx, arg):
         body = ctx.t("frg_body", name=nm(wid, L), plus=fnum(plus, L), cost=fnum(cost, L), mats=fnum(need, L), chance=FORGE_CHANCE[plus])
         body += (f"\n⚔️ بونوس فعلی: ×{round(1 + 0.06 * plus, 2)} قدرت" if L == "fa" else f"\n⚔️ Current bonus: ×{round(1 + 0.06 * plus, 2)} attack")
         rows = [[(ctx.t("b_forge_go"), "frg", "go")], nav(ctx, ("prof", ""))]
+    from data_expansion import forge_passives, next_forge_passive  # feature 3: what the forge level unlocks
+    fpv, nxt = forge_passives(plus), next_forge_passive(plus)
+    if fpv["ids"]:
+        body += "\n" + ctx.t("fp_unlocked", list="؛ ".join(ctx.t("fp_" + i) for i in fpv["ids"]) if L == "fa" else "; ".join(ctx.t("fp_" + i) for i in fpv["ids"]))
+    if nxt:
+        body += "\n" + ctx.t("fp_next", plus=fnum(nxt["plus"], L), name=ctx.t("fp_" + nxt["id"]))
     return Out(head(ctx, "ttl_frg") + body, rows, alert=alert)

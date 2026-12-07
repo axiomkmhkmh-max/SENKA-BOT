@@ -403,7 +403,7 @@ async def on_group_text(message: Message, text: str):
         target = message.reply_to_message.from_user if message.reply_to_message else None
         if not target or target.is_bot:
             return await message.reply(ctx.t("duel_need_reply"))
-        res = await handlers_combat.challenge(ctx, target, arg == "r")
+        res = await handlers_combat.challenge(ctx, target, arg.startswith("r"), arg.split(":", 1)[1] if ":" in arg else "std")
         if isinstance(res, tuple):
             out, kb = res
             await message.answer(out.text, reply_markup=kb)

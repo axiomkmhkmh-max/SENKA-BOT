@@ -91,7 +91,7 @@ _STATIC_GROUPS = [
     ("skins", "costume skins on mannequins in a spectral showroom", ["skn", "sks", "ske", "sku"]),
     ("soul", "an inner soul world: two warriors duelling on an endless sky of calm water", ["soul", "sinr", "suh", "suhc", "shw", "shwc", "sgk", "sgkc", "sdg", "sdgm", "scl"]),
     ("tower", "a colossal spiral tower rising through the clouds, tiny warriors climbing its stairs", ["twr", "twz", "twx", "twg", "twl", "dsp", "dsm", "dss", "dsc", "sat", "sac"]),
-    ("abilities", "a warrior channelling different spiritual powers in glowing rings of light", ["abl", "abf", "abt", "abp", "abk", "abu", "abc"]),
+    ("abilities", "a warrior channelling different spiritual powers in glowing rings of light", ["abl", "abf", "abt", "abp", "abq", "abk", "abu", "abc"]),
     ("abyss", "a bottomless dark abyss with enormous watching eyes in the gloom", ["abr"]),
     ("allegiance", "three rival factions' banners flying over a stormy battlefield", ["div", "dvi", "dvy"]),
     ("hollowfy", "a Soul Reaper half covered by a cracking white hollow mask, a ritual circle glowing", ["hlf", "hlg"]),

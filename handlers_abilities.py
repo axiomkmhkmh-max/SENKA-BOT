@@ -7,7 +7,7 @@ from data_items import ALL
 from database import try_cooldown
 from fmt import nm, rarity_name
 from i18n import fnum
-from service_abilities import (card_fits, dup_cards, family_level, learn, owned, picks, set_kpick, set_pick, upgrade)
+from service_abilities import (card_fits, clear_prefight, dup_cards, family_level, learn, owned, picks, prefight, set_kpick, set_pick, set_prefight, upgrade)
 from service_economy import inv_get
 from service_player import get_char
 from ui import Out, action, head, nav
@@ -273,6 +273,11 @@ async def ability_type(ctx, arg):
                 rows.append([("✅ " + _T(ctx, f"روی {_slot_label(ctx, race, a, fam)}", f"On the {_slot_label(ctx, race, a, fam)}"), "abf", fam)])
             else:
                 rows.append([("🎯 " + _T(ctx, f"بگذار روی {_slot_label(ctx, race, a, fam)}", f"Put on the {_slot_label(ctx, race, a, fam)}"), "abp", f"{a}.{tid}")])
+            if (prefight(ch).get(a) or pk.get(a)) != tid:  # feature 2: one-fight pick, the saved loadout stays
+                rows.append([(ctx.t("pf_btn", slot=_slot_label(ctx, race, a, fam)), "abq", f"{a}.{tid}")])
+        if prefight(ch):
+            lines.append(ctx.t("pf_active"))
+            rows.append([(ctx.t("pf_clear_btn"), "abq", "x.x")])
     else:
         lines.append(_T(ctx, f"🔒 کارتش را نداری: «{nm(AB.card_id(fam, tid), 'fa')}»", f"🔒 You lack its card: «{nm(AB.card_id(fam, tid), 'en')}»"))
     rows.append(nav(ctx, ("abf", fam)))
@@ -293,6 +298,34 @@ async def ability_pick(ctx, arg):
     fam = next((f for a, f, _i in AB.slots_of(ch.get("race")) if a == act), "")
     out = await ability_family(ctx, fam)
     out.alert = _T(ctx, f"✅ «{_type_name(ctx, fam, tid)}» روی دکمه گذاشته شد.", f"✅ «{_type_name(ctx, fam, tid)}» is on the button.")
+    return out
+
+
+@action("abq")
+async def ability_prefight(ctx, arg):
+    """Next-fight-only pick (Roadmap v2.0 feature 2): abq <button>.<type>; 'x.x' cancels. Re-validated server-side."""
+    if "." not in arg:
+        return Out(alert="—")
+    wait = await try_cooldown(f"abq:{ctx.uid}", 1)
+    if wait:
+        return Out(alert=ctx.t("wait_s", n=wait))
+    act, tid = arg.split(".", 1)
+    if (act, tid) == ("x", "x"):
+        await clear_prefight(ctx.uid)
+        ch = await get_char(ctx.uid)
+        fam = next(iter(f for _a, f, _i in AB.slots_of(ch.get("race")) if f not in AB.KIDO_FAMS), "")
+        out = await ability_family(ctx, fam)
+        out.alert = ctx.t("pf_cleared")
+        return out
+    r = await set_prefight(ctx.uid, act, tid)
+    if r == "infight":
+        return Out(alert=ctx.t("pf_infight"))
+    if r != "ok":
+        return Out(alert="—")
+    ch = await get_char(ctx.uid)
+    fam = next((f for a, f, _i in AB.slots_of(ch.get("race")) if a == act), "")
+    out = await ability_family(ctx, fam)
+    out.alert = ctx.t("pf_set", name=_type_name(ctx, fam, tid))
     return out
 
 

@@ -146,6 +146,16 @@ async def build_player(ch: dict, name: str = None):
     if w:
         plus = (ch.get("weapon_plus") or {}).get(wid, 0)
         w = dict(w, attack=w["attack"] * (1 + 0.06 * plus))
+        from data_expansion import forge_passives  # Roadmap v2.0 feature 3: passives unlocked by the forge level
+        fpv = forge_passives(plus)
+        if fpv["crit"]:
+            mods["crit"] = mods.get("crit", 0.0) + fpv["crit"]
+        if fpv["pierce"]:
+            mods["pierce"] = mods.get("pierce", 0.0) + fpv["pierce"]
+        if fpv["cc_bonus"]:
+            mods["cc_bonus"] = fpv["cc_bonus"]
+        if fpv["cc_gb_minus"]:
+            mods["cc_gb_minus"] = fpv["cc_gb_minus"]
     zstate = ch.get("zanpakuto") or {}
     from znp_lock import blade_allowed  # owner-only blades give nothing to other players
     if zstate.get("blade_id") and not await blade_allowed(ch.get("user_id"), zstate["blade_id"]):
@@ -276,8 +286,10 @@ async def build_player(ch: dict, name: str = None):
     fighter["blade"] = zstate.get("blade_id")  # Pack 1: the in-battle Shikai line speaks this blade's release command
     fighter["evs"] = evo_stage(ch)  # evolution stage: opens the canon race techniques (data_race_tech)
     fighter["tm"] = {k: int(v) for k, v in (ch.get("tech_lvl") or {}).items()}  # technique mastery (race technique cards)
-    from service_abilities import loadout  # ability families: the type on each button, levels, the Kidō picks (Nov 21)
+    from service_abilities import loadout, consume_prefight, prefight  # ability families: the type on each button, levels, the Kidō picks (Nov 21)
     fighter.update(loadout(ch))
+    if prefight(ch) and ch.get("user_id") and not name:  # Roadmap v2.0 feature 2: the one-fight picks are spent by the fight they open
+        await consume_prefight(ch["user_id"], ch)
     return fighter
 
 
@@ -505,6 +517,9 @@ async def pve_start(uid: int, lang: str, scale: float = 1.0, dungeon: dict = Non
     elif dungeon and not war and not xm:
         stage, total = dungeon["stage"], dungeon["total"]
         mult = DIFFICULTY[dungeon["diff"]] * (1 + 0.12 * (stage - 1))
+        if dungeon.get("elite"):  # Roadmap v2.0 feature 4: Elite Challenge
+            from data_expansion import ELITE
+            mult *= float(ELITE["scale"])
         if stage == total:
             mult *= 1.6
             name = "👑 " + name
@@ -572,6 +587,9 @@ async def pve_start(uid: int, lang: str, scale: float = 1.0, dungeon: dict = Non
             }.get(fj_stage, "The Final Judge")
     sig = enemy_sig(sig_race, pick)
     foe = make_enemy(lvl, scale, name, rng, sig=sig)
+    if dungeon and dungeon.get("elite") and not dungeon.get("final_judgment"):
+        foe["cc"] = True  # elite enemies chain and break Guards (engine_combo)
+        foe["name"] = "💀 " + foe["name"]
     if dungeon and dungeon.get("final_judgment"):
         fj_stage = int(dungeon.get("stage", 1))
         fj_wave = int(dungeon.get("wave", 1))
@@ -867,6 +885,9 @@ async def pve_settle(doc: dict):
             await bump_quest(uid, "dungeon_clear", 1)
             from service_dungeonshop import award_dp
             out["dp"] = await award_dp(uid, d)
+            if d.get("elite"):
+                from service_dungeonshop import award_elite_bonus
+                out["elite_dp"] = await award_elite_bonus(uid, d)
             from service_dungeonshop import roll_special
             out["special"] = await roll_special(uid, d)  # dungeon-only item, small chance
             from service_dungeonshop import roll_final_drop
@@ -930,7 +951,7 @@ async def pve_flee(uid: int, sid: str):
     return "ok", res
 
 
-async def start_dungeon(uid: int, lang: str, dungeon_id: str, diff: str):
+async def start_dungeon(uid: int, lang: str, dungeon_id: str, diff: str, elite: bool = False):
     ch = await get_char(uid)
     d = DUNGEONS[dungeon_id]
     if ch["level"] < d["level"]:
@@ -942,7 +963,10 @@ async def start_dungeon(uid: int, lang: str, dungeon_id: str, diff: str):
                     and x["effect"]["dungeon"] == dungeon_id and x["effect"]["diff"] == diff), None)
         if not key or not await inv_remove(uid, key, 1):
             return "key", None
-    doc = await pve_start(uid, lang, dungeon={"id": dungeon_id, "stage": 1, "total": d["stages"], "diff": diff})
+    dg = {"id": dungeon_id, "stage": 1, "total": d["stages"], "diff": diff}
+    if elite:
+        dg["elite"] = True  # carried to every stage by pve_settle ({**d, "stage": n})
+    doc = await pve_start(uid, lang, dungeon=dg)
     return "ok", doc
 
 
@@ -960,7 +984,12 @@ async def duel_busy(uid: int) -> bool:
     return bool(await col("battles").find_one({"mode": "pvp", "status": {"$in": ["pending", "active"]}, "$or": [{"a_uid": uid}, {"b_uid": uid}]}))
 
 
-async def duel_challenge(chat_id: int, a_uid: int, b_uid: int, ranked: bool):
+async def duel_challenge(chat_id: int, a_uid: int, b_uid: int, ranked: bool, fmt: str = "std"):
+    from data_expansion import duel_format, valid_format
+    if not valid_format(fmt):
+        return "badfmt", None
+    if ranked and not duel_format(fmt)["ranked_ok"]:  # formats that can end on a tiny HP gap never move rating or Battle Rank
+        return "fmt_ranked", None
     gs = await game_settings()
     if a_uid == b_uid:
         return "self", None
@@ -979,7 +1008,7 @@ async def duel_challenge(chat_id: int, a_uid: int, b_uid: int, ranked: bool):
         tourn = bool(await training_open())
     doc = {"sid": uuid.uuid4().hex[:8], "mode": "pvp", "a_uid": a_uid, "b_uid": b_uid, "ranked": ranked, "chat_id": chat_id, "tournament": tourn,
            "status": "pending", "rev": 0, "created_at": int(time.time()), "expire_at": datetime.now(timezone.utc) + timedelta(minutes=5),
-           "a_name": ca["name"], "b_name": cb["name"], "timeouts": {"a": 0, "b": 0}}
+           "fmt": fmt, "a_name": ca["name"], "b_name": cb["name"], "timeouts": {"a": 0, "b": 0}}
     await col("battles").insert_one(doc)
     return "ok", doc
 
@@ -998,6 +1027,9 @@ async def duel_accept(sid: str, uid: int):
         fa, fb = await build_player(ca), await build_player(cb)
     rng = random.Random()
     state = E.new_state(fa, fb, rng, pvp=True)
+    if not doc.get("tournament"):  # the Gotei Trial training duel keeps its own standard kit and rules
+        from engine_combo import apply_format
+        apply_format(state, doc.get("fmt"))
     now = time.time()  # SENKA+ Konpaku charm: an active charm adds one life for this duel
     for f, c in ((fa, ca), (fb, cb)):
         if float(c.get("konpaku_until", 0) or 0) > now:
@@ -1093,6 +1125,9 @@ async def pvp_settle(doc: dict):
     gs = await game_settings()
     st = doc["state"]
     now = int(time.time())
+    from data_expansion import duel_format
+    if doc.get("ranked") and not duel_format(doc.get("fmt"))["ranked_ok"]:  # defence in depth: a friendly-only format never moves rating / Battle Rank
+        doc = {**doc, "ranked": False}
     a_uid, b_uid = doc["a_uid"], doc["b_uid"]
     res = {"winner": None, "draw": st["winner"] == "draw", "rating": {}, "xp": {}, "note": None}
     if res["draw"]:

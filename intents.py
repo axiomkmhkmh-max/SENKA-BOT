@@ -90,6 +90,8 @@ RAW = {
     "admin_admins": ("ada", "", ["لیست ادمین ها", "لیست ادمین‌ها", "admin list", "aadmins"]),
     "duel": ("*duel", "r", ["دوئل", "دوئل رنکد", "duel", "ranked duel", "challenge"]),
     "duel_friendly": ("*duel", "f", ["دوئل دوستانه", "friendly duel", "friendly"]),
+    "duel_pure": ("*duel", "r:pure", ["دوئل خالص", "pure duel"]),  # Tactical Duel Rules: blade and body, no Kidō / release
+    "duel_blitz": ("*duel", "f:blitz", ["دوئل برق", "blitz duel"]),  # 12 turns, HP share decides, friendly only
 }
 # one travel intent per location, so every place gets its own word and /go_<place> command
 from data_races import LOCATIONS as _LOCS
@@ -112,7 +114,7 @@ RAW.update({
     "xgn": ("xgn", "", ["اکسکیوشن", "xcution", "گروه اکسکیوشن"]),
     "mnt": ("mnt", "", ["استاد", "شاگرد", "استاد و شاگرد", "استاد شاگرد", "mentor", "mentorship", "master", "apprentice"]),
 })
-GROUP_OK = {"soul", "duel", "duel_friendly", "boss", "battle", "kido", "help", "home", "chronicle", "commands", "event", "race",
+GROUP_OK = {"soul", "duel", "duel_friendly", "duel_pure", "duel_blitz", "boss", "battle", "kido", "help", "home", "chronicle", "commands", "event", "race",
             "bankai_word", "shikai_word", "mask_word", "bleach_status", "wanted_list", "espada_board"}
 _map: dict = {}
 _extra_at = 0.0

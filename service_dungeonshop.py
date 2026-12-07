@@ -65,6 +65,21 @@ async def award_dp(uid: int, dungeon: dict) -> int:
     return pts
 
 
+async def award_elite_bonus(uid: int, dungeon: dict) -> int:
+    """Elite Challenge clear: a small extra DP bonus. Once per dungeon per day (atomic counter) and inside the normal daily DP cap."""
+    from data_expansion import ELITE
+    if not dungeon.get("elite"):
+        return 0
+    bonus = max(1, int(dp_for_clear(dungeon) * float(ELITE["dp_bonus"])))
+    if not await bump_counter(f"dgelite:{uid}:{dungeon.get('id', '')}:{day_id()}", 1, int(ELITE["dp_day_limit"])):
+        return 0
+    cap = int((await game_settings()).get("dp_daily_cap", DP_DAILY_CAP))
+    if not await bump_counter(f"dp:{uid}:{day_id()}", bonus, cap):
+        return 0
+    await col("characters").update_one({"user_id": uid}, {"$inc": {"dp": bonus}})
+    return bonus
+
+
 # Dungeon-only special items (data_items.DG_SPECIAL): chance per full clear by difficulty. Capped per player per day
 # (GAME_DEFAULTS dg_special_day_cap); the cap is only used when the roll hits, and the whole thing can be switched off
 # with dg_special_on.
