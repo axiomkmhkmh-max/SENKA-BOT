@@ -32,7 +32,7 @@ RAW = {
     "daily": ("dly", "", ["جایزه روزانه", "روزانه", "جایزه", "daily", "daily reward", "reward", "bonus"]),
     "gacha": ("gch", "", ["احضار", "گاچا", "summon", "gacha", "pull", "banner"]),
     "mini": ("mgm", "", ["مینی گیم", "مینی‌گیم", "بازی", "معما", "minigame", "mini game", "games", "puzzle", "quiz"]),
-    "dungeon": ("dgn", "", ["دانجن", "سیاهچال", "زندان", "dungeon", "dungeons", "raid"]),
+    "dungeon": ("dgn", "", ["دانجن", "سیاهچال", "زندان", "dungeon", "dungeons"]),
     "settings": ("set", "", ["تنظیمات", "زبان", "settings", "language", "options", "lang"]),
     "help": ("hlp", "", ["راهنما", "کمک", "help", "guide", "how to play", "؟", "?"]),
     "boss": ("bossinfo", "", ["باس", "باس جهانی", "boss", "world boss"]),
@@ -52,7 +52,7 @@ RAW = {
     "gear": ("eqp", "", ["یادگار", "همراه من", "relic", "relics", "pets", "pet"]),
     "evolution": ("evo", "", ["تکامل", "evolution", "evolve"]),
     "tower": ("twr", "", ["برج", "برج روح", "tower", "soul tower", "spire"]),
-    "dispatch": ("dsp", "", ["اعزام", "ماموریت اعزام", "dispatch", "send squad", "expedition"]),
+    "dispatch": ("dsp", "", ["اعزام", "ماموریت اعزام", "dispatch", "send squad"]),
     "wheel": ("whl", "", ["چرخ", "چرخ شانس", "چرخ اوراهارا", "wheel", "spin", "lucky wheel"]),
     "seat": ("sat", "", ["درجه", "درجه گوتی", "کرسی", "seat", "my seat", "gotei seat"]),
     "inner": ("inr", "", ["دنیای درون", "درون", "inner world", "inner", "spirit talk"]),
@@ -66,7 +66,7 @@ RAW = {
     "abyss": ("abr", "", ["رید ورطه", "رید بزرگ", "ورطه", "رید غول", "abyss raid", "abyss", "big raid"]),
     "moonraid": ("mnr", "", ["رید ماه", "رید ماه شکسته", "ماه شکسته", "فروشگاه رید", "moon raid", "moonraid", "shattered moon", "raid shop"]),
     "xmas": ("xms", "", ["کریستمس", "ایونت کریستمس", "کریسمس", "آخرین کریسمس", "christmas", "xmas", "the last christmas", "winter event"]),
-    "race": ("rce", "", ["مسابقه", "مسابقه روح", "مسابقه‌ی روح", "ریس", "soul rush", "race", "rush"]),
+    "race": ("rce", "", ["مسابقه", "مسابقه روح", "مسابقه‌ی روح", "ریس", "soul rush", "rush"]),
     "shop": ("shp", "0", ["فروشگاه", "اوراهارا", "فروشگاه اوراهارا", "urahara shop", "urahara", "npc shop"]),
     "listings": ("mkb", "0", ["بازار بازیکنان", "آگهی ها", "آگهی‌ها", "player market", "listings", "marketplace"]),
     "auction": ("mka", "0", ["حراج", "حراجی", "auction", "auctions", "bids"]),
@@ -92,6 +92,14 @@ RAW = {
     "duel_friendly": ("*duel", "f", ["دوئل دوستانه", "friendly duel", "friendly"]),
     "duel_pure": ("*duel", "r:pure", ["دوئل خالص", "pure duel"]),  # Tactical Duel Rules: blade and body, no Kidō / release
     "duel_blitz": ("*duel", "r:blitz", ["دوئل برق", "blitz duel"]),  # 12 turns, HP share decides, ranked
+    # --- SENKA 3.0: Infinite World. These map the /command names used in handlers_core.COMMANDS and typed words
+    # to the real registry action codes (inf, ixp, inm, idm, ird, isp). Without them /infinite would 404.
+    "infinite": ("inf", "", ["جهان بیکران", "اینفینیت", "جهان زنده", "infinite", "infinite world", "living world", "iw"]),
+    "iw_expedition": ("ixp", "", ["اکسپدیشن", "اکتشاف", "ماموریت اکتشاف", "expedition", "expeditions", "explore deep"]),
+    "nemesis": ("inm", "", ["نمسیس", "رقیب شخصی", "دشمن دیرینه", "nemesis", "rival", "arch rival"]),
+    "domain": ("idm", "", ["قلمرو شخصی", "قلمرو من", "عمارت", "domain", "personal domain", "my estate", "territory facilities"]),
+    "iw_raid": ("ird", "", ["رید", "رید چندمرحله‌ای", "رید گروهی", "raid", "raids", "co-op raid"]),
+    "specialize": ("isp", "", ["تخصص", "تخصص نبرد", "مسیر تخصص", "specialize", "specialization", "combat path"]),
 }
 # one travel intent per location, so every place gets its own word and /go_<place> command
 from data_races import LOCATIONS as _LOCS
