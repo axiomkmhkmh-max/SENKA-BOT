@@ -2,6 +2,11 @@ name: Wire Infinite World
 
 on:
   workflow_dispatch:
+  push:
+    branches: [expansion/infinite-world-visual]
+    paths:
+      - 'tools/wire_infinite_world.py'
+      - '.github/workflows/wire-infinite-world.yml'
 
 permissions:
   contents: write
