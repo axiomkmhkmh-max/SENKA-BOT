@@ -1,157 +1,158 @@
 """Integration layer for SENKA 3.0.
-It owns only new additive collections and calls existing economy/combat/world services.
-Every reward uses a unique settlement marker before payout, making callback replay harmless.
+
+Reads ONLY the collections / fields that service_infinite_world writes (names come from data_infinite_world COL_* / FIELD_*).
+Every payout inserts a unique reward_claims marker BEFORE paying, so a replayed callback or a second scheduler instance
+can never pay twice. Coins go only through the existing service_player.add_coins.
 """
 from __future__ import annotations
+
 import asyncio
 import time
-from pymongo import ReturnDocument
 
 from database import col
-from data_infinite_rules import (ai_profile, endgame_tier, guild_contract_goal,
-    guild_contract_reward, raid_contribution, raid_reward_pool, specialization_bonus)
+from data_infinite_rules import ai_profile, endgame_tier, guild_contract_goal, guild_contract_reward, raid_reward_pool
+from data_infinite_world import (CHAR_KEY, COL_CLAIMS, COL_CONTRACTS, COL_DOMAINS, COL_NEMESES, COL_RAIDS,
+                                 FIELD_NEMESIS_EVO, FIELD_RAID_STATUS, FIELD_SPECIALIZATION, combat_mods as _world_mods)
 from service_player import add_coins, get_char
 
 NOW = lambda: int(time.time())
 CONTRACT_MEMBER_CAP = 10
+NEMESIS_HISTORY = 20
 TRACKED_ACTIONS = frozenset({"at", "hvy", "df", "kd", "t1", "t2", "t3", "bk", "ch", "gs"})
+NEMESIS_WIN_COINS = 1500        # per Nemesis level; bounded by NEMESIS_WIN_CAP
+NEMESIS_WIN_CAP = 60000
 
 
 def _dup(exc) -> bool:
     return exc.__class__.__name__ == "DuplicateKeyError"
 
 
+async def claim_once(key: str, uid: int, kind: str) -> bool:
+    """True exactly once per key, across processes. The marker is written before any payout."""
+    try:
+        await col(COL_CLAIMS).insert_one({"_id": key, "uid": uid, "kind": kind, "at": NOW()})
+        return True
+    except Exception as exc:  # DuplicateKeyError: already claimed
+        if _dup(exc):
+            return False
+        raise
+
+
 def combat_mods(domain: dict | None, specialization: str | None) -> dict:
-    from data_infinite_world import domain_bonus
-    out = dict(domain_bonus((domain or {}).get("facilities") or {}))
-    for k, v in specialization_bonus(specialization).items():
-        out[k] = out.get(k, 0.0) + v
-    return out
+    """Pure: domain document + specialization id -> capped fighter modifiers (damage, defense, kido, regen, ...)."""
+    return _world_mods((domain or {}).get("facilities") or {}, specialization)
 
 
 async def player_combat_mods(uid: int) -> dict:
-    domain, ch = await asyncio.gather(col("domains").find_one({"_id": uid}, {"facilities": 1}), get_char(uid))
-    return combat_mods(domain, (ch or {}).get("iw_specialization"))
+    domain, ch = await asyncio.gather(col(COL_DOMAINS).find_one({"_id": uid}, {"facilities": 1}), get_char(uid))
+    return combat_mods(domain, (ch or {}).get(FIELD_SPECIALIZATION))
 
 
-async def record_combat_action(uid: int, action: str):
-    """Only legitimate in-fight action codes are stored, bounded to the last 12."""
+# ---- Nemesis ------------------------------------------------------------------------------------------------------------
+async def record_combat_action(uid: int, action: str) -> bool:
+    """Feed the player's OWN Nemesis with a legitimate in-fight action code. Unknown codes are ignored."""
     if action not in TRACKED_ACTIONS:
-        return
-    await col("nemeses").update_one({"_id": uid}, {"$push": {"history": {"$each": [action], "$slice": -12}}})
+        return False
+    r = await col(COL_NEMESES).update_one({"_id": uid},
+                                          {"$push": {"history": {"$each": [action], "$slice": -NEMESIS_HISTORY}}})
+    return bool(getattr(r, "matched_count", 0))
 
 
-async def nemesis_prepare(uid: int):
-    """Bounded fight spec built from the player's own level and legitimate combat history."""
-    from service_infinite_world import get_nemesis
-    n = await get_nemesis(uid)
+async def nemesis_prepare(uid: int) -> dict | None:
+    """Combat profile for the player's Nemesis, built from server data only."""
+    import service_infinite_world as W
     ch = await get_char(uid)
     if not ch:
-        return "nochar", None
-    if int(n.get("next_at", 0)) > NOW():
-        return "cooldown", n
-    evo = int(n.get("evo", 0))
-    level = max(1, int(ch.get("level", 1)) + evo * 3)
-    profile = ai_profile(list(n.get("history") or [])[-12:], n.get("archetype", "hunter"))
-    hp = int((120 + level * 30) * (1 + min(0.60, evo * 0.06)))
-    return "ok", {"name": n.get("name", "Nemesis"), "level": level, "hp": hp,
-                  "attack": 8 + level * 1.8, "armor": level * 0.45,
-                  "archetype": n.get("archetype", "hunter"), "ai": profile, "nemesis": True, "uid": uid}
+        return None
+    n = await W.nemesis(uid)
+    evo = int(n.get(FIELD_NEMESIS_EVO, 0) or 0)
+    level = max(int(ch.get("level", 1) or 1), int(n.get("level", 1) or 1))
+    prof = ai_profile(n.get("history") or [], n.get("archetype", "hunter"))
+    return {"uid": uid, "name": n.get("name"), "archetype": n.get("archetype", "hunter"), "level": level,
+            "evolution": evo, "power": round(1.0 + 0.05 * evo + 0.01 * max(0, level - 1) / 10, 4),
+            "resist": prof["resist"], "counter": prof["counter"], "action": prof["action"]}
 
 
-async def settle_nemesis(uid: int, won: bool, fight_id: str, actions=None):
-    try:
-        await col("reward_claims").insert_one({"_id": f"nemesis:{fight_id}:{uid}", "uid": uid, "kind": "nemesis", "at": NOW()})
-    except Exception as exc:
-        if _dup(exc):
-            return "claimed", None
-        raise
-    n = await col("nemeses").find_one({"_id": uid}) or {}
-    evo = int(n.get("evo", 0))
-    hist = {"$each": [a for a in list(actions or [])[-12:] if a in TRACKED_ACTIONS], "$slice": -12}
+async def settle_nemesis(uid: int, fight_id: str, won: bool) -> dict:
+    """One settlement per fight id. A win pays coins and Nemesis material; a loss makes the Nemesis evolve."""
+    if not fight_id or not await claim_once(f"nem:{fight_id}", uid, "nemesis"):
+        return {"status": "dup"}
+    n = await col(COL_NEMESES).find_one({"_id": uid}) or {}
+    level = int(n.get("level", 1) or 1)
     if won:
-        mats, coins = 1 + evo // 3, 3_000 + 1_250 * evo
-        await col("nemeses").update_one({"_id": uid}, {"$inc": {"wins": 1, "materials": mats, "xp": 1},
-                                                      "$set": {"next_at": NOW() + 6 * 3600}, "$push": {"history": hist}})
-        if int(n.get("xp", 0)) + 1 >= 3 + evo:  # guarded by evo: two parallel settlements cannot evolve twice
-            await col("nemeses").update_one({"_id": uid, "evo": evo}, {"$inc": {"evo": 1}, "$set": {"xp": 0}})
-        await add_coins(uid, coins, "nemesis_win")
-        return "won", {"coins": coins, "materials": mats}
-    await col("nemeses").update_one({"_id": uid}, {"$inc": {"losses": 1}, "$set": {"next_at": NOW() + 2 * 3600},
-                                                  "$push": {"history": hist}})
-    return "lost", {}
+        coins = min(NEMESIS_WIN_CAP, NEMESIS_WIN_COINS * level)
+        await col(COL_NEMESES).update_one({"_id": uid}, {"$inc": {"level": 1, "materials": 1, "defeats": 1}})
+        await add_coins(uid, coins)
+        return {"status": "won", "coins": coins}
+    await col(COL_NEMESES).update_one({"_id": uid}, {"$inc": {FIELD_NEMESIS_EVO: 1, "victories": 1}})
+    return {"status": "lost", "coins": 0}
 
 
-async def settle_raid(raid_id: str):
-    raid = await col("raids").find_one_and_update({"_id": raid_id, "state": "won", "settled": {"$ne": True}},
-                                                  {"$set": {"settled": True, "settled_at": NOW()}},
-                                                  return_document=ReturnDocument.AFTER)
+# ---- Raid ---------------------------------------------------------------------------------------------------------------
+async def add_raid_contribution(rid: str, uid: int, kind: str, amount: int) -> bool:
+    if kind not in ("damage", "support", "guard") or amount <= 0:
+        return False
+    r = await col(COL_RAIDS).update_one({"_id": rid, f"members.{uid}": {"$exists": True},
+                                         FIELD_RAID_STATUS: {"$in": ["open", "active"]}},
+                                        {"$inc": {f"members.{uid}.{kind}": int(amount)}})
+    return bool(getattr(r, "modified_count", 0))
+
+
+async def settle_raid(rid: str) -> dict:
+    """Pay every member of a WON raid exactly once (per raid and member)."""
+    raid = await col(COL_RAIDS).find_one({"_id": rid, FIELD_RAID_STATUS: "won"})
     if not raid:
-        return "closed", []
+        return {"status": "not_won", "paid": 0}
     members = raid.get("members") or {}
-    total = sum(max(0, int(v.get("contribution", 0))) for v in members.values())
-    pool = raid_reward_pool(total, raid.get("phase", 3), raid.get("difficulty", 1))
-    paid = []
-    for raw_uid, info in members.items():
-        uid = int(raw_uid)
-        score = max(0, int(info.get("contribution", 0)))
-        if score <= 0:  # joined but never acted: no payout, no farming by idling
-            continue
-        coins = max(1_000, int(pool * score / max(1, total)))
-        try:
-            await col("reward_claims").insert_one({"_id": f"raid:{raid_id}:{uid}", "uid": uid, "kind": "raid", "at": NOW()})
-        except Exception as exc:
-            if _dup(exc):
-                continue
-            raise
-        await add_coins(uid, coins, "infinite_raid")
-        await col("characters").update_one({"user_id": uid}, {"$inc": {"iw_raid_clears": 1}})
-        paid.append((uid, coins))
-    return "paid", paid
+    total = sum(int(m.get("damage", 0)) + int(m.get("support", 0)) + int(m.get("guard", 0)) for m in members.values()) or 1
+    pool = raid_reward_pool(int(raid.get("difficulty", 1)), len(members))
+    paid = 0
+    for suid, m in members.items():
+        uid = int(suid)
+        share = (int(m.get("damage", 0)) + int(m.get("support", 0)) + int(m.get("guard", 0))) / total
+        coins = max(1, int(pool * share))
+        if await claim_once(f"raid:{rid}:{uid}", uid, "raid"):
+            await add_coins(uid, coins)
+            paid += 1
+    await col(COL_RAIDS).update_one({"_id": rid}, {"$set": {"paid_at": NOW()}})
+    return {"status": "paid", "paid": paid, "pool": pool}
 
 
-async def add_raid_contribution(raid_id: str, uid: int, action: str, amount: int):
-    raid = await col("raids").find_one({"_id": raid_id, "state": "active"}, {f"members.{uid}": 1})
-    member = ((raid or {}).get("members") or {}).get(str(uid)) or {}
-    score = raid_contribution(action, amount, member.get("role"))
-    if score:
-        await col("raids").update_one({"_id": raid_id, "state": "active", f"members.{uid}": {"$exists": True}},
-                                      {"$inc": {f"members.{uid}.contribution": score}, "$set": {f"members.{uid}.last_at": NOW()}})
-    return score
+async def settle_won_raids(limit: int = 20) -> int:
+    """Scheduler hook: pay any won raid that has not been paid yet (restart-safe, claims make it idempotent)."""
+    n = 0
+    async for r in col(COL_RAIDS).find({FIELD_RAID_STATUS: "won", "paid_at": {"$exists": False}}, {"_id": 1}).limit(limit):
+        await settle_raid(r["_id"])
+        n += 1
+    return n
 
 
-async def guild_contract(uid: int, action: str):
-    """+1 progress per call, at most CONTRACT_MEMBER_CAP per member per day, enforced inside the update filter."""
-    ch = await get_char(uid)
-    gid = (ch or {}).get("guild_id")
-    if not gid:
-        return None
-    day = time.strftime("%Y%m%d", time.gmtime())
-    key = f"{gid}:{day}"
-    kind = "raid" if action == "raid" else "purify" if action == "purify" else "expedition"
-    tier = max(1, min(5, int((ch or {}).get("level", 1)) // 100 + 1))
-    await col("guild_contracts").update_one({"_id": key}, {"$setOnInsert": {
-        "guild_id": gid, "day": day, "kind": kind, "tier": tier, "goal": guild_contract_goal(kind, tier),
-        "progress": 0, "contributors": {}, "settled": False}}, upsert=True)
-    ck = f"contributors.{uid}"
-    await col("guild_contracts").update_one({"_id": key, "settled": False, ck: {"$not": {"$gte": CONTRACT_MEMBER_CAP}}},
-                                            {"$inc": {"progress": 1, ck: 1}})
-    return await settle_guild_contract(key)
+# ---- Guild contracts ----------------------------------------------------------------------------------------------------
+async def guild_contract(gid: str, uid: int, day: str, amount: int = 1) -> dict:
+    """Add one member contribution. The per-member daily cap lives INSIDE the update filter (no read-then-write race)."""
+    cid = f"{gid}:{day}"
+    goal = guild_contract_goal(1)
+    await col(COL_CONTRACTS).update_one({"_id": cid}, {"$setOnInsert": {"gid": gid, "day": day, "goal": goal, "progress": 0}},
+                                        upsert=True)
+    r = await col(COL_CONTRACTS).update_one({"_id": cid, f"by.{uid}": {"$not": {"$gte": CONTRACT_MEMBER_CAP}}},
+                                            {"$inc": {"progress": int(amount), f"by.{uid}": 1}})
+    if not getattr(r, "modified_count", 0):
+        return {"status": "capped"}
+    doc = await col(COL_CONTRACTS).find_one({"_id": cid}) or {}
+    if int(doc.get("progress", 0)) >= int(doc.get("goal", goal)) and await claim_once(f"gc:{cid}", uid, "contract"):
+        reward = guild_contract_reward(1)
+        for suid in (doc.get("by") or {}):
+            await add_coins(int(suid), reward)
+        return {"status": "complete", "reward": reward}
+    return {"status": "ok", "progress": int(doc.get("progress", 0)), "goal": int(doc.get("goal", goal))}
 
 
-async def settle_guild_contract(key: str):
-    doc = await col("guild_contracts").find_one_and_update(
-        {"_id": key, "settled": False, "$expr": {"$gte": ["$progress", "$goal"]}},
-        {"$set": {"settled": True, "settled_at": NOW()}}, return_document=ReturnDocument.AFTER)
-    if not doc:
-        return None
-    reward = guild_contract_reward(doc["kind"], doc["tier"])
-    await col("guilds").update_one({"_id": doc["guild_id"]}, {"$inc": {"gxp": reward["gxp"], "bank": reward["coins"]}})
-    return reward
+async def endgame_status(uid: int) -> dict:
+    ch = await get_char(uid) or {}
+    n = await col(COL_NEMESES).find_one({"_id": uid}) or {}
+    tier = endgame_tier(int(ch.get("level", 1) or 1), int(n.get(FIELD_NEMESIS_EVO, 0) or 0))
+    return {"tier": tier, "level": int(ch.get("level", 1) or 1)}
 
 
-async def endgame_status(uid: int):
-    ch = await get_char(uid)
-    n = await col("nemeses").find_one({"_id": uid}, {"evo": 1}) or {}
-    tier = endgame_tier((ch or {}).get("level", 1), n.get("evo", 0), (ch or {}).get("iw_raid_clears", 0))
-    return {"tier": tier, "weekly_goal": 5 + tier * 2, "reward_mult": round(1 + tier * 0.08, 2)}
+__all__ = ["CHAR_KEY", "claim_once", "combat_mods", "player_combat_mods", "record_combat_action", "nemesis_prepare",
+           "settle_nemesis", "add_raid_contribution", "settle_raid", "settle_won_raids", "guild_contract", "endgame_status"]
