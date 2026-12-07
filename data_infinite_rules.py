@@ -1,19 +1,19 @@
 """Pure rules shared by SENKA 3.0 services. No I/O and no schema ownership.
 These helpers extend the existing combat, guild, world-event and economy systems.
+
+Schema and bonus tables are owned by ``data_infinite_world``. Nothing in this module
+defines a second copy of them: specialization bonuses are read from there, so a value
+can never drift between the rules layer and the service layer.
 """
 from __future__ import annotations
 from collections import Counter
 
+from data_infinite_world import SPECIALIZATIONS, specialization_mods
+
 AI_REPEAT_CAP = 0.24
 INFLATION_TARGET = 1_000_000
-RAID_ROLE_MULT = {"striker": 1.00, "guardian": 0.82, "support": 0.72}
+RAID_ROLE_MULT = {"striker": 1.00, "guardian": 0.82, "warden": 0.82, "support": 0.72}
 RAID_ACTION_ROLE = {"strike": "striker", "guard": "guardian", "support": "support"}
-SPECIALIZATION_BONUS = {
-    "vanguard": {"dmg": 0.06},
-    "warden": {"armor": 0.08},
-    "scholar": {"reiatsu_cost": -0.06},
-    "reaper": {"drop": 0.05},
-}
 
 
 def clamp(v, lo, hi):
@@ -63,7 +63,12 @@ def raid_reward_pool(total_contribution, phase, difficulty=1):
 
 
 def specialization_bonus(key):
-    return dict(SPECIALIZATION_BONUS.get(key) or {})
+    """The ONE specialization table (data_infinite_world.SPECIALIZATIONS), copied per call."""
+    return specialization_mods(key)
+
+
+def specialization_names():
+    return tuple(SPECIALIZATIONS)
 
 
 def guild_contract_goal(kind, tier):
