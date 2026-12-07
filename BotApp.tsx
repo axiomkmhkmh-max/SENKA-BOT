@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { BotPlay } from './BotPlay.js';
+import { Codex } from './Codex.js';
 import { Hero } from './Hero.js';
 import { COPY, fmtNum } from './i18n.js';
 
@@ -43,6 +44,7 @@ export const BotApp: React.FC = () => {
       <Hero realOnly state={state} lang={lang} copy={COPY[lang]} busy={busy} dailyDone={data.dailyDone}
         onBattle={() => {}} onExplore={() => {}} onDaily={() => load('/bot-api/daily', 'POST')} />
       <BotPlay initData={tg().initData} onChange={() => load('/bot-api/me')} />
+      <Codex initData={tg().initData} />
       <h2 className="bot-title">{lang === 'fa' ? 'ویژگی‌ها' : 'Stats'}</h2>
       <div className="bot-grid">
         {Object.entries(c.stats as Record<string, number>).map(([k, v]) => (

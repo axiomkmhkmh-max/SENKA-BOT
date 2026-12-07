@@ -1,7 +1,19 @@
 import React, { useState } from 'react';
 import { play } from './sfx.js';
+import { HitFx } from './Spectacle.js';
 
-type Screen = { text?: string; rows?: Array<Array<{ label: string; data: string }>> };
+// sorts the bot's own battle buttons into technique groups
+const GROUPS: Array<[string, number, RegExp]> = [
+  ['斬', 350, /^(atk|hvy|gx|gt|sg|t\d|ks\d|f\d|sk)/],
+  ['鬼', 25, /^(kd|bk|ch)/],
+  ['守', 195, /^(df|gc|pot|mv|rt|sd)/],
+];
+const groupOf = (data: string) => {
+  const act = /^ba:[^.]+\.([a-z0-9]+)/.exec(data)?.[1];
+  return act ? GROUPS.find((g) => g[2].test(act)) : undefined;
+};
+
+type Screen = { fight?: any; text?: string; rows?: Array<Array<{ label: string; data: string }>> };
 
 // Telegram HTML: keep only plain formatting tags, drop everything else
 const clean = (s: string) => s.replace(/<(?!\/?(b|i|u|s|code)>)[^>]*>/g, '');
@@ -23,7 +35,7 @@ export const BotPlay: React.FC<{ initData: string; onChange: () => void }> = ({ 
       const out = await res.json();
       setAlert(out.alert || '');
       if (out.text) setScreen(out);
-      onChange();
+      if (!out.fight) onChange();
     } catch (e) {
       setAlert(`خطا (${(e as Error).message})`);
     } finally {
@@ -39,11 +51,29 @@ export const BotPlay: React.FC<{ initData: string; onChange: () => void }> = ({ 
         ))}
       </div>
       {alert && <p className="bot-msg" role="status">{alert}</p>}
+      {screen.fight && (
+        <div className="arena">
+          <HitFx sid={screen.fight.sid} mine={screen.fight.a.hp} foe={screen.fight.b.hp} />
+          {['a', 'b'].map((k) => {
+            const f = screen.fight[k];
+            return (
+              <div key={k} className={`fighter ${k}`}>
+                <strong>{f.name}</strong>
+                <span style={{ '--v': `${(100 * f.hp) / f.maxHp}%` } as React.CSSProperties}>{f.hp}</span>
+                <span className="re" style={{ '--v': `${(100 * f.re) / (f.maxRe || 1)}%` } as React.CSSProperties}>{f.re}</span>
+                {f.gauge >= 100 && <em>卍</em>}
+              </div>
+            );
+          })}
+        </div>
+      )}
       {screen.text && <div className="play-text" dir="auto" dangerouslySetInnerHTML={{ __html: clean(screen.text) }} />}
       {screen.rows?.map((row, i) => (
         <div className="play-row" key={i}>
           {row.map((b, j) => (
-            <button key={j} type="button" disabled={busy} onClick={() => run({ data: b.data })}>{b.label}</button>
+            <button key={j} type="button" disabled={busy} onClick={() => run({ data: b.data })}
+              className={groupOf(b.data) ? 'tech' : ''} data-k={groupOf(b.data)?.[0]}
+              style={{ '--h': groupOf(b.data)?.[1] } as React.CSSProperties}>{b.label}</button>
           ))}
         </div>
       ))}

@@ -43,12 +43,19 @@ function noise(from: number, to: number, dur: number, vol: number, delay = 0) {
   src.start(at);
 }
 
-export function play(kind: 'gate' | 'slash' | 'spell' | 'release') {
+export function play(kind: 'clash' | 'gate' | 'slash' | 'spell' | 'release') {
   if (muted) return;
   try {
     ctx ||= new AudioContext();
     void ctx.resume();
-    if (kind === 'gate') {
+    if (kind === 'clash') {
+      noise(900, 5000, 0.2, 0.25);               // both blades swinging in
+      noise(5200, 3200, 0.09, 0.9, 0.2);         // the impact
+      tone(190, 70, 0.14, 0.5, 'square', 0.2);   // weight of the hit
+      [1480, 2215, 2960, 3740, 4630, 6120].forEach((f, i) =>
+        tone(f, f * 0.99, 1.3 - i * 0.15, 0.13 - i * 0.015, i % 2 ? 'sine' : 'triangle', 0.2)); // ringing steel
+      noise(8000, 4000, 0.45, 0.18, 0.34);       // edges grinding apart
+    } else if (kind === 'gate') {
       noise(200, 900, 1.2, 0.35);
       tone(70, 45, 1.2, 0.4);
       [523, 784, 1046].forEach((f, i) => tone(f, f, 1.1, 0.08, 'sine', 0.35 + i * 0.14));

@@ -8,6 +8,9 @@ from urllib.parse import parse_qsl
 from aiogram.types import User
 from aiohttp import web
 
+import data_abilities as AB
+import data_kido as KD
+from data_misc import KIDO_NAMES
 from config import settings
 from data_items import ALL
 from data_races import RACES, STATS
@@ -74,6 +77,7 @@ def add_routes(app: web.Application):
     app.router.add_get("/bot-api/me", me)
     app.router.add_post("/bot-api/daily", daily)
     app.router.add_post("/bot-api/act", act)
+    app.router.add_get("/bot-api/codex", codex)
 
 
 # ---- bag / equip / summon / battle: run the bot's own button handlers, with the bot's own signed button data --------
@@ -118,4 +122,49 @@ async def act(request):
     out = await weapon_gate(ctx, code) or await fn(ctx, arg)
     rows = [[{"label": b[0], "data": make_cb(b[1], str(b[2] if len(b) > 2 else ""), 0 if len(b) > 3 and b[3] else uid)}
              for b in row] for row in out.rows or []]
-    return web.json_response({"text": out.text, "rows": rows, "alert": out.alert})
+    return web.json_response({"text": out.text, "rows": rows, "alert": out.alert,
+                              "fight": await fight_view(uid) if code in ("bs", "ba") else None})
+
+
+# ---- ability codex: built from the bot's own data and rule text, so it can never drift from the game --------------
+async def codex(request):
+    uid, user = await _user(request)
+    lang = user.get("lang") or "fa"
+    i = 0 if lang == "fa" else 1
+    race = request.query.get("race") or (await get_char(uid) or {}).get("race")
+    if race not in AB.RACE_SLOTS:
+        race = "shinigami"
+    groups, branches = [], []
+    for _slot, fam, *_ in AB.RACE_SLOTS[race]:
+        if fam in ("hado", "bakudo"):
+            branches.append("had" if fam == "hado" else "bak")
+        f = AB.FAMILIES.get(fam)
+        if not f:
+            continue
+        cards = []
+        for t in f["types"]:
+            gate = AB.GATES.get(AB.gate_of(race, fam, t))
+            cards.append({"name": t[lang if lang == "fa" else "en"], "text": AB.describe(t, 1, lang, race),
+                          "tags": [AB.cost_text(t, 1, lang), f"⏳ {t['cd']}"] + ([f"🔒 {gate[i]}"] if gate else [])})
+        groups.append({"name": f"{f['icon']} {f['fa' if i == 0 else 'en']}", "cards": cards})
+    fixed = [{"name": AB.FIXED[x]["fa" if i == 0 else "en"], "text": AB.fixed_text(x, 1, lang), "tags": []}
+             for x in AB.RACE_FIXED.get(race, []) if x in AB.FIXED]
+    if fixed:
+        groups.insert(0, {"name": "卍 " + ("فرم‌ها و ویژه‌ها" if i == 0 else "Forms"), "cards": fixed})
+    for b in branches:
+        title = ("هادو" if i == 0 else "Hadō") if b == "had" else ("باکودو" if i == 0 else "Bakudō")
+        groups.append({"name": title, "cards": [{
+            "name": f"{n} {KIDO_NAMES.get((b, n), '')}", "text": KD.icons(b, n),
+            "tags": [f"{KD.cost_pct(b, n):g}% RE", f"⏳ {KD.spell_cd(n, b)}"] + (["📿"] if KD.needs_chant(n, b) else []),
+        } for n in range(1, 100)]})
+    return web.json_response({"race": race, "races": list(AB.RACE_SLOTS), "groups": groups})
+
+
+async def fight_view(uid: int):
+    from service_combat import active_pve
+    doc = await active_pve(uid)
+    if not doc:
+        return None
+    return {k: {"name": f.get("name"), "hp": int(f["hp"]), "maxHp": int(f["max_hp"]), "re": int(f["re"]),
+                "maxRe": int(f["max_re"]), "gauge": int((f.get("x") or {}).get("gauge") or 0)}
+            for k, f in ((s, doc["state"][s]) for s in ("a", "b"))} | {"sid": doc["sid"]}

@@ -105,20 +105,37 @@ nav[aria-label="Mobile navigation"] { border:0; border-radius:26px; }
 .card3d small { font-size:11px; color:#ddd5e8; transform:translateZ(18px); }
 .card3d:disabled { filter:grayscale(.85) brightness(.65); }
 
-/* Senkaimon gate */
+/* entrance: blade clash */
 .gate { position:fixed; inset:0; z-index:100; width:100%; overflow:hidden; color:var(--bone); }
-.door { position:absolute; top:0; bottom:0; width:50.5%; transition:transform 1.2s cubic-bezier(.7,0,.2,1);
-  background:repeating-linear-gradient(90deg,transparent 0 46px,#1a0c10 46px 52px),
-    repeating-linear-gradient(0deg,#e9e0cc 0 110px,#1a0c10 110px 118px); filter:brightness(.45); }
-.door.left { left:0; } .door.right { right:0; }
-.gate-text { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px;
-  background:radial-gradient(closest-side,#000e,transparent); transition:opacity .4s; }
-.gate-text b { writing-mode:vertical-rl; font:800 72px/1.1 'Shippori Mincho B1',serif; text-shadow:0 0 30px var(--blood); }
-.gate-text strong { font-size:22px; }
+.half { position:absolute; inset:0; background:radial-gradient(circle at 50% 50%,#3d0713,#000 65%);
+  transition:transform .65s cubic-bezier(.7,0,.2,1); }
+.half.top { clip-path:polygon(0 0,100% 0,100% 38%,0 62%); }
+.half.bottom { clip-path:polygon(0 62%,100% 38%,100% 100%,0 100%); }
+.blade { position:absolute; left:50%; top:50%; width:12px; height:78vh; margin:-46vh 0 0 -6px; transform-origin:50% 60%;
+  background:linear-gradient(90deg,#4a4f5c,#fff 45%,#aab2c2 55%,#16181f) top/100% 72% no-repeat,
+    repeating-linear-gradient(45deg,#0b0b0f 0 7px,#7a0019 7px 11px) bottom/100% 28% no-repeat;
+  clip-path:polygon(0 7%,100% 0,100% 100%,0 100%); filter:drop-shadow(0 0 10px #ff1f3d);
+  translate:-48vw 0; rotate:-12deg; transition:translate .2s cubic-bezier(.6,0,1,.6), rotate .2s ease-in; }
+.blade.two { translate:48vw 0; rotate:12deg; scale:-1 1; }
+.gate:not(.idle) .blade { translate:0 0; rotate:42deg; }
+.gate:not(.idle) .blade.two { rotate:-42deg; }
+.spark { position:absolute; left:50%; top:46%; width:0; height:0; opacity:0; }
+.gate:not(.idle) .spark { animation:flash .8s .2s ease-out; }
+.spark::before { content:''; position:absolute; width:220px; height:220px; margin:-110px; border-radius:50%;
+  background:radial-gradient(closest-side,#fff,#ffd36b 25%,#ff1f3d55 55%,transparent); }
+.spark i { position:absolute; width:46px; height:3px; background:linear-gradient(90deg,transparent,#ffe9a8,#fff);
+  rotate:var(--a); transform-origin:0 50%; }
+.gate:not(.idle) .spark i { animation:fly .7s .2s ease-out both; }
+@keyframes flash { 0% { opacity:1; scale:.3 } 30% { opacity:1; scale:1.5 } 100% { opacity:0; scale:1 } }
+@keyframes fly { from { transform:translateX(10px) } to { transform:translateX(var(--d)) scaleX(.2) } }
+.gate.strike { animation:quake .4s .2s; }
+@keyframes quake { 20% { translate:-12px 7px } 40% { translate:10px -8px } 60% { translate:-7px -4px } 80% { translate:4px 3px } }
+.gate-text { position:absolute; left:0; right:0; bottom:12%; display:grid; gap:8px; transition:opacity .2s; }
+.gate-text b { font:900 52px 'Cinzel',serif; letter-spacing:.2em; text-shadow:0 0 26px var(--blood); }
 .gate-text small { font-size:13px; color:#ffb3bd; }
-.gate.open { pointer-events:none; }
-.gate.open .left { transform:translateX(-101%); } .gate.open .right { transform:translateX(101%); }
-.gate.open .gate-text { opacity:0; }
+.gate.cut { pointer-events:none; }
+.gate.cut .top { transform:translate(-8%,-100%); } .gate.cut .bottom { transform:translate(8%,100%); }
+.gate.cut .blade, .gate.cut .gate-text { opacity:0; transition:opacity .2s; }
 
 .ambience { position:fixed; inset:0; z-index:30; pointer-events:none; }
 
