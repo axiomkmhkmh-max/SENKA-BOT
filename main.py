@@ -86,12 +86,34 @@ async def setup_commands(bot):
         log.exception("admin command menu failed")
 
 
+_HOP = {"connection", "keep-alive", "proxy-authenticate", "proxy-authorization", "te", "trailers", "transfer-encoding",
+        "upgrade", "host", "content-length", "content-encoding"}
+
+
+async def _miniapp_proxy(request):
+    """Forward a request to the Mini App's Node server (start.sh runs it on MINIAPP_INTERNAL_PORT in the same container)."""
+    import os
+    import aiohttp
+    port = os.getenv("MINIAPP_INTERNAL_PORT", "3001")
+    url = f"http://127.0.0.1:{port}{request.rel_url}"
+    headers = {k: v for k, v in request.headers.items() if k.lower() not in _HOP}
+    try:
+        async with aiohttp.ClientSession(auto_decompress=False) as s:
+            async with s.request(request.method, url, headers=headers, data=await request.read(),
+                                 allow_redirects=False, timeout=aiohttp.ClientTimeout(total=30)) as r:
+                body = await r.read()
+                out = {k: v for k, v in r.headers.items() if k.lower() not in ("connection", "keep-alive", "transfer-encoding", "content-length")}
+                return web.Response(status=r.status, body=body, headers=out)
+    except Exception:
+        return web.json_response({"ok": False, "error": "mini app is not running"}, status=502)
+
+
 async def health_server():
     async def health(_):
         return web.json_response({"ok": True, "db": await ping()})
-    app = web.Application()
+    app = web.Application(client_max_size=2 * 1024 * 1024)
     app.router.add_get("/health", health)
-    app.router.add_get("/", health)
+    app.router.add_route("*", "/{tail:.*}", _miniapp_proxy)  # everything else is the Mini App (Node, same container)
     runner = web.AppRunner(app)
     await runner.setup()
     await web.TCPSite(runner, "0.0.0.0", settings.port).start()
