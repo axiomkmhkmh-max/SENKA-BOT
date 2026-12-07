@@ -46,8 +46,8 @@ export const BotPlay: React.FC<{ initData: string; onChange: () => void }> = ({ 
   return (
     <section className="play">
       <div className="play-tabs">
-        {[['bs', '⚔️ نبرد'], ['gch', '🎴 احضار'], ['bag', '🎒 تجهیز']].map(([entry, label]) => (
-          <button key={entry} type="button" disabled={busy} onClick={() => run({ entry })}>{label}</button>
+        {[['bs', '斬', 'نبرد'], ['gch', '召', 'احضار'], ['bag', '装', 'تجهیز']].map(([entry, kanji, label]) => (
+          <button key={entry} type="button" disabled={busy} onClick={() => run({ entry })}><b aria-hidden="true">{kanji}</b><span>{label}</span></button>
         ))}
       </div>
       {alert && <p className="bot-msg" role="status">{alert}</p>}

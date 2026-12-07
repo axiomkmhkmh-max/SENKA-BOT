@@ -12,24 +12,30 @@ export const Codex: React.FC<{ initData: string }> = ({ initData }) => {
   }, [race, initData]);
   if (!data) return null;
   return (
-    <section className="play">
-      <h2 className="bot-title">技 دانشنامه‌ی ابیلیتی‌ها (لول ۱)</h2>
+    <section className="play codex">
+      <h2 className="bot-title"><b aria-hidden="true">技</b>دانشنامه‌ی ابیلیتی‌ها</h2>
       <div className="codex-races">
         {data.races.map((r: string) => (
-          <button key={r} type="button" aria-pressed={r === data.race} onClick={() => setRace(r)}>{RACE[r] || r}</button>
+          <button key={r} type="button" aria-pressed={r === data.race} onClick={() => { setRace(r); setOpen(''); }}>{RACE[r] || r}</button>
         ))}
       </div>
       {data.groups.map((g: any) => (
-        <div key={g.name}>
+        <div key={g.name} className="codex-group">
           <button type="button" className="codex-head" aria-expanded={open === g.name}
-            onClick={() => setOpen(open === g.name ? '' : g.name)}>{g.name} ({g.cards.length})</button>
-          {open === g.name && g.cards.map((c: any) => (
-            <article key={c.name} className="codex-card">
-              <strong>{c.name}</strong>
-              <p>{c.text}</p>
-              {c.tags.map((t: string) => <small key={t}>{t}</small>)}
-            </article>
-          ))}
+            onClick={() => setOpen(open === g.name ? '' : g.name)}>
+            <span>{g.name}</span><em>{g.cards.length}</em>
+          </button>
+          <div className="codex-body" data-open={open === g.name}>
+            <div>
+              {g.cards.map((c: any) => (
+                <article key={c.name} className="codex-card">
+                  <strong>{c.name}</strong>
+                  <p>{c.text}</p>
+                  <div>{c.tags.map((t: string) => <small key={t}>{t}</small>)}</div>
+                </article>
+              ))}
+            </div>
+          </div>
         </div>
       ))}
     </section>

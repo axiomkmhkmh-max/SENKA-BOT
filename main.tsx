@@ -6,6 +6,7 @@ import { World } from './World.js';
 import { BotApp } from './BotApp.js';
 import './index.css';
 import './theme.css';
+import './bleach.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

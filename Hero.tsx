@@ -7,7 +7,7 @@ import { ASSET_MANIFEST } from './manifest.js';
 
 const KANJI: Record<string, string> = {
   shinigami: '死神', hollow: '虚', arrancar: '破面', quincy: '滅却師',
-  fullbring: '完現術', visored: '仮面', human: '人間',
+  fullbring: '完現術', fullbringer: '完現術', visored: '仮面', human: '人間',
 };
 
 export const Hero: React.FC<{
@@ -28,22 +28,20 @@ export const Hero: React.FC<{
       <div className="hero-kanji" aria-hidden="true">{KANJI[ch.race] || '魂'}</div>
       <div className="hero-slash" aria-hidden="true" />
 
-      <div className="hero-core" style={{ '--xp': `${xp}%` } as React.CSSProperties}>
-        <div className="hero-aura" aria-hidden="true" />
-        <div className="hero-ring" aria-hidden="true" />
-        <div className="hero-power">
-          <strong>{n(d.power)}</strong>
-          <span>{copy.dashboard.combatPower}</span>
-        </div>
-        <div className="hero-level">Lv. {n(ch.level)}</div>
-      </div>
-
-      <h1 className="hero-name" dir="auto">{ch.name}</h1>
       <p className="hero-sub">
         {[d.raceName, d.title, d.rank].filter(Boolean).join('، ')}
         <br />
         {lang === 'fa' ? d.location.fa : d.location.en}
       </p>
+      <h1 className="hero-name" dir="auto">{ch.name}</h1>
+      <div className="hero-blade" style={{ '--xp': `${xp}%` } as React.CSSProperties} aria-hidden="true"><i /></div>
+      <div className="hero-core">
+        <div className="hero-power">
+          <strong>{n(d.power)}</strong>
+          <span>{copy.dashboard.combatPower}</span>
+        </div>
+        <div className="hero-level"><small>Lv</small>{n(ch.level)}</div>
+      </div>
 
       <dl className="hero-vitals">
         {vitals.map(([k, v]) => (

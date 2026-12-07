@@ -1,37 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 
 import { SummonReveal } from './Spectacle.js';
+import { Gate } from './Gate.js';
 import { isMuted, play, setMuted } from './sfx.js';
 
 const tg = () => (window as any).Telegram?.WebApp;
 const buzz = (style: 'light' | 'heavy') => tg()?.HapticFeedback?.impactOccurred?.(style);
-
-const Gate: React.FC = () => {
-  const [phase, setPhase] = useState<'idle' | 'strike' | 'cut' | 'gone'>('idle');
-  const fa = (tg()?.initDataUnsafe?.user?.language_code || 'fa') === 'fa';
-  const strike = () => {
-    if (phase !== 'idle') return;
-    play('clash');
-    setPhase('strike');
-    window.setTimeout(() => buzz('heavy'), 200);
-    window.setTimeout(() => setPhase('cut'), 1000);
-    window.setTimeout(() => setPhase('gone'), 1700);
-  };
-  if (phase === 'gone') return null;
-  return (
-    <button type="button" className={`gate ${phase}`} onClick={strike}>
-      <span className="half top" /><span className="half bottom" />
-      <span className="blade one" /><span className="blade two" />
-      <span className="spark">{Array.from({ length: 14 }, (_, i) => (
-        <i key={i} style={{ '--a': `${i * 26}deg`, '--d': `${90 + (i % 4) * 40}px` } as React.CSSProperties} />
-      ))}</span>
-      <span className="gate-text">
-        <b>SENKA</b>
-        <small>{fa ? 'برای کشیدن شمشیر لمس کن' : 'Tap to draw your blade'}</small>
-      </span>
-    </button>
-  );
-};
 
 // faint rising reishi motes
 const Ambience: React.FC = () => {
