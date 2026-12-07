@@ -48,17 +48,25 @@ def patch_menu() -> None:
     write(path, src)
 
 
-# ---- 2. menu label in both locales ---------------------------------------------------------
+# ---- 2. menu label: ONE home, locale_infinite.py (merged last in i18n) -----------------------
+_M_INF_LINE = re.compile(r'^\s*"m_inf"\s*:\s*"[^"\n]*",?\s*\n', re.M)
+
+
 def patch_locale(path: str, label: str) -> None:
+    """locale_infinite.py owns m_inf. If an older run put a copy in locale_fa/en, remove it."""
+    inf = read("locale_infinite.py")
     src = read(path)
-    if '"m_inf"' in src:
-        return skip(path + " m_inf")
-    hit = re.search(r'\n(\s*)"m_xms"\s*:', src)
-    if not hit:
-        fail(path + ": m_xms key not found")
-    indent = hit.group(1)
-    src = src[:hit.start()] + "\n" + indent + '"m_inf": "%s",' % label + src[hit.start():]
-    write(path, src)
+    if '"m_inf"' in inf:
+        if _M_INF_LINE.search(src):
+            write(path, _M_INF_LINE.sub("", src, count=1))
+            NOTES.append("removed duplicate m_inf from " + path)
+        return skip(path + " m_inf (owned by locale_infinite.py)")
+    # locale_infinite has no label at all: add it there, to both tables
+    for table, text in (("FA = {", "🌌 جهان بیکران"), ("EN = {", "🌌 Infinite World")):
+        if table not in inf:
+            fail("locale_infinite.py: table %s not found" % table)
+        inf = inf.replace(table, table + '\n    "m_inf": "%s",' % text, 1)
+    write("locale_infinite.py", inf)
 
 
 # ---- 3. panel art for the Infinite World codes ----------------------------------------------
@@ -131,11 +139,9 @@ def patch_build_player() -> None:
     if expr.id != "f":
         fail("build_player returns %r, expected 'f'" % expr.id)
     lines = src.splitlines(keepends=True)
-    idx = ret.lineno - 1
-    lines.insert(idx, INJECT)
+    lines.insert(ret.lineno - 1, INJECT)
     src = "".join(lines)
     if not re.search(r"^import logging", src, re.M):
-        src = src.replace("\n", "\nimport logging\n", 1) if False else src
         hit = re.search(r"^(import |from )", src, re.M)
         src = src[:hit.start()] + "import logging\n" + src[hit.start():]
     write(path, src)
@@ -164,12 +170,12 @@ def patch_scheduler() -> None:
 
 def main() -> None:
     patch_menu()
-    patch_locale("locale_fa.py", "🌍 جهان بیکران")
-    patch_locale("locale_en.py", "🌍 Infinite World")
+    patch_locale("locale_fa.py", "")
+    patch_locale("locale_en.py", "")
     patch_panel_art()
     patch_build_player()
     patch_scheduler()
-    print("changed: " + (", ".join(CHANGED) if CHANGED else "nothing"))
+    print("changed: " + (", ".join(sorted(set(CHANGED))) if CHANGED else "nothing"))
     for note in NOTES:
         print("  " + note)
 
