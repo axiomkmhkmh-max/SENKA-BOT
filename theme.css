@@ -162,3 +162,23 @@ main > div::after { content:''; position:fixed; z-index:35; pointer-events:none;
 .soul .front { transform:rotateY(180deg); font-size:13px; background:linear-gradient(165deg,hsl(var(--h) 85% 45%),#08060d 85%);
   box-shadow:0 0 34px hsl(var(--h) 100% 55% / .75); }
 .summon-done { min-height:52px; border-radius:18px; font-weight:900; background:linear-gradient(105deg,var(--deep),var(--blood)); }
+
+/* selected state must stay visible without borders */
+.bg-\[\#9e1c24\]\/10, .bg-\[\#9e1c24\]\/15, .bg-\[\#9e1c24\]\/20 {
+  background:linear-gradient(150deg,#a50f2c,#3a0616) !important;
+  box-shadow:0 0 22px #ff1f3d88, inset 0 1px 0 #ffffff40 !important; }
+
+.hero-vitals { grid-auto-flow:column; grid-template-columns:none; grid-auto-columns:1fr; }
+.bot-msg { padding:48px 20px; text-align:center; }
+.bot-title { padding:18px 14px 8px; font-size:18px; font-weight:900; }
+.bot-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; padding:0 12px; }
+.bot-grid div { display:grid; gap:4px; padding:14px 6px; text-align:center; border-radius:18px; font-size:11px;
+  background:linear-gradient(160deg,#241535,#0a0710); box-shadow:0 6px 0 #0008, inset 0 1px 0 #ffffff22; }
+.bot-grid strong { font-size:18px; }
+
+.play { padding:12px; }
+.play-tabs, .play-row { display:flex; gap:8px; margin-top:10px; }
+.play button { flex:1; min-height:48px; padding:8px; border-radius:16px; font-weight:800; font-size:13px;
+  background:linear-gradient(160deg,#3a1b46,#120a1a); box-shadow:0 5px 0 #0009, inset 0 1px 0 #ffffff2a; }
+.play-tabs button { background:linear-gradient(150deg,#a50f2c,#3a0616); }
+.play-text { white-space:pre-wrap; margin-top:12px; padding:16px; border-radius:22px; line-height:1.9; font-size:13px; background:#0d0914; }

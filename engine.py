@@ -794,6 +794,8 @@ def _band(f, action):
         return lo, min(ZONE_MAX, hi + 1)
     if action == "gt":
         return lo, min(ZONE_MAX, hi + 2)
+    if action == "kd" and f.get("kd_any"):  # duels: Hadō is a spell, it hits from any distance
+        return None
     if action == "kd":  # kidō carries: no minimum range
         return 0, min(ZONE_MAX, hi + 1)
     if action == "sg" and f.get("sig") == "cero":
@@ -2017,6 +2019,8 @@ def new_state(a, b, rng, pvp=False, duel_rules=None):
     """duel_rules (default: same as pvp) switches on the duel balance rules (DUEL in data_misc). A bracket tournament with the
     standard kit passes pvp=True, duel_rules=False: Konpaku lives, but the plain damage rules."""
     duel = bool(pvp) if duel_rules is None else bool(duel_rules)
+    if pvp:
+        a["kd_any"] = b["kd_any"] = True
     intro = []
     for x, y in ((a, b), (b, a)):  # every blow x2 (Nov 21), except a boss's own (bosses have more HP instead, see BOSS_HP_MULT)
         x["dmgx"] = BOSS_DMG_MULT if x.get("foe") in BOSS_FOES else DMG_MULT * ((PLAYER_VS_BOSS_DMG if y.get("foe") in BOSS_FOES else PLAYER_VS_PVE_DMG if y.get("foe") else 1.0) if not x.get("foe") else 1.0)

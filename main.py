@@ -90,6 +90,9 @@ _HOP = {"connection", "keep-alive", "proxy-authenticate", "proxy-authorization",
         "upgrade", "host", "content-length", "content-encoding"}
 
 
+import webapi
+
+
 async def _miniapp_proxy(request):
     """Forward a request to the Mini App's Node server (start.sh runs it on MINIAPP_INTERNAL_PORT in the same container)."""
     import os
@@ -113,6 +116,7 @@ async def health_server():
         return web.json_response({"ok": True, "db": await ping()})
     app = web.Application(client_max_size=2 * 1024 * 1024)
     app.router.add_get("/health", health)
+    webapi.add_routes(app)  # real player data; must be registered before the catch-all proxy
     app.router.add_route("*", "/{tail:.*}", _miniapp_proxy)  # everything else is the Mini App (Node, same container)
     runner = web.AppRunner(app)
     await runner.setup()
@@ -137,6 +141,7 @@ async def main():
     await rework_migrations()  # evolution titles, race weapons, race armour (each runs once)
     runner = await health_server()
     bot = Bot(settings.bot_token, default=DefaultBotProperties(parse_mode=ParseMode.HTML, link_preview_is_disabled=True))
+    webapi.BOT = bot
     from premium_emoji import install as install_premium_emoji
     install_premium_emoji(bot)  # premium (custom) emoji in every outgoing message; PREMIUM_EMOJI=0 turns it off
     try:
