@@ -36,6 +36,11 @@ async def tick(bot):
         await tournament_tick(bot)
     except Exception:
         log.exception("tournament tick failed")
+    try:  # SENKA 3.0: pay out every raid already marked won. Guarded by a unique reward claim per (raid, member),
+        from service_infinite_integration import settle_won_raids  # so a restart or a second worker can never pay twice.
+        await settle_won_raids()
+    except Exception:
+        log.exception("infinite raid settlement failed")
     await settle_listings()
     await expire_bounties()
     await art_settle()

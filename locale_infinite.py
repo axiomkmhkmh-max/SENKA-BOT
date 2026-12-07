@@ -1,5 +1,6 @@
 """SENKA 3.0 texts (fa / en, identical keys and placeholders). Merged in i18n."""
 FA = {
+    "m_inf": "🌌 جهان بیکران",
     "iw_title": "جهان بیکران", "iw_home": "🌍 منطقه: {loc}\n☠️ خطر: {danger}\n🫥 فساد: {corr}\n⛏️ منابع: {res}",
     "iw_expedition": "🧭 اکسپدیشن", "iw_domain": "🏯 قلمرو شخصی", "iw_nemesis": "🎭 نمسیس", "iw_raid": "🐉 رید", "iw_specialize": "⚔️ تخصص",
     "iw_exp_intro": "مسیر اکسپدیشن را انتخاب کن. مسیر عمیق‌تر، غنیمت بیشتر و خطر بیشتر.", "iw_safe": "🛡 امن", "iw_balanced": "⚖️ متعادل", "iw_deep": "🌑 عمیق",
@@ -17,6 +18,7 @@ FA = {
     "iw_strike": "⚔️ ضربه", "iw_guard": "🛡 دفاع", "iw_support": "✨ پشتیبانی", "iw_tele_spiritual_storm": "طوفان روحی", "iw_tele_armor_break": "شکست زره", "iw_tele_annihilation": "نابودی",
 }
 EN = {
+    "m_inf": "🌌 Infinite World",
     "iw_title": "Infinite World", "iw_home": "🌍 Region: {loc}\n☠️ Danger: {danger}\n🫥 Corruption: {corr}\n⛏️ Resources: {res}",
     "iw_expedition": "🧭 Expedition", "iw_domain": "🏯 Personal Domain", "iw_nemesis": "🎭 Nemesis", "iw_raid": "🐉 Raid", "iw_specialize": "⚔️ Specialization",
     "iw_exp_intro": "Choose an expedition path. Deeper paths carry more loot and more risk.", "iw_safe": "🛡 Safe", "iw_balanced": "⚖️ Balanced", "iw_deep": "🌑 Deep",
