@@ -4,9 +4,12 @@ Solo: explore starts a chase and each button press is a vote that resolves at on
 Group: type 'شکار' (or 'hunt') in the chat to release a Hollow. Players reply to its message with
 چپ / وسط / راست (or left / mid / right). The round closes after ROUND_SECONDS, or on the scheduler.
 """
+import logging
 import random
 import time
 import uuid
+
+from aiogram.exceptions import TelegramAPIError
 
 import engine_chase as E
 from database import col
@@ -14,6 +17,8 @@ from i18n import bar, esc, fnum
 from service_economy import inv_add, roll_drop
 from service_player import add_coins, add_xp, bump_quest, get_char
 from ui import Out, action, head, nav
+
+log = logging.getLogger("senka.hunt")
 
 ROUND_SECONDS = 60
 DIR_LABEL = {"left": ("⬅️ چپ", "⬅️ Left"), "mid": ("⬆️ وسط", "⬆️ Mid"), "right": ("➡️ راست", "➡️ Right")}
@@ -239,25 +244,30 @@ async def group_tick(bot) -> int:
     now = int(time.time())
     closed = 0
     async for doc in col("group_hunts").find({"status": "running", "round_ends": {"$lte": now}}):
-        chase = doc["chase"]
-        votes = {int(k): v for k, v in (doc.get("votes") or {}).items()}
-        res = E.resolve_round(chase, votes, random.Random())
-        closed += 1
-        if res["status"] == "running":
-            E.make_hint(chase, random.Random())
-            if res["outcome"] == "correct":
-                extra = _t("fa", "round_ok", n=chase["round"], total=E.CATCH_AT)
-            elif res["outcome"] == "wrong":
-                extra = _t("fa", "round_bad", s=chase["stamina"])
+        try:
+            chase = doc["chase"]
+            votes = {int(k): v for k, v in (doc.get("votes") or {}).items()}
+            res = E.resolve_round(chase, votes, random.Random())
+            closed += 1
+            if res["status"] == "running":
+                E.make_hint(chase, random.Random())
+                if res["outcome"] == "correct":
+                    extra = _t("fa", "round_ok", n=chase["round"], total=E.CATCH_AT)
+                elif res["outcome"] == "wrong":
+                    extra = _t("fa", "round_bad", s=chase["stamina"])
+                else:
+                    extra = _t("fa", "round_none", s=chase["stamina"])
+                msg = await bot.send_message(doc["chat_id"],
+                                             _group_text("fa", chase, doc.get("names", {}), {}, ROUND_SECONDS, extra))
+                await col("group_hunts").update_one(
+                    {"_id": doc["_id"]},
+                    {"$set": {"chase": chase, "votes": {}, "round_ends": now + ROUND_SECONDS, "msg_id": msg.message_id},
+                     "$push": {"msg_ids": msg.message_id}})
             else:
-                extra = _t("fa", "round_none", s=chase["stamina"])
-            msg = await bot.send_message(doc["chat_id"],
-                                         _group_text("fa", chase, doc.get("names", {}), {}, ROUND_SECONDS, extra))
-            await col("group_hunts").update_one(
-                {"_id": doc["_id"]},
-                {"$set": {"chase": chase, "votes": {}, "round_ends": now + ROUND_SECONDS, "msg_id": msg.message_id},
-                 "$push": {"msg_ids": msg.message_id}})
-        else:
-            await col("group_hunts").update_one({"_id": doc["_id"]}, {"$set": {"chase": chase, "status": res["status"]}})
-            await _finish_group(bot, {**doc, "chase": chase}, res["status"] == "caught")
+                await col("group_hunts").update_one({"_id": doc["_id"]}, {"$set": {"chase": chase, "status": res["status"]}})
+                await _finish_group(bot, {**doc, "chase": chase}, res["status"] == "caught")
+        except TelegramAPIError as e:
+            # chat deleted / bot kicked or blocked: close this hunt for good, otherwise it fails again on every tick
+            log.warning("group hunt %s closed: %s", doc.get("chat_id"), e)
+            await col("group_hunts").update_one({"_id": doc["_id"]}, {"$set": {"status": "aborted"}})
     return closed

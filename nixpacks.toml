@@ -1,0 +1,3 @@
+# The repo root also holds the Mini App files (package.json, *.tsx). Without this, Railway sees package.json,
+# treats the bot as a Node project and fails on "npm ci". This pins the bot's builder to Python.
+providers = ["python"]
