@@ -56,6 +56,11 @@ class RaidRules(unittest.TestCase):
         mismatched = R.raid_contribution("strike", 100, "guardian")
         self.assertGreater(matched, mismatched)
 
+    def test_warden_is_the_same_weight_as_guardian(self):
+        """data_infinite_world.RAID_ROLES calls the defensive role 'warden'; both names must score alike."""
+        self.assertEqual(R.raid_contribution("guard", 100, "warden"),
+                         R.raid_contribution("guard", 100, "guardian"))
+
     def test_reward_pool_has_hard_cap(self):
         self.assertLessEqual(R.raid_reward_pool(10**12, 99, 99), 2_000_000)
 
@@ -68,30 +73,52 @@ class RaidRules(unittest.TestCase):
         self.assertEqual(S._member_score({"damage": 10, "support": 2, "guard": 3}), 15)
 
 
+class OneSpecializationTable(unittest.TestCase):
+    """The rules layer must not keep its own copy of the bonus table (no-duplicate rule)."""
+
+    def test_rules_layer_delegates_to_the_owned_table(self):
+        for key in W.SPECIALIZATIONS:
+            self.assertEqual(R.specialization_bonus(key), W.specialization_mods(key))
+
+    def test_rules_layer_defines_no_second_table(self):
+        self.assertFalse(hasattr(R, "SPECIALIZATION_BONUS"))
+
+    def test_specialization_unknown_is_empty(self):
+        self.assertEqual(R.specialization_bonus("forged"), {})
+        self.assertEqual(R.specialization_bonus(None), {})
+
+    def test_specialization_bonus_is_a_copy(self):
+        out = R.specialization_bonus("vanguard")
+        out["damage"] = 99
+        self.assertNotEqual(R.specialization_bonus("vanguard")["damage"], 99)
+
+    def test_every_specialization_key_is_a_known_modifier(self):
+        allowed = set(W.FACILITY_COMBAT_MODS.values()) | {"defense", "crit", "dodge", "reiatsu", "regen", "damage", "kido"}
+        for key, bonus in W.SPECIALIZATIONS.items():
+            for mod in bonus:
+                self.assertIn(mod, allowed, f"{key} grants unknown modifier {mod}")
+
+
 class ProgressionRules(unittest.TestCase):
     def test_endgame_tier_is_bounded(self):
         self.assertEqual(R.endgame_tier(1, 0, 0), 1)
         self.assertEqual(R.endgame_tier(9999, 999, 999), 10)
 
-    def test_specialization_unknown_is_empty(self):
-        self.assertEqual(R.specialization_bonus("forged"), {})
-
-    def test_specialization_bonus_is_a_copy(self):
-        out = R.specialization_bonus("vanguard")
-        out["dmg"] = 99
-        self.assertNotEqual(R.specialization_bonus("vanguard")["dmg"], 99)
-
     def test_combat_mods_use_authoritative_facility_and_spec_tables(self):
-        # training.level=2 contributes damage, and blade_master adds its own damage bonus.
-        out = S.combat_mods({"facilities": {"training": 2}}, "blade_master")
+        out = W.combat_mods({"training": 2}, "vanguard")
         self.assertGreater(out.get("damage", 0), 0)
         self.assertLessEqual(out["damage"], W.COMBAT_MOD_CAP)
 
     def test_combat_mods_do_not_leak_storage_into_damage(self):
-        self.assertEqual(S.combat_mods({"facilities": {"storage": 10}}, None), {})
+        self.assertEqual(W.combat_mods({"storage": 10}, None), {})
 
     def test_combat_mods_without_domain_or_spec(self):
-        self.assertEqual(S.combat_mods(None, None), {})
+        self.assertEqual(W.combat_mods(None, None), {})
+
+    def test_combat_mods_respect_the_cap_under_maximum_stacking(self):
+        out = W.combat_mods({k: 10 for k in W.FACILITIES}, "vanguard")
+        for key, value in out.items():
+            self.assertLessEqual(value, W.COMBAT_MOD_CAP, key)
 
     def test_tracked_actions_are_server_codes(self):
         self.assertIn("at", S.TRACKED_ACTIONS)
