@@ -1,0 +1,61 @@
+name: Wire Infinite World
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  PYTHONUTF8: "1"
+
+jobs:
+  wire:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: expansion/infinite-world-visual
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Apply surgical patches
+        run: python tools/wire_infinite_world.py
+      - name: Syntax validation
+        run: |
+          python -m py_compile handlers_panels.py locale_fa.py locale_en.py service_aiimage.py service_combat.py scheduler.py
+      - name: Wiring assertions
+        run: |
+          python - <<'PY'
+          import ast
+          from pathlib import Path
+          files = {
+              "handlers_panels.py": '("m_inf", "inf")',
+              "locale_fa.py": '"m_inf"',
+              "locale_en.py": '"m_inf"',
+              "service_aiimage.py": '["inf"]',
+              "service_combat.py": 'player_combat_mods',
+              "scheduler.py": 'settle_won_raids',
+          }
+          for name, needle in files.items():
+              text = Path(name).read_text(encoding="utf8")
+              assert needle in text, (name, needle)
+              ast.parse(text, filename=name)
+          print("all Infinite World live wiring is present and parses")
+          PY
+      - name: Run expansion tests
+        run: python -m unittest -v test_infinite_world test_infinite_integration
+      - name: Run full suite
+        run: python -m unittest discover -p 'test_*.py'
+      - name: Commit generated wiring
+        run: |
+          if git diff --quiet; then
+            echo "No wiring changes needed"
+            exit 0
+          fi
+          git config user.name senka-ci
+          git config user.email senka-ci@users.noreply.github.com
+          git add handlers_panels.py locale_fa.py locale_en.py service_aiimage.py service_combat.py scheduler.py
+          git commit -m "wire: activate Infinite World in menu, combat, scheduler and visual panels"
+          git push origin HEAD:expansion/infinite-world-visual
