@@ -10,6 +10,11 @@ PH = re.compile(r"{(\w+)}")
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
+def _src(name):
+    with open(os.path.join(HERE, name), encoding="utf-8") as f:
+        return f.read()
+
+
 class Rules(unittest.TestCase):
     def test_danger_scale_bounded(self):
         self.assertEqual(D.danger_scale(0), 1.0)
@@ -43,6 +48,7 @@ class Locale(unittest.TestCase):
             self.assertEqual(set(PH.findall(L.FA[k])), set(PH.findall(L.EN[k])), k)
 
     def test_keys_the_handlers_can_ask_for(self):
+        """Every key the handlers can build dynamically ("iw_step_" + st, "iw_f_" + kind, ...) must exist."""
         need = {"iw_step_ok", "iw_step_ready", "iw_step_lost", "iw_step_bad", "iw_missing", "iw_retry", "iw_busy", "iw_nochar",
                 "iw_closed", "iw_bad", "iw_raid_ok", "iw_raid_won"}
         need |= {"iw_domain_" + s for s in ("max", "cost", "bad", "retry")}
@@ -54,8 +60,10 @@ class Locale(unittest.TestCase):
         self.assertEqual(need - set(L.EN), set())
 
     def test_handlers_use_only_existing_literal_keys(self):
-        src = open(os.path.join(HERE, "handlers_infinite_world.py"), encoding="utf-8").read()
-        used = set(re.findall(r'ctx\.t\("(iw_\w+)"', src))
+        """Complete literal keys only: ctx.t("iw_x") or ctx.t("iw_x", ...). A prefix followed by '+' is dynamic
+        and is covered by test_keys_the_handlers_can_ask_for."""
+        used = set(re.findall(r'ctx\.t\("(iw_\w+)"\s*[,)]', _src("handlers_infinite_world.py")))
+        self.assertTrue(used)
         self.assertEqual(used - set(L.FA), set())
 
 
@@ -71,7 +79,7 @@ class CallbackBudget(unittest.TestCase):
                 self.assertLessEqual(len(data.encode()), 64, data)
 
     def test_handlers_never_put_document_ids_in_buttons(self):
-        src = open(os.path.join(HERE, "handlers_infinite_world.py"), encoding="utf-8").read()
+        src = _src("handlers_infinite_world.py")
         self.assertNotIn("{eid}", src); self.assertNotIn("{rid}", src)
 
 
