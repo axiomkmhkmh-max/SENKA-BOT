@@ -51,11 +51,11 @@ jobs:
           python-version: "3.11"
           cache: pip
       - run: python -m pip install --upgrade pip && pip install -r requirements.txt
-      - name: Run new expansion tests
+      - name: Run every expansion test module
         id: run
         run: |
           set +e
-          python -m unittest test_infinite_world -v > newtests.log 2>&1
+          python -m unittest test_infinite_world test_infinite_integration -v > newtests.log 2>&1
           echo "code=$?" >> "$GITHUB_OUTPUT"
           cat newtests.log
       - name: Report to the PR
@@ -120,7 +120,7 @@ jobs:
         run: |
           git fetch origin main
           git diff --name-only --diff-filter=AM origin/main...HEAD > all_changed.txt
-          grep -v -E '(^|/)\.env|\.pem$|\.key$' all_changed.txt > changed.txt
+          grep -v -E '(^|/)\.env|\.pem$|\.key$|\.p12$|credentials' all_changed.txt > changed.txt
           echo "Files in ZIP:"
           cat changed.txt
           test -s changed.txt
