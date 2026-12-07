@@ -45,6 +45,20 @@ async def ping() -> bool:
         return False
 
 
+# SENKA 3.0 (Infinite World). Additive only: create_index is a no-op when the index already exists, so this is safe to run
+# on every boot against the live database. _id is already unique, so per-player documents keyed by user id need no extra
+# unique index; reward_claims relies on _id uniqueness for its exactly-once guarantee.
+INFINITE_WORLD_INDEXES = {
+    "infinite_expeditions": [([("uid", ASCENDING), ("status", ASCENDING)], {}),
+                             ([("status", ASCENDING), ("updated_at", ASCENDING)], {})],
+    "infinite_raids": [([("status", ASCENDING), ("paid_at", ASCENDING)], {}),
+                       ([("status", ASCENDING), ("created_at", DESCENDING)], {})],
+    "reward_claims": [([("uid", ASCENDING), ("kind", ASCENDING), ("at", DESCENDING)], {})],
+    "guild_contracts": [([("gid", ASCENDING), ("day", ASCENDING)], {})],
+    "nemeses": [([("level", DESCENDING)], {})],
+}
+
+
 async def ensure_indexes():
     U = {"unique": True}
     specs = {
@@ -127,6 +141,7 @@ async def ensure_indexes():
                         ([("eid", ASCENDING), ("side", ASCENDING), ("lvl", ASCENDING)], {}),
                         ([("expire_at", ASCENDING)], {"expireAfterSeconds": 0})],
     }
+    specs.update(INFINITE_WORLD_INDEXES)
     for name, items in specs.items():
         for keys, opts in items:
             try:
