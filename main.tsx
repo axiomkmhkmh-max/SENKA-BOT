@@ -7,6 +7,7 @@ import { BotApp } from './BotApp.js';
 import './index.css';
 import './theme.css';
 import './bleach.css';
+import './lobby.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
