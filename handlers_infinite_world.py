@@ -4,6 +4,7 @@ and cannot point at another player's document."""
 from i18n import esc, fnum
 from ui import Out, action, head, nav
 import service_infinite_world as S
+from service_player import get_char
 from data_infinite_world import FACILITIES, SPECIALIZATIONS
 
 EXP_PATHS = ("safe", "balanced", "deep")
@@ -13,7 +14,7 @@ RAID_ACTIONS = ("strike", "guard", "support")
 
 @action("inf")
 async def infinite_home(ctx, arg):
-    ch = await S.get_char(ctx.uid)
+    ch = await get_char(ctx.uid)
     loc = (ch or {}).get("location", "karakura")
     r = await S.region_tick(loc)
     text = head(ctx, "iw_title") + ctx.t("iw_home", loc=esc(loc), danger=fnum(int(r["danger"]), ctx.lang),
