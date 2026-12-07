@@ -1,4 +1,4 @@
-"""SENKA 3.0: pure rules, locale parity and visual registry (no network, no Mongo)."""
+"""SENKA 3.0: pure rules, locale parity, callback budget and visual registry (no network, no Mongo)."""
 import _testenv  # noqa: F401
 import asyncio, os, re, sys, unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -7,6 +7,7 @@ import locale_infinite as L
 import service_visual as V
 
 PH = re.compile(r"{(\w+)}")
+HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 class Rules(unittest.TestCase):
@@ -40,6 +41,38 @@ class Locale(unittest.TestCase):
         self.assertEqual(set(L.FA), set(L.EN))
         for k in L.FA:
             self.assertEqual(set(PH.findall(L.FA[k])), set(PH.findall(L.EN[k])), k)
+
+    def test_keys_the_handlers_can_ask_for(self):
+        need = {"iw_step_ok", "iw_step_ready", "iw_step_lost", "iw_step_bad", "iw_missing", "iw_retry", "iw_busy", "iw_nochar",
+                "iw_closed", "iw_bad", "iw_raid_ok", "iw_raid_won"}
+        need |= {"iw_domain_" + s for s in ("max", "cost", "bad", "retry")}
+        need |= {"iw_spec_" + s for s in ("ok", "locked", "bad")}
+        need |= {"iw_f_" + k for k in D.FACILITIES} | {"iw_s_" + k for k in D.SPECIALIZATIONS}
+        need |= {"iw_arch_" + k for k in D.ARCHETYPES} | {"iw_tele_" + p["telegraph"] for p in D.RAID_PHASES}
+        need |= {"iw_" + k for k in ("safe", "balanced", "deep", "cautious", "advance", "hazard", "extract", "strike", "guard", "support")}
+        self.assertEqual(need - set(L.FA), set())
+        self.assertEqual(need - set(L.EN), set())
+
+    def test_handlers_use_only_existing_literal_keys(self):
+        src = open(os.path.join(HERE, "handlers_infinite_world.py"), encoding="utf-8").read()
+        used = set(re.findall(r'ctx\.t\("(iw_\w+)"', src))
+        self.assertEqual(used - set(L.FA), set())
+
+
+class CallbackBudget(unittest.TestCase):
+    """security.make_cb raises above 64 bytes: '<code>:<arg>:<owner>:<10-char sig>'. Owner up to 13 digits."""
+    def test_every_new_button_fits(self):
+        args = {"ixp": ["safe", "balanced", "deep", "cautious", "advance", "hazard", "extract", ""],
+                "ird": ["new", "strike", "guard", "support", ""],
+                "idm": list(D.FACILITIES) + [""], "isp": list(D.SPECIALIZATIONS) + [""], "inm": [""], "inf": [""]}
+        for code, xs in args.items():
+            for a in xs:
+                data = f"{code}:{a}:{10 ** 13 - 1}:" + "x" * 10
+                self.assertLessEqual(len(data.encode()), 64, data)
+
+    def test_handlers_never_put_document_ids_in_buttons(self):
+        src = open(os.path.join(HERE, "handlers_infinite_world.py"), encoding="utf-8").read()
+        self.assertNotIn("{eid}", src); self.assertNotIn("{rid}", src)
 
 
 class Visual(unittest.TestCase):

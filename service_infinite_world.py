@@ -28,11 +28,10 @@ def real_material(slot: str):
     try:
         from data_items import ITEMS
         for it in ITEMS:
-            eff = it.get("effect") or it.get("eff") or {}
-            if it.get("category") == "material" or eff.get("type") == "mat":
-                if eff.get("kind") == kind:
-                    found = it["_id"]
-                    break
+            eff = it.get("effect") or {}
+            if it.get("category") == "material" and eff.get("type") == "mat" and eff.get("kind") == kind:
+                found = it["_id"]
+                break
     except Exception:
         found = None
     _mat_cache[slot] = found
@@ -83,11 +82,17 @@ async def world_action(uid: int, loc: str, action: str, power: float = 1.0):
 
 
 # ---- expeditions ------------------------------------------------------------------------------------------------------
+async def active_expedition(uid: int):
+    """The player's own live expedition (active or ready to extract), newest first."""
+    return await col("infinite_expeditions").find_one({"uid": uid, "status": {"$in": ["active", "ready"]}},
+                                                       sort=[("created_at", -1)])
+
+
 async def start_expedition(uid: int, path: str = "balanced"):
     ch = await get_char(uid)
     if not ch:
         return "nochar", None
-    if await col("infinite_expeditions").find_one({"uid": uid, "status": "active"}):
+    if await active_expedition(uid):
         return "busy", None
     path = path if path in ("safe", "balanced", "deep") else "balanced"
     loc = ch.get("location", "karakura"); rg = await region_tick(loc); eid = uuid.uuid4().hex
@@ -211,7 +216,16 @@ async def specialization(uid: int, spec: str | None = None):
 
 
 # ---- raid -------------------------------------------------------------------------------------------------------------
+async def my_raid(uid: int):
+    """The live raid this player belongs to (one at a time)."""
+    return await col("infinite_raids").find_one({f"members.{uid}": {"$exists": True}, "status": {"$in": ["open", "active"]}},
+                                                sort=[("created_at", -1)])
+
+
 async def create_raid(uid: int, difficulty: int = 1):
+    cur = await my_raid(uid)
+    if cur:
+        return cur  # never stack raid documents for one player
     rid = uuid.uuid4().hex; difficulty = max(1, min(5, int(difficulty))); hp = 250000 * difficulty
     d = {"_id": rid, "leader": uid, "members": {str(uid): {"role": "striker", "damage": 0, "support": 0, "guard": 0}},
          "status": "open", "difficulty": difficulty, "hp": hp, "max_hp": hp, "phase": 1,
@@ -223,6 +237,8 @@ async def create_raid(uid: int, difficulty: int = 1):
 async def join_raid(uid: int, rid: str, role: str):
     if role not in RAID_ROLES:
         return "bad"
+    if await my_raid(uid):
+        return "closed"
     r = await col("infinite_raids").update_one({"_id": rid, "status": "open", f"members.{uid}": {"$exists": False}},
                                                {"$set": {f"members.{uid}": {"role": role, "damage": 0, "support": 0, "guard": 0}}})
     return "ok" if r.modified_count else "closed"
@@ -248,6 +264,7 @@ async def raid_action(uid: int, rid: str, action: str):
         return "retry", None
     ph = raid_phase(out["hp"], out["max_hp"])
     await col("infinite_raids").update_one({"_id": rid}, {"$set": {"phase": ph, "telegraph": RAID_PHASES[ph - 1]["telegraph"]}})
+    out["phase"], out["telegraph"] = ph, RAID_PHASES[ph - 1]["telegraph"]
     if out["hp"] <= 0:
         await col("infinite_raids").update_one({"_id": rid, "settled": {"$ne": True}},
                                                {"$set": {"status": "won", "settled": True, "ended_at": NOW()}})
