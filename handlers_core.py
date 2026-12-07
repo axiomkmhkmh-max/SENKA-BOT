@@ -48,6 +48,7 @@ import handlers_race  # noqa: F401  (Soul Rush: the automatic race event + XP ha
 import handlers_adventure  # noqa: F401  (adventures, level bosses, roll shop, elite shop, Inner World 2)
 import handlers_abilities  # noqa: F401  (⚔️ ability families panel, Nov 21)
 import handlers_war  # noqa: F401  (event battlefield)
+import handlers_infinite_world  # noqa: F401  (SENKA 3.0: Infinite World, expeditions, Nemesis, domain, raids)
 import handlers_items
 import handlers_panels
 import handlers_world
@@ -113,7 +114,7 @@ async def gate(ctx):
 
 
 # Codes that start a fight. A player who still has to choose a race weapon is sent to that choice first (mandatory).
-FIGHT_CODES = {"bs", "bn", "dgs", "dua", "bh", "hnt", "exp", "evs", "skm"}
+FIGHT_CODES = {"bs", "bn", "dgs", "dua", "bh", "hnt", "exp", "evs", "skm", "inmf"}
 
 
 async def weapon_gate(ctx, code):
@@ -204,6 +205,7 @@ COMMANDS = {"home": "home", "profile": "profile", "explore": "explore", "battle"
             "exchange": "artifact_mkt", "registry": "artifact_reg", "admin": "admin",
             "shop": "shop", "listings": "listings", "auction": "auction", "mylistings": "mylistings", "pets": "pets", "cosmetics": "cosmetics",
             "potions": "potions", "keys": "keys", "armor": "armor", "towertop": "towertop", "here": "here",
+            "infinite": "infinite", "expedition": "iw_expedition", "nemesis": "nemesis", "domain": "domain", "raid": "iw_raid",
             # hidden aliases: not in the "/" menu, but typing them works
             "me": "profile", "stats": "profile", "fight": "battle", "hunt": "battle", "patrol": "explore", "wander": "explore",
             "inventory": "bag", "inv": "bag", "items": "bag", "clan": "squad", "guild": "squad", "top": "ranking", "leaderboard": "ranking",
@@ -213,7 +215,8 @@ COMMANDS = {"home": "home", "profile": "profile", "explore": "explore", "battle"
             "pvptop": "pvptop", "leveltop": "leveltop", "consumables": "consumables", "mygear": "mygear",
             "aworld": "admin_world", "ausers": "admin_users", "asettings": "admin_settings", "announce": "admin_announce",
             "alog": "admin_log", "aadmins": "admin_admins",
-            "catalog": "catalog", "wishforge": "wish", "relic": "gear", "evolution": "evolution", "news": "chronicle", "land": "territory", "wanted": "bounty"}
+            "catalog": "catalog", "wishforge": "wish", "relic": "gear", "evolution": "evolution", "news": "chronicle", "land": "territory", "wanted": "bounty",
+            "specialize": "specialize", "iw": "infinite"}
 
 from data_races import LOCATIONS as _LOCS  # noqa: E402
 COMMANDS.update({"go_" + k: "go_" + k for k in _LOCS})  # /go_rukongai, /go_hueco_mundo ... (hidden from the menu)

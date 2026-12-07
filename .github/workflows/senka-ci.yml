@@ -1,0 +1,138 @@
+name: SENKA CI
+
+on:
+  push:
+    branches: ["expansion/**"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+env:
+  BOT_TOKEN: "000000:ci-dummy"
+  MONGODB_URI: "mongodb://localhost:27017"
+  HMAC_SECRET: "ci-only-dummy-secret-not-used-in-production-000"
+  OWNER_ID: "1"
+
+jobs:
+  syntax:
+    name: syntax
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m compileall -q .
+
+  imports:
+    name: imports
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: python -m pip install --upgrade pip && pip install -r requirements.txt
+      - run: python tools/ci_import_check.py
+
+  newtests:
+    name: newtests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: python -m pip install --upgrade pip && pip install -r requirements.txt
+      - name: Run every expansion test module
+        id: run
+        run: |
+          set +e
+          python -m unittest test_infinite_world test_infinite_integration -v > newtests.log 2>&1
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+          cat newtests.log
+      - name: Report to the PR
+        if: always()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const log = fs.existsSync('newtests.log') ? fs.readFileSync('newtests.log', 'utf8') : '(no log)';
+            const tail = log.length > 60000 ? log.slice(-60000) : log;
+            const code = '${{ steps.run.outputs.code }}';
+            const sha = context.sha.slice(0, 7);
+            const body = `### newtests on \`${sha}\`: exit code ${code}\n\n<details><summary>unittest output</summary>\n\n\`\`\`\n${tail}\n\`\`\`\n</details>`;
+            const prs = await github.rest.pulls.list({owner: context.repo.owner, repo: context.repo.repo, state: 'open', head: `${context.repo.owner}:${context.ref.replace('refs/heads/', '')}`});
+            const num = context.issue.number || (prs.data[0] && prs.data[0].number);
+            if (num) await github.rest.issues.createComment({owner: context.repo.owner, repo: context.repo.repo, issue_number: num, body});
+      - name: Fail if tests failed
+        run: test "${{ steps.run.outputs.code }}" = "0"
+
+  fullsuite:
+    name: fullsuite
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: python -m pip install --upgrade pip && pip install -r requirements.txt
+      - name: Existing suite (pre-existing failures are known, never blocks)
+        run: |
+          set +e
+          python -m unittest discover -p "test_*.py" > fullsuite.log 2>&1
+          echo "exit $?" >> fullsuite.log
+          tail -n 120 fullsuite.log
+      - name: Report summary to the PR
+        if: always()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const log = fs.existsSync('fullsuite.log') ? fs.readFileSync('fullsuite.log', 'utf8') : '(no log)';
+            const lines = log.trim().split('\n');
+            const summary = lines.slice(-6).join('\n');
+            const fails = lines.filter(l => /^(FAIL|ERROR): /.test(l)).join('\n') || '(none listed)';
+            const sha = context.sha.slice(0, 7);
+            const body = `### fullsuite on \`${sha}\`\n\n\`\`\`\n${summary}\n\`\`\`\n\n<details><summary>failing / erroring tests</summary>\n\n\`\`\`\n${fails.slice(0, 50000)}\n\`\`\`\n</details>`;
+            const prs = await github.rest.pulls.list({owner: context.repo.owner, repo: context.repo.repo, state: 'open', head: `${context.repo.owner}:${context.ref.replace('refs/heads/', '')}`});
+            const num = context.issue.number || (prs.data[0] && prs.data[0].number);
+            if (num) await github.rest.issues.createComment({owner: context.repo.owner, repo: context.repo.repo, issue_number: num, body});
+
+  package:
+    name: package
+    needs: [syntax, imports, newtests]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Build ZIP of new and modified files only
+        run: |
+          git fetch origin main
+          git diff --name-only --diff-filter=AM origin/main...HEAD > all_changed.txt
+          grep -v -E '(^|/)\.env|\.pem$|\.key$|\.p12$|credentials' all_changed.txt > changed.txt
+          echo "Files in ZIP:"
+          cat changed.txt
+          test -s changed.txt
+          mkdir -p out/SENKA-BOT
+          while IFS= read -r f; do
+            mkdir -p "out/SENKA-BOT/$(dirname "$f")"
+            cp "$f" "out/SENKA-BOT/$f"
+          done < changed.txt
+          cd out && zip -r ../SENKA-INFINITE-WORLD-EXPANSION.zip SENKA-BOT && cd ..
+          unzip -l SENKA-INFINITE-WORLD-EXPANSION.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SENKA-INFINITE-WORLD-EXPANSION
+          path: SENKA-INFINITE-WORLD-EXPANSION.zip
+          retention-days: 30
