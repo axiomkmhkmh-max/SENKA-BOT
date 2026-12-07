@@ -1,0 +1,5 @@
+{
+  "name": "SENKA | Bleach Arena RPG",
+  "description": "Bilingual (EN/FA) Bleach-themed turn-based MMORPG migrated to Node.js + Express with in-memory game state.",
+  "requestFramePermissions": []
+}
