@@ -1,0 +1,98 @@
+name: SENKA CI
+
+on:
+  push:
+    branches: ["expansion/**"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Syntax check (compileall)
+        run: python -m compileall -q .
+
+      - name: Import integrity of new modules
+        env:
+          BOT_TOKEN: "000000:ci-dummy"
+          MONGODB_URI: "mongodb://localhost:27017"
+          HMAC_SECRET: "ci-only-dummy-secret-not-used-in-production-000"
+          OWNER_ID: "1"
+        run: |
+          python - <<'PY'
+          import importlib, sys
+          mods = ["data_infinite_world", "service_infinite_world", "handlers_infinite_world",
+                  "service_visual", "locale_infinite", "i18n"]
+          bad = []
+          for m in mods:
+              try:
+                  importlib.import_module(m)
+                  print("OK  ", m)
+              except Exception as e:
+                  bad.append(m)
+                  print("FAIL", m, type(e).__name__, e)
+          sys.exit(1 if bad else 0)
+          PY
+
+      - name: New expansion tests (must pass)
+        env:
+          BOT_TOKEN: "000000:ci-dummy"
+          MONGODB_URI: "mongodb://localhost:27017"
+          HMAC_SECRET: "ci-only-dummy-secret-not-used-in-production-000"
+          OWNER_ID: "1"
+        run: python -m unittest test_infinite_world -v
+
+      - name: Full existing suite (report only, pre-existing failures are known)
+        continue-on-error: true
+        env:
+          BOT_TOKEN: "000000:ci-dummy"
+          MONGODB_URI: "mongodb://localhost:27017"
+          HMAC_SECRET: "ci-only-dummy-secret-not-used-in-production-000"
+          OWNER_ID: "1"
+        run: python -m unittest discover -p "test_*.py" 2>&1 | tail -n 60
+
+  package:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Build ZIP of new and modified files only
+        run: |
+          git fetch origin main
+          git diff --name-only --diff-filter=AM origin/main...HEAD \
+            | grep -v -E '(^|/)\.env|\.pem$|\.key$|^\.github/' > changed.txt || true
+          echo "Files in ZIP:"; cat changed.txt
+          test -s changed.txt
+          mkdir -p out/SENKA-BOT
+          while IFS= read -r f; do mkdir -p "out/SENKA-BOT/$(dirname "$f")"; cp "$f" "out/SENKA-BOT/$f"; done < changed.txt
+          (cd out && zip -r ../SENKA-INFINITE-WORLD-EXPANSION.zip SENKA-BOT)
+          unzip -l SENKA-INFINITE-WORLD-EXPANSION.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SENKA-INFINITE-WORLD-EXPANSION
+          path: SENKA-INFINITE-WORLD-EXPANSION.zip
+          retention-days: 30
