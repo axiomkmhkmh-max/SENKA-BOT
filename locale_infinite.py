@@ -1,0 +1,33 @@
+"""SENKA 3.0 texts (fa / en, identical keys and placeholders). Merged in i18n."""
+FA = {
+    "iw_title": "جهان بیکران", "iw_home": "🌍 منطقه: {loc}\n☠️ خطر: {danger}\n🫥 فساد: {corr}\n⛏️ منابع: {res}",
+    "iw_expedition": "🧭 اکسپدیشن", "iw_domain": "🏯 قلمرو شخصی", "iw_nemesis": "🎭 نمسیس", "iw_raid": "🐉 رید", "iw_specialize": "⚔️ تخصص",
+    "iw_exp_intro": "مسیر اکسپدیشن را انتخاب کن. مسیر عمیق‌تر، غنیمت بیشتر و خطر بیشتر.", "iw_safe": "🛡 امن", "iw_balanced": "⚖️ متعادل", "iw_deep": "🌑 عمیق",
+    "iw_started": "اکسپدیشن آغاز شد.", "iw_exp_state": "مرحله {stage}/{total}\n⚠️ ریسک: {risk}", "iw_cautious": "👣 محتاط", "iw_advance": "➡️ پیشروی", "iw_hazard": "🔥 منطقه خطر", "iw_extract": "🏁 بازگشت",
+    "iw_extracted": "با موفقیت بازگشتی؛ مواد منطقه‌ای به کوله‌پشتی اضافه شد.", "iw_step_ok": "پیش رفتی.", "iw_step_ready": "به عمق مسیر رسیدی؛ حالا بازگرد.", "iw_step_lost": "اکسپدیشن شکست خورد و محموله از دست رفت.",
+    "iw_busy": "یک اکسپدیشن فعال داری.", "iw_nochar": "اول شخصیت بساز.", "iw_missing": "پیدا نشد.", "iw_bad": "گزینه نامعتبر.", "iw_retry": "دوباره تلاش کن.", "iw_closed": "بسته است.",
+    "iw_nemesis_state": "{name} — {arch}\nسطح {level} · تکامل {evo}\n🧱 مواد نمسیس: {mat}\n🧠 الگوی شناخته‌شده: {counter}",
+    "iw_arch_hunter": "شکارچی", "iw_arch_bulwark": "دژ", "iw_arch_predator": "درنده", "iw_arch_trickster": "فریبکار",
+    "iw_facility_line": "{name}: {level}/{max}", "iw_f_training": "🥋 تالار تمرین", "iw_f_research": "🔬 آزمایشگاه", "iw_f_recovery": "💚 اتاق بازیابی", "iw_f_workshop": "🛠 کارگاه", "iw_f_storage": "📦 انبار", "iw_f_spiritual": "🔮 اتاق روحی", "iw_f_tactical": "🧭 اتاق تاکتیک",
+    "iw_domain_max": "به سقف رسیده.", "iw_domain_cost": "سکه یا مادهٔ منطقه‌ای کافی نیست.", "iw_domain_bad": "تاسیسات نامعتبر.",
+    "iw_spec_current": "تخصص فعلی: {name}\nانتخاب دائمی است.", "iw_spec_ok": "تخصص ثبت شد.", "iw_spec_locked": "تخصص قبلاً انتخاب شده.", "iw_spec_bad": "تخصص نامعتبر.",
+    "iw_s_vanguard": "پیشقراول", "iw_s_reishi_sage": "حکیم ریشی", "iw_s_shadow_step": "گام سایه", "iw_s_warden": "نگهبان",
+    "iw_raid_intro": "رید چندمرحله‌ای با نقش و تلگراف.", "iw_raid_create": "ساخت رید", "iw_raid_state": "❤️ {hp}/{max}\nفاز {phase}\n⚠️ تلگراف: {tele}", "iw_raid_ok": "ضربه ثبت شد.", "iw_raid_won": "رید پیروز شد!",
+    "iw_strike": "⚔️ ضربه", "iw_guard": "🛡 دفاع", "iw_support": "✨ پشتیبانی", "iw_tele_spiritual_storm": "طوفان روحی", "iw_tele_armor_break": "شکست زره", "iw_tele_annihilation": "نابودی",
+}
+EN = {
+    "iw_title": "Infinite World", "iw_home": "🌍 Region: {loc}\n☠️ Danger: {danger}\n🫥 Corruption: {corr}\n⛏️ Resources: {res}",
+    "iw_expedition": "🧭 Expedition", "iw_domain": "🏯 Personal Domain", "iw_nemesis": "🎭 Nemesis", "iw_raid": "🐉 Raid", "iw_specialize": "⚔️ Specialization",
+    "iw_exp_intro": "Choose an expedition path. Deeper paths carry more loot and more risk.", "iw_safe": "🛡 Safe", "iw_balanced": "⚖️ Balanced", "iw_deep": "🌑 Deep",
+    "iw_started": "Expedition started.", "iw_exp_state": "Stage {stage}/{total}\n⚠️ Risk: {risk}", "iw_cautious": "👣 Cautious", "iw_advance": "➡️ Advance", "iw_hazard": "🔥 Hazard", "iw_extract": "🏁 Extract",
+    "iw_extracted": "You returned safely; regional materials were added to your bag.", "iw_step_ok": "You pushed forward.", "iw_step_ready": "You reached the depth of this path; extract now.", "iw_step_lost": "The expedition failed and the cargo was lost.",
+    "iw_busy": "You already have an active expedition.", "iw_nochar": "Create a character first.", "iw_missing": "Not found.", "iw_bad": "Invalid option.", "iw_retry": "Try again.", "iw_closed": "Closed.",
+    "iw_nemesis_state": "{name} — {arch}\nLevel {level} · Evolution {evo}\n🧱 Nemesis materials: {mat}\n🧠 Recognised pattern: {counter}",
+    "iw_arch_hunter": "Hunter", "iw_arch_bulwark": "Bulwark", "iw_arch_predator": "Predator", "iw_arch_trickster": "Trickster",
+    "iw_facility_line": "{name}: {level}/{max}", "iw_f_training": "🥋 Training Hall", "iw_f_research": "🔬 Research Lab", "iw_f_recovery": "💚 Recovery Chamber", "iw_f_workshop": "🛠 Workshop", "iw_f_storage": "📦 Storage", "iw_f_spiritual": "🔮 Spiritual Chamber", "iw_f_tactical": "🧭 Tactical Room",
+    "iw_domain_max": "Already at the cap.", "iw_domain_cost": "Not enough coins or regional material.", "iw_domain_bad": "Invalid facility.",
+    "iw_spec_current": "Current specialization: {name}\nThe choice is permanent.", "iw_spec_ok": "Specialization set.", "iw_spec_locked": "Specialization already chosen.", "iw_spec_bad": "Invalid specialization.",
+    "iw_s_vanguard": "Vanguard", "iw_s_reishi_sage": "Reishi Sage", "iw_s_shadow_step": "Shadow Step", "iw_s_warden": "Warden",
+    "iw_raid_intro": "A multi-phase raid with roles and telegraphs.", "iw_raid_create": "Create raid", "iw_raid_state": "❤️ {hp}/{max}\nPhase {phase}\n⚠️ Telegraph: {tele}", "iw_raid_ok": "Action recorded.", "iw_raid_won": "The raid is won!",
+    "iw_strike": "⚔️ Strike", "iw_guard": "🛡 Guard", "iw_support": "✨ Support", "iw_tele_spiritual_storm": "Spiritual Storm", "iw_tele_armor_break": "Armor Break", "iw_tele_annihilation": "Annihilation",
+}
