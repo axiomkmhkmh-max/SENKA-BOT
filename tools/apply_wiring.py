@@ -3,6 +3,8 @@
 Large modules are never rewritten wholesale: every edit replaces one unique anchor
 string. The script refuses to run if an anchor is missing or appears twice, and it
 is safe to run again (an already-applied edit is reported as "skip").
+
+rev 2
 """
 from __future__ import annotations
 
