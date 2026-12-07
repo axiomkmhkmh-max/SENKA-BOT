@@ -3,6 +3,8 @@ import _testenv  # noqa: F401
 import unittest
 
 import data_infinite_rules as R
+import data_infinite_world as W
+import database
 import service_infinite_integration as S
 
 
@@ -16,7 +18,6 @@ class EnemyIntelligence(unittest.TestCase):
         self.assertEqual(R.ai_profile(["at"] * 12, "predator", telegraph=True)["action"], "guard")
 
     def test_history_is_bounded_to_twelve(self):
-        # 20 "df" then 3 "at": only the last 12 count, so "df" still dominates 9 to 3.
         p = R.ai_profile(["df"] * 20 + ["at"] * 3)
         self.assertEqual(p["counter"], "df")
 
@@ -47,10 +48,8 @@ class EconomyRules(unittest.TestCase):
 
 class RaidRules(unittest.TestCase):
     def test_roles_score_different_actions(self):
-        strike = R.raid_contribution("strike", 100, "striker")
-        guard = R.raid_contribution("guard", 100, "guardian")
-        self.assertGreater(strike, 0)
-        self.assertGreater(guard, 0)
+        self.assertGreater(R.raid_contribution("strike", 100, "striker"), 0)
+        self.assertGreater(R.raid_contribution("guard", 100, "guardian"), 0)
 
     def test_matching_role_beats_mismatched_role(self):
         matched = R.raid_contribution("guard", 100, "guardian")
@@ -63,6 +62,10 @@ class RaidRules(unittest.TestCase):
     def test_negative_contribution_cannot_mint_coins(self):
         self.assertGreaterEqual(R.raid_reward_pool(-10**9, 1, 1), 0)
         self.assertEqual(R.raid_contribution("strike", -500, "striker"), 0)
+
+    def test_integration_member_score_rejects_negative_fields(self):
+        self.assertEqual(S._member_score({"damage": -1, "support": -2, "guard": -3}), 0)
+        self.assertEqual(S._member_score({"damage": 10, "support": 2, "guard": 3}), 15)
 
 
 class ProgressionRules(unittest.TestCase):
@@ -78,10 +81,14 @@ class ProgressionRules(unittest.TestCase):
         out["dmg"] = 99
         self.assertNotEqual(R.specialization_bonus("vanguard")["dmg"], 99)
 
-    def test_combat_mods_are_additive(self):
-        out = S.combat_mods({"facilities": {"training": 2}}, "vanguard")
-        self.assertGreater(out.get("mastery", 0), 0)
-        self.assertGreater(out.get("dmg", 0), 0)
+    def test_combat_mods_use_authoritative_facility_and_spec_tables(self):
+        # training.level=2 contributes damage, and blade_master adds its own damage bonus.
+        out = S.combat_mods({"facilities": {"training": 2}}, "blade_master")
+        self.assertGreater(out.get("damage", 0), 0)
+        self.assertLessEqual(out["damage"], W.COMBAT_MOD_CAP)
+
+    def test_combat_mods_do_not_leak_storage_into_damage(self):
+        self.assertEqual(S.combat_mods({"facilities": {"storage": 10}}, None), {})
 
     def test_combat_mods_without_domain_or_spec(self):
         self.assertEqual(S.combat_mods(None, None), {})
@@ -94,6 +101,15 @@ class ProgressionRules(unittest.TestCase):
         self.assertGreater(R.guild_contract_goal("raid", 3), R.guild_contract_goal("raid", 1))
         self.assertGreater(R.guild_contract_reward("raid", 5)["gxp"],
                            R.guild_contract_reward("raid", 1)["gxp"])
+
+
+class DatabaseCompatibility(unittest.TestCase):
+    def test_required_collections_have_indexes(self):
+        for name in (W.COL_EXPEDITIONS, W.COL_RAIDS, W.COL_CLAIMS, W.COL_CONTRACTS, W.COL_NEMESES):
+            self.assertIn(name, database.INFINITE_WORLD_INDEXES)
+
+    def test_reward_claim_id_is_exactly_once_key(self):
+        self.assertEqual(W.COL_CLAIMS, "reward_claims")
 
 
 if __name__ == "__main__":
