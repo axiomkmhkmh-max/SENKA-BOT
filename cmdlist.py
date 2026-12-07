@@ -65,6 +65,7 @@ CMD_EN = [
     ('mygear', 'Equipment in your bag'),
     ('redeem', 'Redeem a gift code'),
     ('tokens', 'Your tokens'),
+    ('app', 'Open the Mini App'),
     ('commands', 'All commands'),
     ('help', 'Help'),
 ]
@@ -135,6 +136,7 @@ CMD_FA = [
     ('mygear', 'تجهیزات کوله'),
     ('redeem', 'ثبت کد هدیه'),
     ('tokens', 'توکن\u200cهای من'),
+    ('app', 'باز کردن مینی\u200cاپ'),
     ('commands', 'همه\u200cی دستورات'),
     ('help', 'راهنما'),
 ]
