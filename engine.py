@@ -1628,7 +1628,8 @@ def _do_action(state, action, rng, max_turns=MAX_TURNS):
                 dmg = min(dmg, max(1, int(o["max_hp"] * HADO_HIT_CAP)))
             if f.get("duel") and o.get("duel"):  # duel band: a Hadō is worth lo..hi plain attacks of its caster (chant x CHANT_HADO on top),
                 ref = _atk_reference(state, side) * (CHANT_HADO if chanted else 1.0)  # so Kidō and sword builds fight on equal terms
-                dmg = int(max(ref * DUEL["hado_lo"], min(dmg, ref * DUEL["hado_hi"])))
+                bk_ = BAL.hado_duel_band_k(KD.spell_cd(n, "had"))  # the longer the cooldown, the bigger the band (Dec 07)
+                dmg = int(max(ref * DUEL["hado_lo"] * bk_, min(dmg, ref * DUEL["hado_hi"] * bk_)))
             _apply(state, side, dmg, False, rng, ev, "hado", False)
             ev[-1]["chant"] = chanted
             ev[-1]["num"] = n

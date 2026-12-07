@@ -80,3 +80,11 @@ def hado_group_cd(n: int) -> int:
 def hado_small_cd(n: int):
     """Cooldown override for filler spells, or None to keep the tier value."""
     return SMALL_CD if int(n) < SMALL_TO else None
+
+
+def hado_duel_band_k(cd: int) -> float:
+    """Dec 07: in duels a Hadō is worth hado_lo..hado_hi plain attacks (data_misc.DUEL). That band ignored the cooldown that
+    Nov 26 added, so Hadō 99 (10 own turns = 20 turns of a duel) hit for ~1000 while ten plain attacks in the same time hit
+    far harder. The band now grows with the spell's own cooldown: x1.0 for fillers (cd 2), x1.6 at cd 5, x2.0 at cd 7, x2.6 at cd 10.
+    The duel hit cap still stops a one-shot."""
+    return 1.0 + 0.2 * max(0, int(cd) - 2)
