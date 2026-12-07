@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import { Flame, RotateCcw, Shield, Sparkles, Swords, Zap } from 'lucide-react';
+import { HitFx } from './Spectacle.js';
+import { AbilityDeck } from './AbilityDeck.js';
+import { RotateCcw, Swords } from 'lucide-react';
 import type { Lang } from './data.js';
 import type { BattleState } from './engine.js';
 import type { CopyDict } from './i18n.js';
@@ -108,6 +110,7 @@ export const BattleView: React.FC<BattleViewProps> = ({
       {/* Live Battle Stage */}
       {battle && (
         <div className="space-y-4">
+          <HitFx sid={battle.sid} mine={battle.a.hp} foe={battle.b.hp} />
           <div className="overflow-hidden rounded-2xl border border-[#252b37] bg-[#0f1218]">
             <SectionArtwork section="battle" className="p-4 sm:p-6">
               <div className="mb-4 flex items-center justify-between text-xs text-[#a8b0bd]">
@@ -214,121 +217,29 @@ export const BattleView: React.FC<BattleViewProps> = ({
 
           {/* Action Controls or Outcome Summary */}
           {battle.status === 'active' ? (
-            <div className="space-y-3 rounded-2xl border border-[#252b37] bg-[#0f1218] p-4">
-              {battle.a.x.gauge >= state.catalog.gaugeFull && (
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => onAction(battle.sid, 'gx')}
-                  className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border border-[#c82832] bg-[#9e1c24] text-sm font-bold text-[#eceae4] shadow-lg transition-colors hover:bg-[#c82832]"
-                >
-                  <Flame className="h-4 w-4" />
-                  <span>{releaseLabel}</span>
-                </button>
-              )}
-
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => onAction(battle.sid, 'atk')}
-                  className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-[#9e1c24] px-3 text-xs font-semibold text-[#eceae4] hover:bg-[#c82832]"
-                >
-                  <Swords className="h-3.5 w-3.5" />
-                  <span>{copy.battle.actions.atk}</span>
-                </button>
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => onAction(battle.sid, 'hvy')}
-                  className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#252b37] bg-[#161a23] px-3 text-xs font-semibold text-[#eceae4] hover:border-[#c82832]"
-                >
-                  <Zap className="h-3.5 w-3.5 text-[#c82832]" />
-                  <span>{copy.battle.actions.hvy}</span>
-                </button>
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => onAction(battle.sid, 'df')}
-                  className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#252b37] bg-[#161a23] px-3 text-xs font-semibold text-[#eceae4] hover:border-[#a8b0bd]"
-                >
-                  <Shield className="h-3.5 w-3.5 text-[#a8b0bd]" />
-                  <span>{copy.battle.actions.df}</span>
-                </button>
-                <button
-                  type="button"
-                  disabled={busy || battle.a.x.cd > 0}
-                  onClick={() => onAction(battle.sid, 'sig')}
-                  className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#252b37] bg-[#161a23] px-3 text-xs font-semibold text-[#eceae4] disabled:opacity-45"
-                >
-                  <Sparkles className="h-3.5 w-3.5 text-[#c82832]" />
-                  <span>
-                    {sigLabel}
-                    {battle.a.x.cd > 0 ? ` (${battle.a.x.cd})` : ''}
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => onAction(battle.sid, 'chant')}
-                  className="flex min-h-[44px] items-center justify-center rounded-xl border border-[#252b37] bg-[#161a23] px-3 text-xs font-semibold text-[#eceae4]"
-                >
-                  {copy.battle.actions.chant}
-                </button>
-                <button
-                  type="button"
-                  disabled={busy || potionCount <= 0}
-                  onClick={() => onAction(battle.sid, 'pot')}
-                  className="flex min-h-[44px] items-center justify-center rounded-xl border border-[#252b37] bg-[#161a23] px-3 text-xs font-semibold text-[#eceae4] disabled:opacity-45"
-                >
-                  {copy.battle.actions.pot} ({fmtNum(potionCount, lang)})
-                </button>
-              </div>
-
-              {/* Kidō Bar */}
-              <div className="grid grid-cols-1 gap-3 border-t border-[#252b37] pt-3 sm:grid-cols-2">
-                <div>
-                  <div className="mb-1.5 text-[11px] font-medium text-[#a8b0bd]">{copy.battle.hadoHeading}</div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {battle.a.kido.had.map((num) => {
-                      const sp = state.catalog.hadoSpells.find((s) => s.num === num);
-                      if (!sp) return null;
-                      return (
-                        <button
-                          key={num}
-                          type="button"
-                          disabled={busy}
-                          onClick={() => onAction(battle.sid, 'kd', num)}
-                          className="min-h-[36px] rounded-lg border border-[#252b37] bg-[#08090c] px-2.5 text-[11px] font-medium text-[#eceae4] hover:border-[#c82832]"
-                        >
-                          #{fmtNum(num, lang)} {lang === 'fa' ? sp.fa : sp.en}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-                <div>
-                  <div className="mb-1.5 text-[11px] font-medium text-[#a8b0bd]">{copy.battle.bakudoHeading}</div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {battle.a.kido.bak.map((num) => {
-                      const sp = state.catalog.bakudoSpells.find((s) => s.num === num);
-                      if (!sp) return null;
-                      return (
-                        <button
-                          key={num}
-                          type="button"
-                          disabled={busy}
-                          onClick={() => onAction(battle.sid, 'bk', num)}
-                          className="min-h-[36px] rounded-lg border border-[#252b37] bg-[#08090c] px-2.5 text-[11px] font-medium text-[#eceae4] hover:border-[#a8b0bd]"
-                        >
-                          #{fmtNum(num, lang)} {lang === 'fa' ? sp.fa : sp.en}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-            </div>
+            <AbilityDeck cinematic groups={(() => {
+              const act = (key: string, name: string, glyph: string, disabled = false, note?: string) =>
+                ({ key, name, glyph, note, disabled: busy || disabled, use: () => onAction(battle.sid, key) });
+              const spells = (kind: 'had' | 'bak') => battle.a.kido[kind].flatMap((num) => {
+                const sp = (kind === 'had' ? state.catalog.hadoSpells : state.catalog.bakudoSpells).find((x) => x.num === num);
+                return sp ? [{ key: `${kind}${num}`, name: lang === 'fa' ? sp.fa : sp.en, note: `#${fmtNum(num, lang)}`,
+                  glyph: kind === 'had' ? '破' : '縛', disabled: busy,
+                  use: () => onAction(battle.sid, kind === 'had' ? 'kd' : 'bk', num) }] : [];
+              });
+              const a = copy.battle.actions;
+              return [
+                { id: 'blade', label: lang === 'fa' ? 'شمشیر' : 'Blade', glyph: '斬', hue: 350, cards: [
+                  ...(battle.a.x.gauge >= state.catalog.gaugeFull ? [act('gx', releaseLabel, '卍')] : []),
+                  act('atk', a.atk, '斬'), act('hvy', a.hvy, '撃'), act('df', a.df, '守'),
+                  act('sig', sigLabel, '奥', battle.a.x.cd > 0, battle.a.x.cd > 0 ? `⏳ ${fmtNum(battle.a.x.cd, lang)}` : undefined),
+                ] },
+                { id: 'had', label: copy.battle.hadoHeading, glyph: '破', hue: 18, cards: spells('had') },
+                { id: 'bak', label: copy.battle.bakudoHeading, glyph: '縛', hue: 195, cards: spells('bak') },
+                { id: 'aid', label: lang === 'fa' ? 'پشتیبانی' : 'Support', glyph: '癒', hue: 150, cards: [
+                  act('chant', a.chant, '詠'), act('pot', a.pot, '薬', potionCount <= 0, `×${fmtNum(potionCount, lang)}`),
+                ] },
+              ];
+            })()} />
           ) : (
             <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#252b37] bg-[#0f1218] p-5">
               <div>

@@ -304,10 +304,11 @@ export const App: React.FC = () => {
                     );
                   }}
                   onSummon={async (count) => {
-                    await runAction<{ ok: boolean; pulls: Array<{ char: { name_en: string; rarity: string } }>; state: ClientState }>(
+                    const res = await runAction<{ ok: boolean; pulls: Array<{ char: { name_en: string; rarity: string } }>; state: ClientState }>(
                       () => apiRequest('/api/gacha/summon', { method: 'POST', body: { count } }),
-                      (r) => `Summoned ${r.pulls.map((p) => `${p.char.name_en} (${p.char.rarity})`).slice(0, 2).join(', ')}${r.pulls.length > 2 ? '...' : ''}`
+                      () => null
                     );
+                    if (res?.pulls) dispatchEvent(new CustomEvent('senka-summon', { detail: res.pulls }));
                   }}
                   onToggleParty={async (charId) => {
                     await runAction(() => apiRequest('/api/party/toggle', { method: 'POST', body: { charId } }));

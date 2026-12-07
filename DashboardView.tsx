@@ -1,19 +1,17 @@
 import React, { useState } from 'react';
 import {
-  Compass,
   Flame,
-  Gift,
   ScrollText,
   Send,
   Shield,
   Sparkles,
-  Swords,
 } from 'lucide-react';
 import type { Lang } from './data.js';
 import type { CopyDict } from './i18n.js';
 import { fmtNum } from './i18n.js';
 import type { ClientState, NavTab } from './types.js';
-import { ProfileAvatar, SectionArtwork } from './SectionArtwork.js';
+import { Hero } from './Hero.js';
+import { SectionArtwork } from './SectionArtwork.js';
 
 interface DashboardViewProps {
   state: ClientState;
@@ -45,7 +43,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const d = state.derived!;
   const today = new Date().toISOString().slice(0, 10);
   const dailyDone = state.daily?.day === today;
-  const xpPct = Math.min(100, Math.round((ch.xp / Math.max(1, d.xpNeed)) * 100));
   const boss = state.world.activeBoss;
   const bossHpPct = Math.max(0, Math.min(100, Math.round((boss.hp / Math.max(1, boss.max_hp)) * 100)));
   const relLabel = state.catalog.releaseNames[ch.race]?.[lang] || copy.dashboard.bankai;
@@ -60,101 +57,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
   return (
     <div className="space-y-5">
-      {/* Primary Hero Sanctum Banner */}
-      <div className="overflow-hidden rounded-2xl border border-[#252b37] bg-[#0f1218]">
-        <SectionArtwork section="dashboard" className="min-h-[210px] sm:min-h-[240px]">
-          <div className="flex h-full flex-col justify-between p-4 sm:p-6">
-            <div className="flex flex-wrap items-start justify-between gap-4">
-              <div className="flex items-center gap-3.5">
-                <ProfileAvatar name={ch.name} race={d.raceName} frame={ch.activeFrame} size="lg" />
-                <div>
-                  <div className="text-[11px] font-semibold uppercase tracking-widest text-[#c82832]">
-                    {copy.dashboard.heroEyebrow}
-                  </div>
-                  <h1 className="font-display text-xl font-bold text-[#eceae4] sm:text-2xl">
-                    {ch.name}
-                  </h1>
-                  <p className="text-xs text-[#a8b0bd]">
-                    {d.raceName} · {d.title} · {d.guild ? d.guild.name : copy.dashboard.noGuild}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex flex-col items-end text-end">
-                <span className="font-mono-num text-sm font-semibold text-[#eceae4]">
-                  Lv. {fmtNum(ch.level, lang)}
-                </span>
-                <span className="text-xs text-[#a8b0bd]">{d.rank}</span>
-                <span className="mt-0.5 text-[11px] text-[#a8b0bd]">
-                  {lang === 'fa' ? d.location.fa : d.location.en}
-                </span>
-              </div>
-            </div>
-
-            {/* Vital Progress Bars & Primary Combat Stats */}
-            <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-end">
-              <div className="space-y-2 lg:col-span-7">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-[#a8b0bd]">EXP</span>
-                  <span className="font-mono-num text-[#eceae4]">
-                    {fmtNum(ch.xp, lang)} / {fmtNum(d.xpNeed, lang)} ({fmtNum(xpPct, lang)}%)
-                  </span>
-                </div>
-                <div className="h-2 w-full overflow-hidden rounded-full bg-[#161a23]">
-                  <div
-                    className="h-full rounded-full bg-[#c82832] transition-all"
-                    style={{ width: `${xpPct}%` }}
-                  />
-                </div>
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1 text-xs text-[#a8b0bd]">
-                  <span className="font-mono-num">
-                    HP <strong className="text-[#eceae4]">{fmtNum(d.hp, lang)}</strong>
-                  </span>
-                  <span className="font-mono-num">
-                    RE <strong className="text-[#eceae4]">{fmtNum(d.reiatsu, lang)}</strong>
-                  </span>
-                  <span className="font-mono-num">
-                    EN <strong className="text-[#eceae4]">{fmtNum(d.energy.en, lang)}/{fmtNum(d.energy.max, lang)}</strong>
-                  </span>
-                  <span className="font-mono-num">
-                    🪙 <strong className="text-[#eceae4]">{fmtNum(ch.coins, lang)}</strong>
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap gap-2 lg:col-span-5 lg:justify-end">
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => onNavigate('battle')}
-                  className="flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#9e1c24] px-4 text-xs font-semibold text-[#eceae4] transition-colors hover:bg-[#c82832] sm:flex-none"
-                >
-                  <Swords className="h-4 w-4" />
-                  <span>{copy.dashboard.enterBattle}</span>
-                </button>
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={onExplore}
-                  className="flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl border border-[#2b3240] bg-[#161a23]/90 px-4 text-xs font-semibold text-[#eceae4] transition-colors hover:border-[#a8b0bd]/50 sm:flex-none"
-                >
-                  <Compass className="h-4 w-4 text-[#a8b0bd]" />
-                  <span>{copy.dashboard.exploreRealm}</span>
-                </button>
-                <button
-                  type="button"
-                  disabled={busy || dailyDone}
-                  onClick={onClaimDaily}
-                  className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[#2b3240] bg-[#0f1218]/90 px-3.5 text-xs font-medium text-[#eceae4] transition-colors hover:border-[#a8b0bd]/50 disabled:opacity-50"
-                >
-                  <Gift className="h-4 w-4 text-[#c82832]" />
-                  <span>{dailyDone ? copy.dashboard.dailyClaimed : copy.dashboard.dailyTribute}</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        </SectionArtwork>
-      </div>
+      <Hero
+        state={state} lang={lang} copy={copy} busy={busy} dailyDone={dailyDone}
+        onBattle={() => onNavigate('battle')} onExplore={onExplore} onDaily={onClaimDaily}
+      />
 
       {/* Key Metrics Strip (No pill clutter, hairline borders) */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">

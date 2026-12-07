@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { Award, Check, Copy, Flame, Plus, Sparkles, Swords } from 'lucide-react';
+import { Award, Check, Copy, Flame, Plus } from 'lucide-react';
 import type { Lang, StatKey } from './data.js';
 import type { CopyDict } from './i18n.js';
 import { fmtNum } from './i18n.js';
 import type { ClientState } from './types.js';
+import { AbilityDeck } from './AbilityDeck.js';
 import { ProfileAvatar, SectionArtwork } from './SectionArtwork.js';
 
 interface CharacterPowersViewProps {
@@ -228,75 +229,25 @@ export const CharacterPowersView: React.FC<CharacterPowersViewProps> = ({
             </div>
           </div>
 
-          {/* Kidō Spellbook */}
-          <div className="rounded-2xl border border-[#252b37] bg-[#0f1218] p-4 sm:p-5 lg:col-span-7">
-            <h2 className="mb-3 flex items-center gap-2 font-display text-sm font-semibold text-[#eceae4]">
-              <Sparkles className="h-4 w-4 text-[#c82832]" />
-              <span>{copy.character.kidoGrimoire}</span>
-            </h2>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="space-y-2">
-                <div className="text-xs font-semibold text-[#a8b0bd]">{copy.battle.hadoHeading}</div>
-                {state.catalog.hadoSpells.map((sp) => {
-                  const known = ch.kido.had.includes(sp.num);
-                  const cost = sp.num * 35 + 150;
-                  return (
-                    <div
-                      key={sp.num}
-                      className="flex items-center justify-between rounded-xl border border-[#252b37] bg-[#161a23]/60 px-3 py-2"
-                    >
-                      <div>
-                        <div className="text-xs font-semibold text-[#eceae4]">
-                          #{fmtNum(sp.num, lang)} {lang === 'fa' ? sp.fa : sp.en}
-                        </div>
-                        <div className="font-mono-num text-[11px] text-[#a8b0bd]">×{sp.mult}</div>
-                      </div>
-                      <button
-                        type="button"
-                        disabled={busy || known || ch.coins < cost}
-                        onClick={() => onLearnKido('had', sp.num)}
-                        className={`min-h-[34px] rounded-lg px-2.5 text-[11px] font-semibold ${
-                          known ? 'border border-[#252b37] text-[#a8b0bd]' : 'bg-[#9e1c24] text-[#eceae4] disabled:opacity-45'
-                        }`}
-                      >
-                        {known ? copy.character.learned : `${copy.character.learnSpell} (${fmtNum(cost, lang)} 🪙)`}
-                      </button>
-                    </div>
-                  );
-                })}
-              </div>
-
-              <div className="space-y-2">
-                <div className="text-xs font-semibold text-[#a8b0bd]">{copy.battle.bakudoHeading}</div>
-                {state.catalog.bakudoSpells.map((sp) => {
-                  const known = ch.kido.bak.includes(sp.num);
-                  const cost = sp.num * 35 + 150;
-                  return (
-                    <div
-                      key={sp.num}
-                      className="flex items-center justify-between rounded-xl border border-[#252b37] bg-[#161a23]/60 px-3 py-2"
-                    >
-                      <div>
-                        <div className="text-xs font-semibold text-[#eceae4]">
-                          #{fmtNum(sp.num, lang)} {lang === 'fa' ? sp.fa : sp.en}
-                        </div>
-                        <div className="font-mono-num text-[11px] text-[#a8b0bd]">Shield ×{sp.shield}</div>
-                      </div>
-                      <button
-                        type="button"
-                        disabled={busy || known || ch.coins < cost}
-                        onClick={() => onLearnKido('bak', sp.num)}
-                        className={`min-h-[34px] rounded-lg px-2.5 text-[11px] font-semibold ${
-                          known ? 'border border-[#252b37] text-[#a8b0bd]' : 'bg-[#9e1c24] text-[#eceae4] disabled:opacity-45'
-                        }`}
-                      >
-                        {known ? copy.character.learned : `${copy.character.learnSpell} (${fmtNum(cost, lang)} 🪙)`}
-                      </button>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
+          <div className="lg:col-span-7">
+            <AbilityDeck groups={(['had', 'bak'] as const).map((kind) => ({
+              id: kind,
+              label: kind === 'had' ? copy.battle.hadoHeading : copy.battle.bakudoHeading,
+              glyph: kind === 'had' ? '破' : '縛',
+              hue: kind === 'had' ? 18 : 195,
+              cards: (kind === 'had' ? state.catalog.hadoSpells : state.catalog.bakudoSpells).map((sp) => {
+                const known = ch.kido[kind].includes(sp.num);
+                const cost = sp.num * 35 + 150;
+                return {
+                  key: `${kind}${sp.num}`,
+                  name: lang === 'fa' ? sp.fa : sp.en,
+                  glyph: kind === 'had' ? '破' : '縛',
+                  note: known ? `✓ ${copy.character.learned}` : `${fmtNum(cost, lang)} 🪙`,
+                  disabled: busy || known || ch.coins < cost,
+                  use: () => onLearnKido(kind, sp.num),
+                };
+              }),
+            }))} />
           </div>
         </div>
       )}
