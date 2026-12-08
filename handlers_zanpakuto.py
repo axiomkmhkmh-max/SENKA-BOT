@@ -89,7 +89,7 @@ async def _state(uid):
     from znp_lock import blade_allowed
     if z.get("blade_id") and not await blade_allowed(uid, z["blade_id"]):  # owner-only blade: hidden from others
         z.pop("blade_id", None)
-    if z.get("blade_id") and not blade_valid(z["blade_id"], ch["level"], z.get("owned")):  # also drops a paid blade nobody bought
+    if z.get("blade_id") and not blade_valid(z["blade_id"], __import__("znp_lock").gate(uid, ch["level"]), __import__("znp_lock").owned_for(uid, z.get("owned"))):  # also drops a paid blade nobody bought
         z.pop("blade_id", None)
         await col("characters").update_one({"user_id": uid}, {"$unset": {"zanpakuto.blade_id": ""}})
     # Bond is per blade (data_zanpakuto.bond_key): taking the weapon out does not touch it.
@@ -121,7 +121,7 @@ async def zanpakuto_panel(ctx, arg):
     body += "\n" + _pressure(z["mastery"], ctx.lang)
     rows = [[(_t(ctx.lang, "b_train"), "ztrn", "")]]
     rows.append([("📖 توانایی‌های تیغه" if ctx.lang == "fa" else "📖 Blade abilities", "znpa", "")])  # Nov 27: the blade's technique, finisher and Bankai
-    if reachable_blades(ch["level"]):  # the blade is chosen here, not by the weapon in hand
+    if reachable_blades(__import__("znp_lock").gate(ctx.uid, ch["level"])):  # the blade is chosen here, not by the weapon in hand
         rows.append([("🗡 تغییر تیغه" if ctx.lang == "fa" else "🗡 Choose blade", "znpb", "")])
     if not z.get("shikai") and lv >= n1[0] and bond >= n1[1]:
         rows.append([(_t(ctx.lang, "b_rel1", f=f1), "zrel", "1")])
@@ -143,13 +143,13 @@ async def blade_choose(ctx, arg):
     ch, z = await _state(ctx.uid)
     if not ch:
         return Out(ctx.t("not_registered"), [nav(ctx)])
-    from znp_lock import blade_allowed
-    owned = z.get("owned") or []
-    picks = [b for b in unlocked_blades(ch["level"], owned) if await blade_allowed(ctx.uid, b)]
+    from znp_lock import blade_allowed, gate, owned_for
+    owned = owned_for(ctx.uid, z.get("owned") or [])
+    picks = [b for b in unlocked_blades(gate(ctx.uid, ch["level"]), owned) if await blade_allowed(ctx.uid, b)]
     rows = [[(f"{tier_label(b, ctx.lang)} · {BLADE_STAGES[b]['shikai'][0 if ctx.lang == 'fa' else 1]}"
               + (" 🧪" if b in BETA_BLADES else ""), "znpc", b)] for b in picks]
     # paid blades this level has reached but the player has not bought yet: a price button
-    for b in reachable_blades(ch["level"]):
+    for b in reachable_blades(gate(ctx.uid, ch["level"])):
         if b in PAID_BLADES and b not in owned and await blade_allowed(ctx.uid, b):
             rows.append([(f"💰 {tier_label(b, ctx.lang)} · {BLADE_STAGES[b]['shikai'][0 if ctx.lang == 'fa' else 1]} — "
                           f"{fnum(blade_price(b), ctx.lang)}", "znpbuy", b)])
@@ -167,12 +167,12 @@ async def blade_buy(ctx, arg):
     ch, z = await _state(ctx.uid)
     if not ch:
         return Out(ctx.t("not_registered"), [nav(ctx)])
-    if ch.get("race") not in ("shinigami", "visored") or bid not in PAID_BLADES or bid not in reachable_blades(ch["level"]):
+    if ch.get("race") not in ("shinigami", "visored") or bid not in PAID_BLADES or bid not in reachable_blades(__import__("znp_lock").gate(ctx.uid, ch["level"])):
         return Out(alert=("این تیغه هنوز باز نشده." if ctx.lang == "fa" else "That blade is still locked."))
     from znp_lock import blade_allowed
     if not await blade_allowed(ctx.uid, bid):
         return Out(alert=("این تیغه فقط برای مالک بازی است." if ctx.lang == "fa" else "This blade is reserved for the owner."))
-    if bid in (z.get("owned") or []):
+    if bid in __import__("znp_lock").owned_for(ctx.uid, z.get("owned") or []):
         return Out(alert=("این تیغه را قبلاً خریده‌ای." if ctx.lang == "fa" else "You already own this blade."))
     price = blade_price(bid)
     name = BLADE_STAGES[bid]["shikai"][0 if ctx.lang == "fa" else 1]
@@ -200,7 +200,7 @@ async def blade_set(ctx, arg):
     ch, z = await _state(ctx.uid)
     if not ch:
         return Out(ctx.t("not_registered"), [nav(ctx)])
-    if not blade_valid(arg, ch["level"], z.get("owned")):
+    if not blade_valid(arg, __import__("znp_lock").gate(ctx.uid, ch["level"]), __import__("znp_lock").owned_for(ctx.uid, z.get("owned"))):
         return Out(alert=("این تیغه هنوز باز نشده." if ctx.lang == "fa" else "That blade is still locked."))
     from znp_lock import blade_allowed
     if not await blade_allowed(ctx.uid, arg):
@@ -290,7 +290,7 @@ async def blade_abilities(ctx, arg):
     if not ch:
         return Out(ctx.t("not_registered"), [nav(ctx)])
     fa = ctx.lang == "fa"
-    reach = reachable_blades(ch["level"])
+    reach = reachable_blades(__import__("znp_lock").gate(ctx.uid, ch["level"]))
     bid = arg if arg in BLADE_STAGES else z.get("blade_id")
     if bid not in BLADE_STAGES:
         text = ("📖 هنوز تیغه‌ای انتخاب نکرده‌ای. یکی را از لیست انتخاب کن تا توانایی‌هایش را ببینی." if fa
@@ -316,6 +316,8 @@ async def blade_abilities(ctx, arg):
     if bid == "kyoka_suigetsu":
         lines.append("🌫️ کیوکا سویگتسو کیت مخصوص خودش را دارد: ۴ توانایی توهمی، و بعد از شیکای ۵ توانایی (از جمله «کانزن سایمین»)." if fa
                      else "🌫️ Kyōka Suigetsu has its own kit: 4 illusion abilities, and 5 after Shikai (including Kanzen Saimin).")
+    elif bid in __import__("engine_kit").BLADES:  # Dec 8: Yamamoto / Kyōraku: normal, Shikai and Bankai powers
+        lines.extend(__import__("engine_kit").describe(bid, fa))
     else:
         t = blade_technique(bid)
         if t:
@@ -383,7 +385,7 @@ async def blade_abilities(ctx, arg):
     lines.append(("ℹ️ در نبرد اول دکمه‌ی 🗡 شیکای را بزن؛ بعد دکمه‌ی تکنیک و ضربه‌ی نهایی ظاهر می‌شوند. بانکای با پر شدن روحیه‌ی جنگ فعال می‌شود (دکمه‌ی 👑 یا تایپ «بانکای»)." if fa
                   else "ℹ️ In a fight press 🗡 Shikai first; the technique and finisher buttons then appear. Bankai opens when the spirit gauge is full (the 👑 button or type «Bankai»)."))
     rows = []
-    if bid != z.get("blade_id") and blade_valid(bid, ch["level"], z.get("owned")):
+    if bid != z.get("blade_id") and blade_valid(bid, __import__("znp_lock").gate(ctx.uid, ch["level"]), __import__("znp_lock").owned_for(ctx.uid, z.get("owned"))):
         rows.append([("✅ انتخاب این تیغه" if fa else "✅ Choose this blade", "znpc", bid)])
     others = [b for b in reach if b != bid]
     pair = []

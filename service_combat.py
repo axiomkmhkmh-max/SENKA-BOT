@@ -161,7 +161,7 @@ async def build_player(ch: dict, name: str = None):
     if zstate.get("blade_id") and not await blade_allowed(ch.get("user_id"), zstate["blade_id"]):
         zstate = dict(zstate, blade_id=None)
     from data_zanpakuto import PAID_BLADES
-    if zstate.get("blade_id") in PAID_BLADES and zstate["blade_id"] not in (zstate.get("owned") or []):  # paid blade nobody bought
+    if zstate.get("blade_id") in PAID_BLADES and zstate["blade_id"] not in (zstate.get("owned") or []) and not __import__("znp_lock").is_owner(ch.get("user_id")):  # paid blade nobody bought
         zstate = dict(zstate, blade_id=None)
     from data_zanpakuto import bond_value
     bond = bond_value(ch)  # per blade: the bond belongs to the chosen blade, not to the weapon in hand
@@ -284,6 +284,7 @@ async def build_player(ch: dict, name: str = None):
         fighter[_slot] = (__import__("data_zanpakuto").blade_extra(zstate.get("blade_id"), _slot)
                           if __import__("data_zanpakuto").abilities_open(zstate) else None)
     fighter["blade"] = zstate.get("blade_id")  # Pack 1: the in-battle Shikai line speaks this blade's release command
+    __import__("engine_kit").init_fighter(fighter)  # Dec 8: Yamamoto / Kyōraku get their phase kit (normal / Shikai / Bankai powers)
     fighter["evs"] = evo_stage(ch)  # evolution stage: opens the canon race techniques (data_race_tech)
     fighter["tm"] = {k: int(v) for k, v in (ch.get("tech_lvl") or {}).items()}  # technique mastery (race technique cards)
     from service_abilities import loadout, consume_prefight, prefight  # ability families: the type on each button, levels, the Kidō picks (Nov 21)

@@ -131,7 +131,7 @@ def _act_rows(ctx, f, sid, pub=False, pot=False, dist=None, side_on=False):
             b2 = {**b2, **b2["bk"]}
             special.append(mk(f"💥 {b2['fa' if fa else 'en']}", "b2"))
         else:
-            special.append(mk(f"🔰 {b2['fa' if fa else 'en']}", "b2"))
+            special.append(mk(f"{b2.get('ic', '🔰')} {b2['fa' if fa else 'en']}", "b2"))
     for _slot, _ic in (("b3", "🔥"), ("b4", "🛠"), ("b5", "☀️")):  # Nov 27 round 4: Yamamoto's / Urahara's 3rd and 4th simple abilities
         if E.can(f, _slot):
             u = f[_slot]
@@ -139,7 +139,7 @@ def _act_rows(ctx, f, sid, pub=False, pot=False, dist=None, side_on=False):
                 u = {**u, **u["bk"]}
                 special.append(mk(f"💥 {u['fa' if fa else 'en']}", _slot))
             else:
-                special.append(mk(f"{_ic} {u['fa' if fa else 'en']}", _slot))
+                special.append(mk(f"{u.get('ic', _ic)} {u['fa' if fa else 'en']}", _slot))
     if f.get("blade") == "kyoka_suigetsu":
         shikai = bool((f.get("x") or {}).get("kyoka_shikai_t", 0) > 0)
         names = (["🌫️ توهم مطلق" if fa else "🌫️ Absolute Illusion", "🪞 دنیای آینه‌ای" if fa else "🪞 Mirror World",
@@ -159,7 +159,7 @@ def _act_rows(ctx, f, sid, pub=False, pot=False, dist=None, side_on=False):
         bu = f["bu"]
         if f["form"]["on"] == 2 and bu.get("bk"):
             bu = {**bu, **bu["bk"]}
-        rows.append([mk("👑 " + bu["fa" if fa else "en"], "bu")])
+        rows.append([mk(f"{bu.get('ic', '👑')} " + bu["fa" if fa else "en"], "bu")])
 
     # 4. MOVE: one compact row
     rows.append([mk("🏃 " + move_label(f.get("race"), "shunpo")[i], "mvs"),
@@ -302,6 +302,18 @@ async def battle_panel(ctx, doc, events=None):
                       else f"⏳ Shikai cooldown: {kx['kyoka_shikai_cd']}\n")
         title += ctx.t("kyoka_stat_scaling", re=fnum(E.eff(st["a"], "reiatsu"), ctx.lang),
                        zan=fnum(E.eff(st["a"], "zanjutsu"), ctx.lang)) + "\n"
+    if st["a"].get("kit"):  # Dec 8: Yamamoto / Kyōraku: the phase, the Shikai timer and the Bankai script
+        kx, fa_ = st["a"].get("x") or {}, ctx.lang == "fa"
+        if st["a"]["form"]["on"] == 2:
+            if st["a"]["kit"]["id"] == "katen_kyokotsu":
+                i_, n_ = int(kx.get("kt_i", 0)), len(__import__("engine_kit").KT_SCRIPT)
+                title += (f"🎭 بانکای · پرده {min(i_, n_)}/{n_}\n" if fa_ else f"🎭 Bankai · step {min(i_, n_)}/{n_}\n")
+            else:
+                title += (f"☀️ بانکای فعال · {max(1, st['a']['form']['left'] - 1)} نوبت\n" if fa_ else f"☀️ Bankai active · {max(1, st['a']['form']['left'] - 1)} turns\n")
+        elif kx.get("sh_t", 0) > 0:
+            title += (f"🗡 شیکای فعال · {max(1, kx['sh_t'] - 1)} نوبت باقی‌مانده\n" if fa_ else f"🗡 Shikai active · {max(1, kx['sh_t'] - 1)} turns remaining\n")
+        elif kx.get("sh_cd", 0) > 0:
+            title += (f"⏳ کول‌داون شیکای: {kx['sh_cd']}\n" if fa_ else f"⏳ Shikai cooldown: {kx['sh_cd']}\n")
     from service_fightfx import challenge_line
     title += challenge_line(st, ctx.lang)
     text = battle_text(ctx.lang, st, events, title)

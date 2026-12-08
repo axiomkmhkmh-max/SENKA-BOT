@@ -1,0 +1,437 @@
+"""Kit blades (Dec 8): Ryūjin Jakka / Zanka no Tachi (Yamamoto) and Katen Kyōkotsu (Kyōraku).
+
+Each of these two blades has three phases with their own buttons:
+  base    - the normal powers          (before Shikai)
+  shikai  - the Shikai powers          (the in-fight 🗡 Shikai button: 4 actions, then a 3 turn cooldown)
+  bankai  - the Bankai powers          (the 👑 release: once per fight)
+`refresh(f)` rewrites the fighter's button slots (bt / b2 / b3 / b4 / b5 / bu) for the current phase, so the normal engine
+rules (can(), cost, cooldown, the combat keyboard) keep working. `cast` resolves a slot of a kit blade.
+Every number below is the number of the design text (percent / 100); change KIT_POWER to scale all damage at once.
+"""
+BLADES = ("zanka_no_tachi", "katen_kyokotsu")
+SLOTS = ("bt", "b2", "b3", "b4", "b5", "bu")
+KIT_POWER = 1.0          # global damage scale of every kit ability (1.0 = the numbers of the design text)
+SHIKAI_T = 5             # 4 actions after the release turn (the counter ticks at the start of each own turn)
+SHIKAI_CD = 8            # counted from the release: 4 turns of shikai + 3 turns of cooldown (+1 for the release turn)
+BANKAI_SEAL = 3          # turns without special skills after a Bankai ends
+YAMAMOTO_BANKAI_TURNS = 3   # left=3: the release turn + 2 actions
+BANKAI_POWER = 1.25      # Yamamoto's Bankai passive: +25% power of the Bankai skills
+
+# ---- Katen Kyōkotsu: the four acts of the Bankai. The first two entries are the LATE START (the nerf): the stage is being set. ----
+KT_WINDUP = 2
+KT_SCRIPT = ["wait"] * KT_WINDUP + ["a1", "a2", "a2", "a3", "a3", "a4"]
+KT_DRAIN = {"pve": 0.15, "boss": 0.02, "pvp": 0.15}   # Act III: share of the foe's BASE pool lost per turn (a boss's pool is huge)
+KT_ACT_NAMES = {
+    "a1": ("پرده‌ی اول – ایچیدانمه: تامِرای‌کیزو نو واکاچیای", "Act I – Ichidanme: Tameraikizu no Wakachiai"),
+    "a2": ("پرده‌ی دوم – نیدانمه: زانکی نو شیتونه", "Act II – Nidanme: Zanki no Shitone"),
+    "a3": ("پرده‌ی سوم – ساندانمه: دانگیو نو فوچی", "Act III – Sandanme: Dangyo no Fuchi"),
+    "a4": ("پرده‌ی پایانی – شیمه نو دان: ایتوکیری‌باسامی چیزومه نو نودوبوئه", "Final Act – Shime no Dan: Itokiribasami Chizome no Nodobue"),
+}
+
+
+def _sp(fa, en, cost, cd, **kw):
+    return {"fa": fa, "en": en, "cost": cost, "cd": cd, **kw}
+
+
+def _bt(fa, en, cost, cd, blade_fa, blade_en, **kw):
+    return _sp(fa, en, cost, cd, kind="heavy", blade_fa=blade_fa, blade_en=blade_en, **kw)
+
+
+_YAM_SHIKAI = {
+    "b3": _sp("جوکاکو انجو: قلعه شعله‌ها", "Jōkaku Enjō: Fortress of Flames", 0.12, 4,
+              bf_self=[{"red": 0.60, "t": 2}, {"wall": True, "t": 1}],
+              txt=("🔥 دیواری از آتش دور میدان بالا رفت: ۶۰٪ آسیب کمتر و حمله‌ی مستقیم به یاماموتو ممکن نیست!",
+                   "🔥 A wall of fire rises: 60% less damage taken and no direct attack can reach Yamamoto!")),
+    "b4": _sp("اِنِتسو جیگوکو: جهنم شعله‌ها", "Ennetsu Jigoku: Hell of Flames", 0.15, 4, mult=3.5),
+    "b5": _sp("گوکا: آتش ویرانگر", "Gōka: Annihilating Fire", 0.16, 4, mult=4.0,
+              bf_foe=[{"def": -0.30, "t": 2}]),
+    "bu": _sp("ریوجین جاکا: شمشیر شعله", "Ryūjin Jakka: Homura no Ken", 0.22, 5, mult=4.5, pierce=0.20, crit=0.35),
+}
+_YAM_BANKAI = {
+    "b5": _sp("شرق – کیوکوجیتسوجین: تیغه‌ی خورشید", "East – Kyokujitsujin: Blade of the Sun", 0.20, 2,
+              mult=5.0 * BANKAI_POWER, pierce=0.50, crit=0.30),
+    "b3": _sp("غرب – زانجیتسو گوکوی: زره‌ی خورشید", "West – Zanjitsu Gokui: Armour of the Sun", 0.15, 2,
+              bf_self=[{"red": 0.50, "thorns": 0.25, "dmg": 0.30, "t": 2}],   # with the Bankai passive (-40%) the total is -70%
+              txt=("☀️ بدن یاماموتو به حرارت سطح خورشید رسید: ۷۰٪ آسیب کمتر، ۳۰٪ حمله‌ی بیشتر، و هر دشمنی که نزدیک شه می‌سوزه!",
+                   "☀️ Yamamoto burns as hot as the sun: 70% less damage, +30% attack, and whoever strikes him up close is burned!")),
+    "b4": _sp("جنوب – کاکا جومانوکوشی: ارتش مردگان آتشین", "South – Kaka Jūmanokushi: Army of Burning Dead", 0.18, 2,
+              mult=3.5 * BANKAI_POWER, bf_foe=[{"dmg": -0.30, "t": 2}], fear=2),
+    "bu": _sp("شمال – تنچی کایجین: خاکستر آسمان و زمین", "North – Tenchi Kaijin: Ash of Heaven and Earth", 0.30, 99,
+              mult=6.5 * BANKAI_POWER, pierce=0.50, low_hp=(0.25, 0.20), once=True, id="zk_north"),
+}
+_KT_BASE = {
+    "bt": _bt("ضربه‌ی دو شمشیر", "Dual Blade Strike", 0.08, 2, "کاتن کیوکوتسو", "Katen Kyōkotsu", mult=1.60),
+    "b2": _sp("قدم سایه", "Shadow Step", 0.08, 3, bf_self=[{"dodge": 0.25, "t": 2}],
+              txt=("👣 شونسوی توی سایه‌ها لغزید: ۲۵٪ شانس جاخالی بیشتر برای ۲ نوبت.", "👣 Shunsui slips into the shadows: +25% dodge for 2 turns.")),
+    "b3": _sp("بازی تاکتیکی", "Tactical Play", 0.10, 3, bf_foe=[{"miss": 0.20, "t": 2}], bf_self=[{"hoho": 0.15, "t": 2}],
+              txt=("🎲 حریف گیج شد: ۲۰٪ دقتش کم شد و سرعت شونسوی ۱۵٪ رفت بالا (۲ نوبت).",
+                   "🎲 The foe is thrown off: -20% accuracy, and Shunsui is 15% faster (2 turns).")),
+    "b4": _sp("ضربه‌ی غافلگیرکننده", "Unexpected Strike", 0.10, 3, mult=2.0, crit=0.25),
+}
+_KT_SHIKAI = {
+    "bt": _bt("کاگه‌اونی: بازی سایه", "Kageoni: Shadow Tag", 0.10, 3, "کاتن کیوکوتسو", "Katen Kyōkotsu", mult=2.8, pierce=0.25),
+    "b2": _sp("ایرواونی: بازی رنگ‌ها", "Irooni: Colour Tag", 0.12, 3, mult=3.5, colour=True),
+    "b3": _sp("داروما‌سان گا کورونده: بازی داروما", "Daruma-san ga Koronda: Daruma Game", 0.12, 4, daruma=True,
+              txt=("🎎 «داروما‌سان گا کورونده!» اگه حریف تو نوبت بعدش تکون بخوره، ۳۰۰٪ آسیب می‌گیره و ۳۰٪ شانس داره نوبتش رو از دست بده!",
+                   "🎎 «Daruma-san ga Koronda!» If the foe moves next turn it takes 300% damage and has a 30% chance to lose its turn!")),
+    "b4": _sp("تاکااونی: بازی بلندی", "Takaoni: High Ground Tag", 0.12, 3, mult=3.2, bf_self=[{"dmg": 0.20, "t": 2}]),
+}
+COLOURS = (("قرمز", "red"), ("آبی", "blue"), ("زرد", "yellow"), ("سبز", "green"), ("بنفش", "purple"))
+
+
+ICONS = {  # (blade, phase, slot) -> button icon
+    ("zanka_no_tachi", "shikai", "b3"): "🏯", ("zanka_no_tachi", "shikai", "b4"): "🌋", ("zanka_no_tachi", "shikai", "b5"): "🔥",
+    ("zanka_no_tachi", "shikai", "bu"): "⚔️", ("zanka_no_tachi", "bankai", "b5"): "☀️", ("zanka_no_tachi", "bankai", "b3"): "🛡",
+    ("zanka_no_tachi", "bankai", "b4"): "💀", ("zanka_no_tachi", "bankai", "bu"): "🌋",
+    ("katen_kyokotsu", "base", "b2"): "👣", ("katen_kyokotsu", "base", "b3"): "🎲", ("katen_kyokotsu", "base", "b4"): "⚡",
+    ("katen_kyokotsu", "shikai", "b2"): "🎨", ("katen_kyokotsu", "shikai", "b3"): "🎎", ("katen_kyokotsu", "shikai", "b4"): "🏔",
+}
+
+
+def _scaled(spec, k):
+    s = dict(spec)
+    if s.get("mult"):
+        s["mult"] = round(s["mult"] * k * KIT_POWER, 3)
+    return s
+
+
+def specs_for(blade, phase, used=()):
+    """{slot: spec or 'orig'} for the phase. 'orig' = keep the fighter's own technique / second ability (Yamamoto)."""
+    out = {s: None for s in SLOTS}
+    if blade == "zanka_no_tachi":
+        if phase == "bankai":
+            src = _YAM_BANKAI
+        else:
+            src = {"bt": "orig", "b2": "orig", **(_YAM_SHIKAI if phase == "shikai" else {})}
+    else:
+        if phase == "bankai":
+            src = {}
+        else:
+            src = _KT_SHIKAI if phase == "shikai" else _KT_BASE
+    k = 1.20 if (blade == "katen_kyokotsu" and phase == "shikai") else 1.0   # Theatrical Master in Shikai: +20% skill power
+    for slot, sp in src.items():
+        if sp == "orig":
+            out[slot] = "orig"
+        elif not (sp.get("once") and sp.get("id") in used):
+            out[slot] = _scaled(sp, k)
+            ic = ICONS.get((blade, phase, slot))
+            if ic:
+                out[slot]["ic"] = ic
+    return out
+
+
+# ---------------------------------------------------------------- engine helpers (imported lazily: engine imports this module)
+def _E():
+    import engine
+    return engine
+
+
+def is_kit(f) -> bool:
+    return bool(f.get("kit"))
+
+
+def phase(f) -> str:
+    if f["form"]["on"] == 2:
+        return "bankai"
+    return "shikai" if int(_E()._x(f).get("sh_t", 0)) > 0 else "base"
+
+
+def init_fighter(f):
+    """Call once when the fighter is built (service_combat.build_player). No-op for any other blade."""
+    if f.get("blade") not in BLADES or not (f.get("bt") or f.get("b2") or f.get("bu")):
+        return
+    f["kit"] = {"id": f["blade"], "bt0": f.get("bt"), "b20": f.get("b2"), "ph": ""}
+    f["b3"] = f["b4"] = f["b5"] = f["bu"] = None
+    refresh(f)
+
+
+def refresh(f):
+    """Put the current phase's powers on the buttons. A phase change clears the cooldowns of the slots."""
+    if not is_kit(f):
+        return
+    E = _E()
+    x = E._x(f)
+    ph = phase(f)
+    k = f["kit"]
+    sp = specs_for(k["id"], ph, tuple(x.get("kit_used") or ()))
+    for slot in SLOTS:
+        v = sp[slot]
+        if v == "orig":
+            v = k["bt0"] if slot == "bt" else k["b20"]
+        f[slot] = v
+    if k.get("ph") != ph:
+        k["ph"] = ph
+        for key in ("tcd", "b2_cd", "b3_cd", "b4_cd", "b5_cd", "bu_cd"):
+            x[key] = 0
+
+
+def can_release(f) -> bool:
+    """A kit blade's Bankai is once per fight."""
+    return not (is_kit(f) and E_x(f).get("bk_used"))
+
+
+def E_x(f):
+    return _E()._x(f)
+
+
+def text(ev, a, fa, en, d=""):
+    ev.append({"k": "kit", "a": a, "d": d, "fa": fa, "en": en})
+
+
+# ---------------------------------------------------------------- shikai / bankai lifecycle
+def shikai_can(f) -> bool:
+    x = E_x(f)
+    return int(x.get("sh_t", 0)) <= 0 and int(x.get("sh_cd", 0)) <= 0 and f["form"]["on"] != 2
+
+
+def on_shikai(state, side, ev):
+    E = _E()
+    f = state[side]
+    x = E._x(f)
+    x["sh_t"], x["sh_cd"] = SHIKAI_T, SHIKAI_CD
+    if f["kit"]["id"] == "zanka_no_tachi":   # +25% fire attacks, -20% damage taken, 15% to burn the foe with every attack
+        E.add_bf(f, {"dmg": 0.25, "red": 0.20, "burn_p": 0.15, "t": SHIKAI_T}, side, "kit_shikai")
+    refresh(f)
+    text(ev, f["name"], "🎭 شیکای: قدرت‌های جدید باز شد!" if f["kit"]["id"] == "katen_kyokotsu" else "🔥 شیکای: قدرت‌های آتشین باز شد!",
+         "🎭 Shikai: new powers open!" if f["kit"]["id"] == "katen_kyokotsu" else "🔥 Shikai: the fire powers open!")
+
+
+def _drop_bf(f, tag):
+    x = f.get("x") or {}
+    if x.get("bf"):
+        x["bf"] = [b for b in x["bf"] if b.get("tag") != tag]
+
+
+def on_bankai(state, side, ev):
+    """Called by the 👑 release right after the form opens, before anything reads form['left']."""
+    E = _E()
+    f = state[side]
+    x = E._x(f)
+    x["bk_used"], x["awake"], x["sh_t"], x["kit_used"], x["kt_i"], x["kt_share"] = 1, 0, 0, [], 0, 0
+    _drop_bf(f, "kit_shikai")
+    if f["kit"]["id"] == "zanka_no_tachi":
+        f["form"].update(mult=1.0, left=YAMAMOTO_BANKAI_TURNS)
+        E.add_bf(f, {"dmg": 0.40, "red": 0.40, "thorns": 0.20, "t": YAMAMOTO_BANKAI_TURNS}, side, "kit_bankai")  # +40% attack, -40% taken, burns close attackers
+    else:
+        f["form"].update(mult=1.0, left=len(KT_SCRIPT) + 1)
+        text(ev, f["name"], "🎭 پرده‌ی تئاتر داره بالا می‌ره... نمایش با دو نوبت تأخیر شروع میشه!",
+             "🎭 The curtain is rising... the play begins after a two-turn delay!")
+    refresh(f)
+
+
+def on_bankai_end(state, side, ev):
+    E = _E()
+    f = state[side]
+    x = E._x(f)
+    x["kt_share"] = 0
+    _drop_bf(f, "kit_bankai")
+    E.add_bf(f, {"seal": True, "t": BANKAI_SEAL}, side, "kit_seal")   # no special skills for 3 turns
+    refresh(f)
+    text(ev, f["name"], "🥀 بانکای تموم شد؛ تا ۳ نوبت مهارت ویژه ممکن نیست.", "🥀 The Bankai ends; no special skills for 3 turns.")
+
+
+def turn_start(state, side, rng, ev):
+    """Own turn start (engine.start_turn): shikai timer, Daruma timer, and the scripted acts of Katen's Bankai."""
+    E = _E()
+    f = state[side]
+    x = E._x(f)
+    if int(x.get("daruma", 0)) > 0:
+        x["daruma"] -= 1
+    if not is_kit(f):
+        return
+    if int(x.get("sh_cd", 0)) > 0:
+        x["sh_cd"] -= 1
+    if int(x.get("sh_t", 0)) > 0:
+        x["sh_t"] -= 1
+        if x["sh_t"] <= 0:
+            x["sk"] = 0
+            refresh(f)
+            text(ev, f["name"], "🔚 شیکای تموم شد.", "🔚 Shikai has ended.")
+    if f["kit"]["id"] == "katen_kyokotsu" and f["form"]["on"] == 2:
+        _katen_script(state, side, rng, ev)
+
+
+def _foe_kind(state, foe):
+    return "boss" if foe.get("foe") in _E().BOSS_FOES else "pvp" if (state.get("pvp") and not foe.get("wild")) else "pve"
+
+
+def _katen_script(state, side, rng, ev):
+    E = _E()
+    f, foe = state[side], state["b" if side == "a" else "a"]
+    x = E._x(f)
+    i = int(x.get("kt_i", 0))
+    x["kt_share"] = 0                                 # the shared wounds of Act I last one round
+    if i >= len(KT_SCRIPT) or foe["hp"] <= 0:
+        return
+    step = KT_SCRIPT[i]
+    x["kt_i"] = i + 1
+    first = i == 0 or KT_SCRIPT[i - 1] != step
+    if step == "wait":
+        text(ev, f["name"], "🎭 پرده هنوز بالا نرفته... صحنه داره آماده میشه.", "🎭 The curtain has not risen yet... the stage is being set.")
+        return
+    if first:
+        fa, en = KT_ACT_NAMES[step]
+        text(ev, f["name"], "🎭 <b>" + fa + "</b>", "🎭 <b>" + en + "</b>", foe["name"])
+    if step == "a1":
+        x["kt_share"] = 1
+        text(ev, f["name"], "🪢 زخم‌ها بین شونسوی و حریف تقسیم میشه: هر آسیبی که یکی بگیره، اون یکی هم می‌گیره!",
+             "🪢 Every wound is shared: whatever one takes, the other takes too!")
+    elif step == "a2":
+        if first:
+            E.add_bf(foe, {"dmg": -0.40, "def": -0.30, "t": 2}, side, "kit_a2")
+        E._deal(state, side, 1.2 * KIT_POWER, rng, ev, "bt", allow_procs=False)
+    elif step == "a3":
+        if first:
+            E.add_bf(foe, {"dmg": -0.50, "hoho": -0.50, "noregen": True, "t": 2}, side, "kit_a3")
+        d = max(1, int(foe["max_hp"] / max(1.0, float(foe.get("hpk", 1.0))) * KT_DRAIN[_foe_kind(state, foe)]))
+        foe["hp"] = max(0, foe["hp"] - d)
+        ev.append({"k": "dot", "d": foe["name"], "n": d, "fx": "kt_drain"})
+    elif step == "a4":
+        power = 6.0 * KIT_POWER
+        if foe["hp"] < foe["max_hp"] * 0.25:
+            power *= 1.25
+        x["kt_unavoid"] = 1                            # the final act takes hold of the foe: it cannot be dodged
+        try:
+            E._deal(state, side, power, rng, ev, "bt", allow_procs=False, extra_pierce=0.40)
+        finally:
+            x["kt_unavoid"] = 0
+
+
+# ---------------------------------------------------------------- casting a slot
+def cast(state, side, action, rng, ev):
+    E = _E()
+    f, foe = state[side], state["b" if side == "a" else "a"]
+    x = E._x(f)
+    spec = f[action]
+    f["re"] -= int(f["max_re"] * spec["cost"])
+    x["tcd" if action == "bt" else action + "_cd"] = spec["cd"]
+    ev.append({"k": "b2", "a": f["name"], "fa": spec["fa"], "en": spec["en"], "bk": 1})
+    if spec.get("once"):
+        x.setdefault("kit_used", []).append(spec["id"])
+    if spec.get("colour"):
+        c = COLOURS[rng.randrange(len(COLOURS))]
+        text(ev, f["name"], f"🎨 شونسوی رنگ «{c[0]}» رو انتخاب کرد و به همون قسمت ضربه زد!",
+             f"🎨 Shunsui picks {c[1]} and strikes the part of the foe that colour!", foe["name"])
+    if spec.get("crit"):
+        E.add_bf(f, {"crit": spec["crit"], "t": 1}, side, "kit_tmp")
+    if spec.get("mult"):
+        power = spec["mult"]
+        lh = spec.get("low_hp")
+        if lh and foe["hp"] < foe["max_hp"] * lh[0]:
+            power *= 1 + lh[1]
+        E._deal(state, side, power, rng, ev, "bt", allow_procs=True, extra_pierce=spec.get("pierce", 0.0))
+    _drop_bf(f, "kit_tmp")
+    if foe["hp"] > 0:
+        for b in spec.get("bf_foe", ()):
+            E.add_bf(foe, dict(b), side)
+        if spec.get("fear"):
+            E.add_fx(foe, "fear", int(spec["fear"]))
+            text(ev, f["name"], "😨 فشار روحی سنگینی روی {d} افتاد!", "😨 A crushing dread falls on {d}!", foe["name"])
+        if spec.get("daruma"):
+            E._x(foe)["daruma"] = 2
+    if f["hp"] > 0:
+        for b in spec.get("bf_self", ()):
+            E.add_bf(f, dict(b), side)
+    if spec.get("txt"):
+        text(ev, f["name"], spec["txt"][0], spec["txt"][1], foe["name"])
+    if spec.get("once"):
+        refresh(f)
+
+
+def daruma(state, side, action, rng):
+    """Before `side` acts: a foe caught in Daruma-san ga Koronda that moves (anything but a Guard) pays for it. Returns events."""
+    E = _E()
+    f = state[side]
+    x = E._x(f)
+    if int(x.get("daruma", 0)) <= 0 or action in ("df", "sd"):
+        return []
+    x["daruma"] = 0
+    ev = []
+    other = "b" if side == "a" else "a"
+    text(ev, f["name"], "🎎 تکون خوردی! {d} حرکتت رو دید!", "🎎 You moved! {d} saw it!", state[other]["name"])
+    E._deal(state, other, 3.0 * KIT_POWER, rng, ev, "bt", allow_procs=False)
+    if f["hp"] > 0 and rng.random() < 0.30:
+        E.add_fx(f, "skip", 1)
+        ev.append({"k": "fx", "a": state[other]["name"], "d": f["name"], "fx": "freeze"})
+    return ev
+
+
+# ---------------------------------------------------------------- passives and damage hooks
+def passive(f) -> dict:
+    """Katen's Theatrical Master: dodge / counter chance / damage reduction by phase (Yamamoto's passives are buffs)."""
+    if not is_kit(f) or f["kit"]["id"] != "katen_kyokotsu":
+        return {"dodge": 0.0, "counter": 0.0, "red": 0.0}
+    if phase(f) == "shikai":
+        return {"dodge": 0.15, "counter": 0.10, "red": 0.15}
+    return {"dodge": 0.10, "counter": 0.10, "red": 0.0}
+
+
+def share(state, att, dfn, dmg, ev):
+    """Act I: every wound is shared. The attacker takes the same wound the target just took; the mirrored wound is never
+    lethal (it leaves 1 HP) and ignores shields."""
+    for holder in (att, dfn):
+        if is_kit(holder) and (holder.get("x") or {}).get("kt_share"):
+            n = min(int(dmg), int(att["hp"]) - 1)
+            if n > 0:
+                att["hp"] -= n
+                ev.append({"k": "kit_share", "a": dfn["name"], "d": att["name"], "n": n})
+            return
+
+
+# ---------------------------------------------------------------- text for the blade panel
+def describe(blade, fa: bool):
+    """Panel lines (HTML) for the three phases of a kit blade."""
+    def pct(v):
+        return f"{int(round(v * 100))}٪" if fa else f"{int(round(v * 100))}%"
+
+    def line(sp):
+        ex = []
+        if sp.get("mult"):
+            ex.append(f"{pct(sp['mult'])} آسیب" if fa else f"{pct(sp['mult'])} damage")
+        if sp.get("pierce"):
+            ex.append(f"{pct(sp['pierce'])} نادیده‌گرفتن دفاع" if fa else f"ignores {pct(sp['pierce'])} defence")
+        if sp.get("crit"):
+            ex.append(f"{pct(sp['crit'])} شانس کریت" if fa else f"{pct(sp['crit'])} crit chance")
+        if sp.get("low_hp"):
+            ex.append(f"+{pct(sp['low_hp'][1])} اگه HP دشمن زیر {pct(sp['low_hp'][0])}" if fa else f"+{pct(sp['low_hp'][1])} if foe HP < {pct(sp['low_hp'][0])}")
+        if sp.get("once"):
+            ex.append("فقط یک بار" if fa else "once only")
+        if sp.get("txt"):
+            ex.append(sp["txt"][0 if fa else 1])
+        ic = sp.get("ic", "🗡")
+        tail = (f" · هزینه {pct(sp['cost'])}" if fa else f" · cost {pct(sp['cost'])}")
+        if sp["cd"] < 99:
+            tail += (f" · کول‌داون {sp['cd']}" if fa else f" · cooldown {sp['cd']}")
+        return f"{ic} <b>{sp['fa' if fa else 'en']}</b> — " + " · ".join(ex) + tail
+
+    head = {"base": ("⚪ حالت عادی", "⚪ Normal"), "shikai": (f"🗡 شیکای ({SHIKAI_T - 1} نوبت، {SHIKAI_CD - SHIKAI_T} نوبت کول‌داون)",
+                                                      f"🗡 Shikai ({SHIKAI_T - 1} turns, {SHIKAI_CD - SHIKAI_T} turn cooldown)"),
+            "bankai": ("💥 بانکای (فقط یک بار در مبارزه)", "💥 Bankai (once per fight)")}
+    out = []
+    for ph in ("base", "shikai", "bankai"):
+        sp = specs_for(blade, ph)
+        items = [v for v in sp.values() if isinstance(v, dict)]
+        if blade == "zanka_no_tachi" and ph != "bankai":
+            if ph == "base":
+                out.append(f"<b>{head[ph][0 if fa else 1]}</b>")
+                out.append("🗡 " + ("تکنیک و مهارت دوم ریوجین جاکا" if fa else "Ryūjin Jakka's technique and second ability"))
+                continue
+        if not items and blade == "katen_kyokotsu" and ph == "bankai":
+            out.append(f"<b>{head[ph][0 if fa else 1]}</b>")
+            for k_ in ("a1", "a2", "a3", "a4"):
+                out.append("🎭 " + KT_ACT_NAMES[k_][0 if fa else 1])
+            out.append(("⏳ شروع با ۲ نوبت تأخیر؛ پرده‌ها به‌ترتیب و خودکار اجرا میشن؛ بعدش ۳ نوبت مهارت ویژه قفله."
+                        if fa else "⏳ Starts after a 2-turn delay; the acts run in order, automatically; special skills are sealed for 3 turns afterwards."))
+            continue
+        out.append(f"<b>{head[ph][0 if fa else 1]}</b>")
+        if blade == "zanka_no_tachi" and ph == "shikai":
+            out.append("🔥 " + ("+۲۵٪ قدرت آتش · ۲۰٪ آسیب کمتر · ۱۵٪ شانس سوزاندن با هر حمله" if fa else "+25% fire power · 20% less damage taken · 15% to burn with every attack"))
+        if blade == "zanka_no_tachi" and ph == "bankai":
+            out.append("☀️ " + ("+۴۰٪ حمله · ۴۰٪ آسیب کمتر · +۲۵٪ قدرت مهارت‌های بانکای · مهاجم نزدیک می‌سوزه · حداکثر ۲ نوبت" if fa
+                              else "+40% attack · 40% less damage · +25% Bankai skill power · close attackers burn · 2 turns at most"))
+        if blade == "katen_kyokotsu" and ph == "shikai":
+            out.append("🎭 " + ("پسیو: ۲۰٪ قدرت مهارت بیشتر · ۱۵٪ جاخالی · ۱۵٪ آسیب کمتر" if fa else "Passive: +20% skill power · 15% dodge · 15% less damage"))
+        if blade == "katen_kyokotsu" and ph == "base":
+            out.append("🎭 " + ("پسیو: ۱۰٪ جاخالی · ۱۰٪ ضدحمله" if fa else "Passive: 10% dodge · 10% counter"))
+        out += [line(v) for v in items]
+    return out

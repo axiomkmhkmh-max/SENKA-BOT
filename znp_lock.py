@@ -4,7 +4,7 @@ with /znplock. Until that document is written, the built-in default below applie
 from config import settings
 from database import col
 
-DEFAULT_OWNER_ONLY = ["hyorinmaru"]  # Dayguren Hyōrinmaru: kept for the owner
+DEFAULT_OWNER_ONLY = ["hyorinmaru", "kyoka_suigetsu"]  # Hyōrinmaru and Kyōka Suigetsu (Dec 8: finished, kept for the owner). Undo live: /znplock kyoka_suigetsu off
 
 
 async def owner_only_blades() -> set:
@@ -27,3 +27,20 @@ async def set_owner_only(blade_id: str, on: bool) -> None:
     current = await owner_only_blades()
     current = set(current) | {blade_id} if on else set(current) - {blade_id}
     await col("settings").update_one({"_id": "znp_owner_only"}, {"$set": {"ids": sorted(current)}}, upsert=True)
+
+
+def is_owner(uid) -> bool:
+    return bool(settings.owner_id) and uid == settings.owner_id
+
+
+def gate(uid, level):
+    """Level used for the blade gates: the owner reaches every blade so new blades can be tested without grinding."""
+    return 999 if is_owner(uid) else level
+
+
+def owned_for(uid, owned):
+    """Owned blades; the owner has every paid blade for free (testing)."""
+    if not is_owner(uid):
+        return owned
+    from data_zanpakuto import PAID_BLADES
+    return sorted(set(owned or ()) | set(PAID_BLADES))

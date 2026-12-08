@@ -246,6 +246,10 @@ def events_text(lang: str, events: list) -> str:
                 out.append(f"💥 {a}: <b>{e.get('fa' if lang == 'fa' else 'en')}</b>!")
             else:
                 out.append(pick(lang, "lg_bt_" + str(e.get("kind")), a=a))
+        elif k == "kit":  # Dec 8: Yamamoto / Kyōraku kit: a line of flavour (static text; {a} / {d} are the escaped names)
+            out.append((e.get("fa") if lang == "fa" else e.get("en") or "").replace("{a}", a).replace("{d}", d))
+        elif k == "kit_share":  # Act I: the shared wound
+            out.append(f"🪢 {d} هم همون زخم رو گرفت: {n}" if lang == "fa" else f"🪢 {d} takes the same wound: {n}")
         elif k == "b2":  # the blade's second simple ability
             out.append(f"💥 {a}: <b>{e.get('fa' if lang == 'fa' else 'en')}</b>!" if e.get("bk")
                        else f"🔰 {a}: <b>{e.get('fa' if lang == 'fa' else 'en')}</b>!")

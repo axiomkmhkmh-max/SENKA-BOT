@@ -14,7 +14,8 @@ from engine_range import (START_DIST, ZONE_MAX, MOVES, reach_for, can_move, appl
                           apply_knockback, zone_mult, SIDESTEP)
 import data_kido as KD
 import data_balance as BAL
-import data_zanka as ZK  # Ryūjin Jakka's scorch
+import data_zanka as ZK
+import engine_kit as KIT  # Dec 8: Yamamoto / Kyoraku blade kits (shikai + bankai powers)
 import engine_combo as CB  # Combo Chain / Guard-Break (Roadmap v2.0)
 from data_bleachfx import (CERO_BREAK_AI, CERO_BREAK_PLAYER, CHANT_BAK, CHANT_HADO, CHANT_OPEN, GAUGE, RESOLVE,
                            RESURRECCION, RESURRECCION_RACES, SHUNPO_COUNTER, SIG)
@@ -120,6 +121,7 @@ def _new_x():
             # Kyōka Suigetsu: separate cooldowns and short-lived control effects.
             "ks_cd": {}, "ks_mirror": 0, "ks_dom": 0, "ks_dodge": 0, "ks_def_down": 0, "ks_decoy": 0, "hog_stage": 0,
             "kyoka_shikai_t": 0, "kyoka_shikai_cd": 0, "kyoka_hogyoku": 0, "bu_cd": 0, "b2_cd": 0, "b3_cd": 0, "b4_cd": 0, "b5_cd": 0,
+            "sh_t": 0, "sh_cd": 0, "bk_used": 0, "kit_used": [], "kt_i": 0, "kt_share": 0, "kt_unavoid": 0, "daruma": 0,
             # Combo Chain / Guard-Break (engine_combo): chain stacks, the last landed action, Guard lock (own turns)
             "cc_n": 0, "cc_last": "", "cc_lock": 0}
 
@@ -245,6 +247,7 @@ def _take_mult(dfn):
         m *= max(0.5, 1.0 - HOG_TAKE_STAGE * int(dx["hog_stage"]))
     if dx.get("gd_t", 0) > 0:  # Hierro and other guard techniques
         m *= dx.get("gd_m", 1.0)
+    m *= 1.0 - KIT.passive(dfn)["red"]  # Katen Kyōkotsu: Theatrical Master in Shikai
     return m
 
 
@@ -340,10 +343,14 @@ def _deal(state, side, power, rng, ev, kind="atk", allow_procs=True, extra_pierc
         ev.append({"k": "ks_decoy_hit", "a": dfn["name"], "d": att["name"]})
         _deal(state, "b" if side == "a" else "a", 3.00, rng, ev, "counter", allow_procs=False, src=KYOKA_DAMAGE_SRC)
         return 0
-    if kind != "bala" and _ab_defend(state, side, kind, rng, ev):  # Utsusemi, Schatten, Cero Doble...
+    unavoid = kind == "bala" or bool((att.get("x") or {}).get("kt_unavoid"))  # Bala and Katen's final act cannot be dodged
+    if bhas(dfn, "wall") and kind in ("atk", "hvy", "echo", "bt") and not unavoid:  # Jōkaku Enjō: no direct attack reaches the wielder
+        KIT.text(ev, att["name"], "🔥 دیوار آتش حمله‌ی {a} رو سوزوند!", "🔥 The wall of flame burns {a}'s attack away!")
+        return 0
+    if not unavoid and _ab_defend(state, side, kind, rng, ev):  # Utsusemi, Schatten, Cero Doble...
         return 0
     tmp = (att.get("x") or {}).get("tmp") or {}
-    dodge = dodge_chance(state, side) + bsum(dfn, "dodge") + float(dfn.get("mods", {}).get("dodge", 0.0))
+    dodge = dodge_chance(state, side) + bsum(dfn, "dodge") + float(dfn.get("mods", {}).get("dodge", 0.0)) + KIT.passive(dfn)["dodge"]
     if has_fx(dfn, "hiren"):  # Hirenkyaku: a blur of speed
         dodge += SIG["hiren"]["dodge"]
     dfx_state = dfn.get("x") or {}
@@ -359,16 +366,16 @@ def _deal(state, side, power, rng, ev, kind="atk", allow_procs=True, extra_pierc
     dodge = min(DODGE_CAP_ALL, dodge)
     if bhas(dfn, "nododge"):
         dodge = 0.0
-    if kind == "bala":  # Bala: a 100% hit, whatever the speed or the blur
+    if unavoid:  # Bala: a 100% hit, whatever the speed or the blur
         dodge = 0.0
     amiss = bsum(att, "miss")  # Sakanade, a daze: the attacker's own blows go astray
-    if amiss > 0 and kind not in ("bala", "counter") and rng.random() < min(0.75, amiss):
+    if amiss > 0 and not unavoid and kind != "counter" and rng.random() < min(0.75, amiss):
         ev.append({"k": "miss", "a": att["name"], "d": dfn["name"]})
         return 0
     if fx and fx[0] == "pierce":
         pass
     dfx = _f2fx(dfn)
-    if dfx and dfx[0] == "miss" and kind != "bala" and rng.random() < dfx[1]:
+    if dfx and dfx[0] == "miss" and not unavoid and rng.random() < dfx[1]:
         ev.append({"k": "miss", "a": att["name"], "d": dfn["name"]})
         return 0
     fsn = int((dfn.get("mods") or {}).get("art_foresight", 0))
@@ -518,7 +525,8 @@ def _art_procs(state, att, dfn, dmg, rng, ev):
             add_fx(dfn, "skip", 1)
             ev.append({"k": "fx", "a": att["name"], "d": dfn["name"], "fx": "freeze"})
         for key, fx in (("art_burn_p", "burn"), ("art_bleed_p", "bleed")):
-            if am.get(key) and rng.random() < float(am[key]):
+            p_ = float(am.get(key) or 0.0) + (bsum(att, "burn_p") if key == "art_burn_p" else 0.0)  # Ryūjin Jakka Shikai: 15% to burn
+            if p_ and rng.random() < p_:
                 add_fx(dfn, fx, DOT_TURNS[fx])
                 ev.append({"k": "fx", "a": att["name"], "d": dfn["name"], "fx": fx})
     th = float((dfn.get("mods") or {}).get("art_thorns", 0.0))
@@ -562,6 +570,8 @@ def _apply(state, side, dmg, crit, rng, ev, kind, procs):
         dmg -= absorbed
     hp_before = int(dfn["hp"])
     dfn["hp"] = max(0, dfn["hp"] - dmg)
+    if dmg > 0 and kind != "reflect":
+        KIT.share(state, att, dfn, dmg, ev)  # Katen Bankai, Act I: shared wounds
     # Kyōka Suigetsu Mirror World reflects half of a real, post-mitigation hit.
     mirror = int((dfn.get("x") or {}).get("ks_mirror", 0))
     if mirror > 0 and dmg > 0 and kind not in ("dot", "reflect", "counter", "echo"):
@@ -585,6 +595,9 @@ def _apply(state, side, dmg, crit, rng, ev, kind, procs):
     # Resolve / Resurrección surge removed (Nov 26): a heal + damage buff at low HP swung duels; _maybe_resolve stays unused
     if dmg > 0 and kind not in ("dot", "reflect", "counter", "echo"):
         _art_procs(state, att, dfn, dmg, rng, ev)
+        kc = KIT.passive(dfn)["counter"]  # Katen Kyōkotsu: Theatrical Master, 10% to answer a blow with a counter
+        if kc and dfn["hp"] > 0 and att["hp"] > 0 and rng.random() < kc:
+            _deal(state, "b" if side == "a" else "a", 0.8, rng, ev, "counter", allow_procs=False)
     dx = dfn.get("x")
     if dx and dmg > 0 and dfn["hp"] > 0 and kind not in ("reflect", "counter", "dot"):
         th = bsum(dfn, "thorns") if kind in PHYS_KINDS else 0.0
@@ -961,6 +974,8 @@ def can(f, action, state=None):
         x = _x(f)
         if f.get("duel") and int(f.get("dl_rel", 0)) >= DUEL["bk_per_duel"]:
             return False  # one release per duel
+        if x.get("bk_used") and KIT.is_kit(f):
+            return False  # Yamamoto / Kyōraku: the Bankai is once per fight
         return x["gauge"] >= GAUGE["full"] and x["awake"] <= 0 and f["re"] >= gx_cost(f)
     if action in TECH_SLOTS:  # canon race technique (data_race_tech): unlocked by evolution, own cost and cooldown
         t = tech_of(f.get("race"), action)
@@ -1162,6 +1177,7 @@ def start_turn(state, rng):
     f["fx"] = [x for x in f["fx"] if x["t"] > 0 or x["k"] == "skip"]
     if f.get("ab"):
         _ab_turn_start(state, side, ev, rng)
+    KIT.turn_start(state, side, rng, ev)  # shikai timer, Daruma timer, Katen's scripted Bankai acts
     fm = f["form"]
     if fm["fat"] > 0:
         fm["fat"] -= 1
@@ -1171,6 +1187,8 @@ def start_turn(state, rng):
             fm["fat"] = fm.get("fat_turns", 0)
             fm.update(on=0, mult=1.0, fx=None)
             ev.append({"k": "form_end", "a": f["name"]})
+            if KIT.is_kit(f):
+                KIT.on_bankai_end(state, side, ev)
     if _check_end(state):
         return merge_heals(ev), True
     rage_p = 0.0 if fs.get("mfull") else evb(f, "mask_rage", MASK_RAGE) if fm["on"] else AB.MASK_STATE_RAGE if fs.get("sk") else 0.0
@@ -1479,6 +1497,8 @@ def _do_action(state, action, rng, max_turns=MAX_TURNS):
             acd["gar"], _x(f)["cd"] = GARGANTA["cd"] + 1, 0
         state["dist"] = ZONE_MAX
         ev.append({"k": "garganta", "a": f["name"]})
+    elif KIT.is_kit(f) and action in KIT.SLOTS:  # Yamamoto / Kyōraku: the powers of the current phase
+        KIT.cast(state, side, action, rng, ev)
     elif action == "bt":  # blade technique: pierce / bleed / twin / heavy, by the blade chosen
         t = f["bt"]
         bank = f["form"]["on"] == 2
@@ -1723,6 +1743,8 @@ def _do_action(state, action, rng, max_turns=MAX_TURNS):
         elif n == 1:  # below FORM2_LEVEL: Shikai / Resurrección / Fullbring ...
             f["form"].update(on=1, mult=FORM1[0] * (1 + 0.02 * (rlv - 1)), left=AB.lv_turns(FORM1[1], rlv) + int(evb(f, "mask_turns", 0)),
                              fat_turns=FORM1[2], fat=0, fx=None)
+        if n == 2 and KIT.is_kit(f):
+            KIT.on_bankai(state, side, ev)  # own Bankai length, passives and powers
         if n:
             f["form"]["used"][n - 1] = 1
             ev.append({"k": "form", "a": f["name"], "n": n, "r": f["race"]})
@@ -1813,7 +1835,16 @@ def do_action(state, action, rng, max_turns=MAX_TURNS):
     cfoe = state["b" if cside == "a" else "a"]
     hp0, sh0 = cfoe["hp"], cfoe["shield"]
     try:
-        ev = _do_action_dist(state, action, rng, max_turns)
+        pre = KIT.daruma(state, cside, action, rng)  # Katen's Daruma game: a foe that moves pays first
+        if pre:
+            if _check_end(state, pre):
+                state["awaiting"] = False
+                state["last"] = pre
+                return pre
+            hp0, sh0 = cfoe["hp"], cfoe["shield"]
+        ev = pre + _do_action_dist(state, action, rng, max_turns)
+        if pre:
+            state["last"] = ev
         CB.after_action(state, cside, action, hp0, sh0, ev)  # chain build / break once per action (never per hit)
         return ev
     finally:
@@ -2193,6 +2224,8 @@ def gate_ok(state, side, gate) -> bool:
         return True
     x = _x(f)
     if gate == "shikai":
+        if KIT.is_kit(f):
+            return x.get("sh_t", 0) > 0 or f["form"]["on"] == 2
         if f.get("blade") == "kyoka_suigetsu":
             return x.get("kyoka_shikai_t", 0) > 0 or f["form"]["on"] == 2
         return bool(x.get("sk")) or f["form"]["on"] == 2
@@ -2543,6 +2576,8 @@ def sk_can(f) -> bool:
                 and x.get("kyoka_shikai_cd", 0) <= 0 and f["re"] >= f["max_re"] * AB.SHIKAI_COST)
     if f.get("race") not in ("shinigami", "visored") or f.get("wild") or not f.get("ab"):
         return False
+    if KIT.is_kit(f):  # Yamamoto / Kyōraku: 4 actions of Shikai, then a 3 turn cooldown
+        return f["level"] >= AB.SHIKAI_LEVEL and KIT.shikai_can(f) and f["re"] >= f["max_re"] * AB.SHIKAI_COST
     return f["level"] >= AB.SHIKAI_LEVEL and not x.get("sk") and f["re"] >= f["max_re"] * AB.SHIKAI_COST
 
 
@@ -2556,10 +2591,13 @@ def sk_run(state, side, ev):
         x["kyoka_shikai_t"] = 5  # four full player actions after the release turn
         x["kyoka_shikai_cd"] = 9  # four full turns of downtime after the active window
         x["kyoka_hogyoku"] = int(bool(f["mods"].get("artifact_hogyoku")))
-    else:
+    elif not KIT.is_kit(f):
         x["perm"] = x.get("perm", 0.0) + AB.SHIKAI_DMG * AB.lv_k(lv)
     ev.append({"k": SHIKAI_EVENTS.get(f["race"], "shikai"), "a": f["name"], "mv": f.get("mv"), "bl": f.get("blade")})
-    _zanka_scorch(state, side, 1, ev, turns=ZK.SHIKAI_TURNS)
+    if KIT.is_kit(f):
+        KIT.on_shikai(state, side, ev)  # its own timed Shikai: powers, buffs and the cooldown
+    else:
+        _zanka_scorch(state, side, 1, ev, turns=ZK.SHIKAI_TURNS)
 
 
 def if_can(f) -> bool:
