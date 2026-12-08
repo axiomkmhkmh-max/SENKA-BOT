@@ -2,14 +2,14 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --bg-obsidian: #08090c;
-  --bg-panel: #0f1218;
-  --bg-elevated: #161a23;
-  --border-steel: #252b37;
-  --text-ash: #eceae4;
-  --text-silver: #a8b0bd;
-  --crimson: #9e1c24;
-  --crimson-bright: #c82832;
+  --bg-obsidian: #101311;
+  --bg-panel: #171C19;
+  --bg-elevated: #222923;
+  --border-steel: #39433D;
+  --text-ash: #E7E8DF;
+  --text-silver: #B9C0B7;
+  --moss-jade: #4D594D;
+  --moss_jade-bright: #87917D;
 }
 
 @layer base {

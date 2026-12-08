@@ -8,11 +8,11 @@ export type WorldRealm = 'soul_society' | 'hueco_mundo' | 'human_world';
 export const STATS: StatKey[] = ['zanjutsu', 'kido', 'hakuda', 'hoho', 'reiatsu'];
 
 export const STAT_ICON: Record<StatKey, string> = {
-  zanjutsu: '斬',
-  kido: '鬼',
-  hakuda: '体',
-  hoho: '歩',
-  reiatsu: '霊',
+  zanjutsu: '⚔️',
+  kido: '🔮',
+  hakuda: '🛡️',
+  hoho: '💨',
+  reiatsu: '✨',
 };
 
 export const STAT_LABEL: Record<StatKey, { en: string; fa: string }> = {
@@ -926,10 +926,10 @@ export interface AchievementDef {
 export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'ach_first_blood', name_en: 'Blade Drawn', name_fa: 'تیغ از نیام', desc_en: 'Win 5 battles.', desc_fa: '۵ نبرد را پیروز شو.', frameId: 'steel', metric: 'wins', target: 5 },
   { id: 'ach_shikai_tier', name_en: 'Seated Spirit', name_fa: 'افسر کرسی‌دار', desc_en: 'Reach Level 20.', desc_fa: 'به سطح ۲۰ برس.', frameId: 'silver', metric: 'level', target: 20 },
-  { id: 'ach_bankai_master', name_en: 'Bankai Resonance', name_fa: 'طنین بانکای', desc_en: 'Reach Zanpakutō Bond 100.', desc_fa: 'پیوند زانپاکتو را به ۱۰۰ برسان.', frameId: 'crimson', metric: 'bond', target: 100 },
+  { id: 'ach_bankai_master', name_en: 'Bankai Resonance', name_fa: 'طنین بانکای', desc_en: 'Reach Zanpakutō Bond 100.', desc_fa: 'پیوند زانپاکتو را به ۱۰۰ برسان.', frameId: 'moss_jade', metric: 'bond', target: 100 },
   { id: 'ach_tower_climber', name_en: 'Spire Conqueror', name_fa: 'فاتح برج روح', desc_en: 'Clear Floor 5 in Soul Tower.', desc_fa: 'طبقه‌ی ۵ برج روح را فتح کن.', frameId: 'obsidian', metric: 'tower', target: 5 },
-  { id: 'ach_pvp_gladiator', name_en: 'Gotei Duelist', name_fa: 'دوئلیست گوتی', desc_en: 'Reach 1300 PvP Rating.', desc_fa: 'به رتبه‌ی دوئل ۱۳۰۰ برس.', frameId: 'crimson_gold', metric: 'rating', target: 1300 },
-  { id: 'ach_boss_slayer', name_en: 'Rift Warden', name_fa: 'شکارچی باس جهانی', desc_en: 'Strike the World Boss 5 times.', desc_fa: '۵ ضربه به باس جهانی بزن.', frameId: 'ash_crown', metric: 'boss_hits', target: 5 },
+  { id: 'ach_pvp_gladiator', name_en: 'Gotei Duelist', name_fa: 'دوئلیست گوتی', desc_en: 'Reach 1300 PvP Rating.', desc_fa: 'به رتبه‌ی دوئل ۱۳۰۰ برس.', frameId: 'jade_champagne', metric: 'rating', target: 1300 },
+  { id: 'ach_boss_slayer', name_en: 'Rift Warden', name_fa: 'شکارچی باس جهانی', desc_en: 'Strike the World Boss 5 times.', desc_fa: '۵ ضربه به باس جهانی بزن.', frameId: 'palladium_crown', metric: 'boss_hits', target: 5 },
 ];
 
 export interface BountyDef {

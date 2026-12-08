@@ -36,7 +36,7 @@ export const RegistrationView: React.FC<RegistrationViewProps> = ({
       <div className="overflow-hidden rounded-2xl border border-[#252b37] bg-[#0f1218] shadow-2xl">
         <SectionArtwork section="dashboard" className="h-44 sm:h-52">
           <div className="flex h-full flex-col justify-end p-5">
-            <p className="text-xs font-semibold uppercase tracking-widest text-[#c82832]">
+            <p className="text-xs font-semibold uppercase tracking-widest text-[#87917D]">
               {copy.brandTitle}
             </p>
             <h1 className="mt-1 font-display text-2xl font-bold text-[#eceae4] sm:text-3xl">
@@ -59,7 +59,7 @@ export const RegistrationView: React.FC<RegistrationViewProps> = ({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder={copy.auth.charNamePlaceholder}
-              className="w-full min-h-[46px] rounded-xl border border-[#252b37] bg-[#08090c] px-3.5 text-sm text-[#eceae4] placeholder:text-[#687080] focus:border-[#c82832] focus:outline-none"
+              className="w-full min-h-[46px] rounded-xl border border-[#252b37] bg-[#08090c] px-3.5 text-sm text-[#eceae4] placeholder:text-[#687080] focus:border-[#87917D] focus:outline-none"
             />
           </div>
 
@@ -77,7 +77,7 @@ export const RegistrationView: React.FC<RegistrationViewProps> = ({
                     onClick={() => setRace(r.key)}
                     className={`rounded-xl border p-3 text-start transition-colors ${
                       selected
-                        ? 'border-[#c82832] bg-[#9e1c24]/15'
+                        ? 'border-[#87917D] bg-[#4D594D]/15'
                         : 'border-[#252b37] bg-[#161a23] hover:border-[#a8b0bd]/40'
                     }`}
                   >
@@ -105,7 +105,7 @@ export const RegistrationView: React.FC<RegistrationViewProps> = ({
                   onClick={() => setGender(g)}
                   className={`min-h-[44px] rounded-xl border text-xs font-medium transition-colors ${
                     gender === g
-                      ? 'border-[#c82832] bg-[#9e1c24]/20 text-[#eceae4]'
+                      ? 'border-[#87917D] bg-[#4D594D]/20 text-[#eceae4]'
                       : 'border-[#252b37] bg-[#161a23] text-[#a8b0bd]'
                   }`}
                 >
@@ -118,7 +118,7 @@ export const RegistrationView: React.FC<RegistrationViewProps> = ({
           <button
             type="submit"
             disabled={busy}
-            className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[#9e1c24] px-4 text-sm font-semibold text-[#eceae4] transition-colors hover:bg-[#c82832] disabled:opacity-50"
+            className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[#4D594D] px-4 text-sm font-semibold text-[#eceae4] transition-colors hover:bg-[#87917D] disabled:opacity-50"
           >
             <Swords className="h-4 w-4" />
             <span>{copy.auth.beginJourney}</span>

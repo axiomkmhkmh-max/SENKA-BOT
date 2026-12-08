@@ -24,6 +24,7 @@ export interface CopyDict {
     events: string;
     hall: string;
     leaderboard: string;
+    studio: string;
     more: string;
   };
   auth: {
@@ -216,6 +217,7 @@ export const COPY: Record<Lang, CopyDict> = {
       events: 'Events & Hunt',
       hall: 'Hall of Fame',
       leaderboard: 'Rankings',
+      studio: 'Creation Studio',
       more: 'More',
     },
     auth: {
@@ -414,7 +416,8 @@ export const COPY: Record<Lang, CopyDict> = {
       guild: 'جوخه‌ها',
       events: 'رویداد و شکار',
       hall: 'تالار افتخارات',
-      leaderboard: 'رتبه‌بندی',
+      leaderboard: 'کارگاه طراحی',
+      studio: 'کارگاه طراحی',
       more: 'بیشتر',
     },
     auth: {

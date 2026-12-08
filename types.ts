@@ -27,7 +27,8 @@ export type NavTab =
   | 'guild'
   | 'events'
   | 'hall'
-  | 'leaderboard';
+  | 'leaderboard'
+  | 'studio';
 
 export interface ClientUser {
   userId: string;
@@ -62,6 +63,13 @@ export interface ClientCharacter {
   shikaiUnlocked: boolean;
   bankaiUnlocked: boolean;
   activeFrame: string;
+  studioBio?: string;
+  studioAvatar?: string;
+  studioFrame?: string;
+  studioSkin?: string;
+  studioBlade?: string;
+  studioGuard?: string;
+  studioWrap?: string;
   guildId: string | null;
   towerFloor: number;
   towerBestFloor: number;

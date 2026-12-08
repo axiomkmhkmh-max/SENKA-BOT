@@ -45,7 +45,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#252b37] bg-[#0f1218] p-4 sm:p-5">
         <div>
           <h1 className="flex items-center gap-2 font-display text-xl font-bold text-[#eceae4]">
-            <Trophy className="h-5 w-5 text-[#c82832]" />
+            <Trophy className="h-5 w-5 text-[#87917D]" />
             <span>{copy.leaderboard.title}</span>
           </h1>
           {data?.me && (
@@ -104,7 +104,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
             }}
             className={`min-h-[38px] rounded-lg px-3 text-xs font-medium ${
               category === cat
-                ? 'bg-[#9e1c24] text-[#eceae4]'
+                ? 'bg-[#4D594D] text-[#eceae4]'
                 : 'border border-[#252b37] bg-[#0f1218] text-[#a8b0bd] hover:text-[#eceae4]'
             }`}
           >
@@ -121,12 +121,12 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
               key={p.id}
               className={`rounded-2xl border p-4 ${
                 p.rank === 1
-                  ? 'border-[#c82832] bg-gradient-to-b from-[#9e1c24]/20 to-[#0f1218]'
+                  ? 'border-[#87917D] bg-gradient-to-b from-[#4D594D]/20 to-[#0f1218]'
                   : 'border-[#252b37] bg-[#0f1218]'
               }`}
             >
               <div className="flex items-center justify-between">
-                <span className="font-mono-num text-sm font-bold text-[#c82832]">#{fmtNum(p.rank, lang)}</span>
+                <span className="font-mono-num text-sm font-bold text-[#87917D]">#{fmtNum(p.rank, lang)}</span>
                 <span className="font-mono-num text-xs text-[#a8b0bd]">Lv.{fmtNum(p.level, lang)}</span>
               </div>
               <div className="mt-1.5 font-display text-lg font-bold text-[#eceae4]">{p.name}</div>
@@ -136,7 +136,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
                   <button
                     type="button"
                     onClick={() => onInspectPlayer(p.userId)}
-                    className="flex items-center gap-1 text-[#eceae4] hover:text-[#c82832]"
+                    className="flex items-center gap-1 text-[#eceae4] hover:text-[#87917D]"
                   >
                     <Eye className="h-3.5 w-3.5" />
                     <span>{copy.events.inspect}</span>
@@ -157,7 +157,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
               <div
                 key={row.id}
                 className={`flex flex-wrap items-center justify-between gap-3 px-4 py-3 ${
-                  isMe ? 'bg-[#9e1c24]/15' : ''
+                  isMe ? 'bg-[#4D594D]/15' : ''
                 }`}
               >
                 <div className="flex items-center gap-3">

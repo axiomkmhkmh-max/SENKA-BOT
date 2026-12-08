@@ -46,7 +46,7 @@ export const WorldMapView: React.FC<WorldMapViewProps> = ({
         </div>
         <div className="flex flex-wrap items-center gap-4 text-xs text-[#a8b0bd]">
           <span className="font-mono-num">
-            {copy.world.threat}: <strong className="text-[#c82832]">{fmtNum(state.world.threat, lang)}%</strong>
+            {copy.world.threat}: <strong className="text-[#87917D]">{fmtNum(state.world.threat, lang)}%</strong>
           </span>
           <span className="font-mono-num">
             {copy.world.stability}: <strong className="text-[#eceae4]">{fmtNum(state.world.stability, lang)}%</strong>
@@ -67,7 +67,7 @@ export const WorldMapView: React.FC<WorldMapViewProps> = ({
               type="button"
               onClick={() => setSelectedRealm(realm.id)}
               className={`overflow-hidden rounded-2xl border text-start transition-colors ${
-                active ? 'border-[#c82832] ring-1 ring-[#c82832]/50' : 'border-[#252b37] hover:border-[#a8b0bd]/40'
+                active ? 'border-[#87917D] ring-1 ring-[#87917D]/50' : 'border-[#252b37] hover:border-[#a8b0bd]/40'
               }`}
             >
               <SectionArtwork section={realm.id} className="h-36">
@@ -93,7 +93,7 @@ export const WorldMapView: React.FC<WorldMapViewProps> = ({
             type="button"
             disabled={busy}
             onClick={onExplore}
-            className="flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#9e1c24] px-3.5 text-xs font-semibold text-[#eceae4] hover:bg-[#c82832] disabled:opacity-50"
+            className="flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#4D594D] px-3.5 text-xs font-semibold text-[#eceae4] hover:bg-[#87917D] disabled:opacity-50"
           >
             <Compass className="h-3.5 w-3.5" />
             <span>{copy.world.exploreCost}</span>
@@ -108,13 +108,13 @@ export const WorldMapView: React.FC<WorldMapViewProps> = ({
               <div
                 key={loc.id}
                 className={`flex flex-col justify-between rounded-xl border p-4 ${
-                  isHere ? 'border-[#c82832] bg-[#9e1c24]/10' : 'border-[#252b37] bg-[#161a23]/70'
+                  isHere ? 'border-[#87917D] bg-[#4D594D]/10' : 'border-[#252b37] bg-[#161a23]/70'
                 }`}
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <MapPin className={`h-4 w-4 shrink-0 ${isHere ? 'text-[#c82832]' : 'text-[#a8b0bd]'}`} />
+                      <MapPin className={`h-4 w-4 shrink-0 ${isHere ? 'text-[#87917D]' : 'text-[#a8b0bd]'}`} />
                       <h3 className="text-sm font-semibold text-[#eceae4]">
                         {lang === 'fa' ? loc.fa : loc.en}
                       </h3>
@@ -127,7 +127,7 @@ export const WorldMapView: React.FC<WorldMapViewProps> = ({
                     {lang === 'fa' ? loc.desc_fa : loc.desc_en}
                   </p>
                   <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-[#a8b0bd]">
-                    <span className="text-[#c82832]">
+                    <span className="text-[#87917D]">
                       {copy.world.danger}: {lang === 'fa' ? loc.danger_fa : loc.danger}
                     </span>
                     <span>·</span>
@@ -144,10 +144,10 @@ export const WorldMapView: React.FC<WorldMapViewProps> = ({
                     onClick={() => onTravel(loc.id)}
                     className={`min-h-[38px] rounded-lg px-3.5 text-xs font-semibold transition-colors ${
                       isHere
-                        ? 'border border-[#c82832] text-[#eceae4]'
+                        ? 'border border-[#87917D] text-[#eceae4]'
                         : locked
                           ? 'border border-[#252b37] text-[#687080]'
-                          : 'bg-[#1f2532] text-[#eceae4] hover:bg-[#9e1c24]'
+                          : 'bg-[#1f2532] text-[#eceae4] hover:bg-[#4D594D]'
                     }`}
                   >
                     {isHere ? copy.world.here : locked ? `Lv.${fmtNum(loc.level, lang)}` : copy.world.travel}
@@ -164,7 +164,7 @@ export const WorldMapView: React.FC<WorldMapViewProps> = ({
         <SectionArtwork section="world_boss" className="p-5 sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="max-w-xl">
-              <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#c82832]">
+              <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#87917D]">
                 <Flame className="h-4 w-4" />
                 <span>{copy.world.worldBossHeading}</span>
               </div>
@@ -180,7 +180,7 @@ export const WorldMapView: React.FC<WorldMapViewProps> = ({
               type="button"
               disabled={busy}
               onClick={onHitBoss}
-              className="flex min-h-[46px] items-center gap-2 rounded-xl bg-[#9e1c24] px-5 text-xs font-semibold text-[#eceae4] shadow-lg transition-colors hover:bg-[#c82832] disabled:opacity-50"
+              className="flex min-h-[46px] items-center gap-2 rounded-xl bg-[#4D594D] px-5 text-xs font-semibold text-[#eceae4] shadow-lg transition-colors hover:bg-[#87917D] disabled:opacity-50"
             >
               <Swords className="h-4 w-4" />
               <span>{copy.world.strikeBoss}</span>
@@ -195,7 +195,7 @@ export const WorldMapView: React.FC<WorldMapViewProps> = ({
               </span>
             </div>
             <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#161a23]">
-              <div className="h-full bg-[#c82832] transition-all" style={{ width: `${bossPct}%` }} />
+              <div className="h-full bg-[#87917D] transition-all" style={{ width: `${bossPct}%` }} />
             </div>
           </div>
 
@@ -214,7 +214,7 @@ export const WorldMapView: React.FC<WorldMapViewProps> = ({
       {/* Dimensional Rifts & Active Invasions */}
       <div className="rounded-2xl border border-[#252b37] bg-[#0f1218] p-4 sm:p-5">
         <h2 className="mb-3 flex items-center gap-2 font-display text-sm font-semibold text-[#eceae4]">
-          <ShieldAlert className="h-4 w-4 text-[#c82832]" />
+          <ShieldAlert className="h-4 w-4 text-[#87917D]" />
           <span>{copy.events.worldEventsTitle}</span>
         </h2>
         <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
@@ -227,7 +227,7 @@ export const WorldMapView: React.FC<WorldMapViewProps> = ({
                 </div>
                 <p className="mt-1 text-[11px] text-[#a8b0bd]">{lang === 'fa' ? ev.desc_fa : ev.desc_en}</p>
                 <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[#08090c]">
-                  <div className="h-full bg-[#c82832]" style={{ width: `${pct}%` }} />
+                  <div className="h-full bg-[#87917D]" style={{ width: `${pct}%` }} />
                 </div>
                 <div className="mt-1.5 flex justify-between font-mono-num text-[11px] text-[#a8b0bd]">
                   <span>{ev.status.toUpperCase()}</span>

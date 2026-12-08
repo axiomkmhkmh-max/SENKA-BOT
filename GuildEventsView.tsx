@@ -32,14 +32,14 @@ export const GuildView: React.FC<{
           {myGuild ? (
             <div className="mt-4 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#252b37] bg-[#08090c]/85 p-4">
               <div>
-                <div className="text-xs font-semibold text-[#c82832]">[{myGuild.tag}]</div>
+                <div className="text-xs font-semibold text-[#87917D]">[{myGuild.tag}]</div>
                 <div className="font-display text-lg font-bold text-[#eceae4]">{myGuild.name}</div>
                 <div className="mt-1 text-xs text-[#a8b0bd]">
                   {copy.guild.territory}: {lang === 'fa' ? myGuild.territory_fa : myGuild.territory_en} · Lv.
                   {fmtNum(myGuild.level, lang)} · {copy.guild.members}: {fmtNum(myGuild.memberIds.length, lang)}
                 </div>
                 <div className="mt-1 font-mono-num text-xs text-[#eceae4]">
-                  {copy.guild.treasury}: {fmtNum(myGuild.treasury, lang)} Coins · {copy.guild.warPoints}:{' '}
+                  {copy.guild.treasury}: {fmtNum(myGuild.treasury, lang)} 🪙 · {copy.guild.warPoints}:{' '}
                   {fmtNum(myGuild.warPoints, lang)}
                 </div>
               </div>
@@ -48,7 +48,7 @@ export const GuildView: React.FC<{
                   type="button"
                   disabled={busy || ch.coins < 250}
                   onClick={onDepositGuild}
-                  className="flex min-h-[42px] items-center gap-1.5 rounded-xl bg-[#9e1c24] px-4 text-xs font-semibold text-[#eceae4] disabled:opacity-45"
+                  className="flex min-h-[42px] items-center gap-1.5 rounded-xl bg-[#4D594D] px-4 text-xs font-semibold text-[#eceae4] disabled:opacity-45"
                 >
                   <Coins className="h-3.5 w-3.5" />
                   <span>{copy.guild.depositBtn}</span>
@@ -98,7 +98,7 @@ export const GuildView: React.FC<{
                 type="button"
                 disabled={busy || ch.coins < 500 || name.trim().length < 3 || tag.trim().length < 2}
                 onClick={() => onCreateGuild(name, tag, realm)}
-                className="mt-3 min-h-[42px] rounded-xl bg-[#9e1c24] px-5 text-xs font-semibold text-[#eceae4] disabled:opacity-45"
+                className="mt-3 min-h-[42px] rounded-xl bg-[#4D594D] px-5 text-xs font-semibold text-[#eceae4] disabled:opacity-45"
               >
                 {copy.guild.createBtn}
               </button>
@@ -114,7 +114,7 @@ export const GuildView: React.FC<{
             <div
               key={g.id}
               className={`flex flex-col justify-between rounded-2xl border p-4 ${
-                isMine ? 'border-[#c82832] bg-[#9e1c24]/10' : 'border-[#252b37] bg-[#0f1218]'
+                isMine ? 'border-[#87917D] bg-[#4D594D]/10' : 'border-[#252b37] bg-[#0f1218]'
               }`}
             >
               <div>
@@ -138,7 +138,7 @@ export const GuildView: React.FC<{
                   type="button"
                   disabled={busy}
                   onClick={() => onJoinGuild(g.id)}
-                  className="mt-3 min-h-[38px] self-start rounded-lg bg-[#9e1c24] px-3.5 text-xs font-semibold text-[#eceae4]"
+                  className="mt-3 min-h-[38px] self-start rounded-lg bg-[#4D594D] px-3.5 text-xs font-semibold text-[#eceae4]"
                 >
                   {copy.guild.joinBtn}
                 </button>
@@ -193,7 +193,7 @@ export const EventsSocialView: React.FC<{
       {/* World Events */}
       <div className="rounded-2xl border border-[#252b37] bg-[#0f1218] p-4 sm:p-5">
         <h2 className="mb-3 flex items-center gap-2 font-display text-base font-bold text-[#eceae4]">
-          <Flame className="h-4 w-4 text-[#c82832]" />
+          <Flame className="h-4 w-4 text-[#87917D]" />
           <span>{copy.events.worldEventsTitle}</span>
         </h2>
         <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
@@ -207,7 +207,7 @@ export const EventsSocialView: React.FC<{
                   </div>
                   <p className="mt-1 text-[11px] text-[#a8b0bd]">{lang === 'fa' ? ev.desc_fa : ev.desc_en}</p>
                   <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[#08090c]">
-                    <div className="h-full bg-[#c82832]" style={{ width: `${pct}%` }} />
+                    <div className="h-full bg-[#87917D]" style={{ width: `${pct}%` }} />
                   </div>
                   <div className="mt-1 flex justify-between font-mono-num text-[11px] text-[#a8b0bd]">
                     <span>{ev.status.toUpperCase()}</span>
@@ -221,7 +221,7 @@ export const EventsSocialView: React.FC<{
                     type="button"
                     disabled={busy || ev.claimed}
                     onClick={() => onClaimEvent(ev.id)}
-                    className="mt-3 min-h-[36px] rounded-lg bg-[#9e1c24] text-xs font-semibold text-[#eceae4] disabled:opacity-45"
+                    className="mt-3 min-h-[36px] rounded-lg bg-[#4D594D] text-xs font-semibold text-[#eceae4] disabled:opacity-45"
                   >
                     {ev.claimed ? copy.dashboard.claimed : copy.events.claimEvent}
                   </button>
@@ -252,7 +252,7 @@ export const EventsSocialView: React.FC<{
                       {lang === 'fa' ? q.name_fa : q.name_en}
                     </div>
                     <div className="font-mono-num text-[11px] text-[#a8b0bd]">
-                      {fmtNum(q.progress, lang)}/{fmtNum(q.count, lang)} · +{fmtNum(q.xp, lang)} XP · +{fmtNum(q.coins, lang)} Coins
+                      {fmtNum(q.progress, lang)}/{fmtNum(q.count, lang)} · +{fmtNum(q.xp, lang)} XP · +{fmtNum(q.coins, lang)} 🪙
                     </div>
                   </div>
                   <button
@@ -260,7 +260,7 @@ export const EventsSocialView: React.FC<{
                     disabled={busy || !ready}
                     onClick={() => onClaimQuest(q.id)}
                     className={`min-h-[36px] rounded-lg px-3 text-xs font-semibold ${
-                      ready ? 'bg-[#9e1c24] text-[#eceae4]' : 'border border-[#252b37] text-[#a8b0bd] opacity-55'
+                      ready ? 'bg-[#4D594D] text-[#eceae4]' : 'border border-[#252b37] text-[#a8b0bd] opacity-55'
                     }`}
                   >
                     {q.claimed ? copy.dashboard.claimed : copy.dashboard.claim}
@@ -273,7 +273,7 @@ export const EventsSocialView: React.FC<{
 
         <div className="rounded-2xl border border-[#252b37] bg-[#0f1218] p-4 sm:p-5">
           <h2 className="mb-3 flex items-center gap-2 font-display text-sm font-semibold text-[#eceae4]">
-            <Crosshair className="h-4 w-4 text-[#c82832]" />
+            <Crosshair className="h-4 w-4 text-[#87917D]" />
             <span>{copy.events.bountiesTitle}</span>
           </h2>
           <div className="space-y-2.5">
@@ -287,14 +287,14 @@ export const EventsSocialView: React.FC<{
                     {lang === 'fa' ? b.target_fa : b.target_en}
                   </div>
                   <div className="font-mono-num text-[11px] text-[#a8b0bd]">
-                    Lv.{fmtNum(b.minLevel, lang)}+ · +{fmtNum(b.rewardCoins, lang)} Coins · +{fmtNum(b.rewardXp, lang)} XP
+                    Lv.{fmtNum(b.minLevel, lang)}+ · +{fmtNum(b.rewardCoins, lang)} 🪙 · +{fmtNum(b.rewardXp, lang)} XP
                   </div>
                 </div>
                 <button
                   type="button"
                   disabled={busy || b.claimedToday || (state.character?.level || 1) < b.minLevel}
                   onClick={() => onClaimBounty(b.id)}
-                  className="min-h-[38px] rounded-lg bg-[#9e1c24] px-3 text-xs font-semibold text-[#eceae4] disabled:opacity-45"
+                  className="min-h-[38px] rounded-lg bg-[#4D594D] px-3 text-xs font-semibold text-[#eceae4] disabled:opacity-45"
                 >
                   {b.claimedToday ? copy.dashboard.claimed : copy.events.claimBounty}
                 </button>
@@ -347,7 +347,7 @@ export const EventsSocialView: React.FC<{
                   type="button"
                   disabled={busy}
                   onClick={() => onStartDuel(p.userId)}
-                  className="flex min-h-[34px] items-center gap-1 rounded-lg bg-[#9e1c24] px-2.5 text-[11px] font-semibold text-[#eceae4]"
+                  className="flex min-h-[34px] items-center gap-1 rounded-lg bg-[#4D594D] px-2.5 text-[11px] font-semibold text-[#eceae4]"
                 >
                   <Swords className="h-3 w-3" />
                   <span>{copy.events.duelNow}</span>

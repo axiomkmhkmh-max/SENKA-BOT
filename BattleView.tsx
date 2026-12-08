@@ -63,7 +63,7 @@ export const BattleView: React.FC<BattleViewProps> = ({
                 onClick={() => setMode(m)}
                 className={`min-h-[38px] rounded-lg px-3 text-xs font-medium transition-colors ${
                   mode === m
-                    ? 'bg-[#9e1c24] text-[#eceae4]'
+                    ? 'bg-[#4D594D] text-[#eceae4]'
                     : 'border border-[#252b37] bg-[#161a23] text-[#a8b0bd] hover:text-[#eceae4]'
                 }`}
               >
@@ -96,7 +96,7 @@ export const BattleView: React.FC<BattleViewProps> = ({
                 onClearLastBattle();
                 onStartBattle(mode, mode === 'duel' ? selectedRival : undefined);
               }}
-              className="flex min-h-[46px] items-center gap-2 rounded-xl bg-[#9e1c24] px-5 text-xs font-semibold text-[#eceae4] transition-colors hover:bg-[#c82832] disabled:opacity-50"
+              className="flex min-h-[46px] items-center gap-2 rounded-xl bg-[#4D594D] px-5 text-xs font-semibold text-[#eceae4] transition-colors hover:bg-[#87917D] disabled:opacity-50"
             >
               <Swords className="h-4 w-4" />
               <span>
@@ -148,7 +148,7 @@ export const BattleView: React.FC<BattleViewProps> = ({
                     </div>
                     <div className="h-2 w-full overflow-hidden rounded-full bg-[#161a23]">
                       <div
-                        className="h-full bg-[#c82832] transition-all"
+                        className="h-full bg-[#87917D] transition-all"
                         style={{ width: `${Math.max(0, Math.min(100, (battle.a.hp / Math.max(1, battle.a.max_hp)) * 100))}%` }}
                       />
                     </div>
@@ -171,13 +171,13 @@ export const BattleView: React.FC<BattleViewProps> = ({
                     <div>
                       <div className="mb-1 flex justify-between font-mono-num text-[11px] text-[#a8b0bd]">
                         <span>{copy.battle.spiritGauge}</span>
-                        <span className={battle.a.x.gauge >= 100 ? 'font-bold text-[#c82832]' : ''}>
+                        <span className={battle.a.x.gauge >= 100 ? 'font-bold text-[#87917D]' : ''}>
                           {fmtNum(battle.a.x.gauge, lang)}%
                         </span>
                       </div>
                       <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#161a23]">
                         <div
-                          className="h-full bg-[#9e1c24]"
+                          className="h-full bg-[#4D594D]"
                           style={{ width: `${Math.min(100, battle.a.x.gauge)}%` }}
                         />
                       </div>
@@ -206,7 +206,7 @@ export const BattleView: React.FC<BattleViewProps> = ({
                     </div>
                   </div>
                   {battle.b.x.charge > 0 && (
-                    <div className="mt-2.5 text-xs font-semibold text-[#c82832]">
+                    <div className="mt-2.5 text-xs font-semibold text-[#87917D]">
                       Cero Charging — Strike Hard or Guard
                     </div>
                   )}
@@ -231,7 +231,7 @@ export const BattleView: React.FC<BattleViewProps> = ({
                 { id: 'blade', label: lang === 'fa' ? 'شمشیر' : 'Blade', glyph: '斬', hue: 350, cards: [
                   ...(battle.a.x.gauge >= state.catalog.gaugeFull ? [act('gx', releaseLabel, '卍')] : []),
                   act('atk', a.atk, '斬'), act('hvy', a.hvy, '撃'), act('df', a.df, '守'),
-                  act('sig', sigLabel, '奥', battle.a.x.cd > 0, battle.a.x.cd > 0 ? `CD ${fmtNum(battle.a.x.cd, lang)}` : undefined),
+                  act('sig', sigLabel, '奥', battle.a.x.cd > 0, battle.a.x.cd > 0 ? `⏳ ${fmtNum(battle.a.x.cd, lang)}` : undefined),
                 ] },
                 { id: 'had', label: copy.battle.hadoHeading, glyph: '破', hue: 18, cards: spells('had') },
                 { id: 'bak', label: copy.battle.bakudoHeading, glyph: '縛', hue: 195, cards: spells('bak') },
@@ -243,12 +243,12 @@ export const BattleView: React.FC<BattleViewProps> = ({
           ) : (
             <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#252b37] bg-[#0f1218] p-5">
               <div>
-                <h3 className={`font-display text-lg font-bold ${battle.status === 'win' ? 'text-[#eceae4]' : 'text-[#c82832]'}`}>
+                <h3 className={`font-display text-lg font-bold ${battle.status === 'win' ? 'text-[#eceae4]' : 'text-[#87917D]'}`}>
                   {battle.status === 'win' ? copy.battle.victory : copy.battle.defeat}
                 </h3>
                 {battle.rewards && (
                   <p className="mt-1 font-mono-num text-xs text-[#a8b0bd]">
-                    +{fmtNum(battle.rewards.xp, lang)} XP · +{fmtNum(battle.rewards.coins, lang)} Coins
+                    +{fmtNum(battle.rewards.xp, lang)} XP · +{fmtNum(battle.rewards.coins, lang)} 🪙
                     {battle.rewards.dropName ? ` · Drop: ${battle.rewards.dropName}` : ''}
                     {battle.rewards.leveledUp ? ` · Level Up +${fmtNum(battle.rewards.leveledUp, lang)}!` : ''}
                   </p>
@@ -261,7 +261,7 @@ export const BattleView: React.FC<BattleViewProps> = ({
                   onClearLastBattle();
                   onStartBattle(battle.kind, battle.kind === 'duel' ? selectedRival : undefined);
                 }}
-                className="flex min-h-[44px] items-center gap-2 rounded-xl bg-[#9e1c24] px-4 text-xs font-semibold text-[#eceae4] hover:bg-[#c82832]"
+                className="flex min-h-[44px] items-center gap-2 rounded-xl bg-[#4D594D] px-4 text-xs font-semibold text-[#eceae4] hover:bg-[#87917D]"
               >
                 <RotateCcw className="h-4 w-4" />
                 <span>{copy.battle.playAgain}</span>

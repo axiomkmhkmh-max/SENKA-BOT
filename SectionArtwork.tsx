@@ -91,10 +91,10 @@ const FRAME_STYLES: Record<string, string> = {
   default: 'border-[#2b3240]',
   steel: 'border-[#6f7889] ring-1 ring-[#6f7889]/40',
   silver: 'border-[#a8b0bd] ring-1 ring-[#eceae4]/30',
-  crimson: 'border-[#9e1c24] ring-1 ring-[#c82832]/60',
+  moss_jade: 'border-[#4D594D] ring-1 ring-[#87917D]/60',
   obsidian: 'border-[#eceae4]/50 ring-2 ring-[#1c212c]',
-  crimson_gold: 'border-[#c82832] ring-2 ring-[#d4b078]/60',
-  ash_crown: 'border-[#eceae4] ring-2 ring-[#9e1c24]/70',
+  jade_champagne: 'border-[#87917D] ring-2 ring-[#d4b078]/60',
+  palladium_crown: 'border-[#eceae4] ring-2 ring-[#4D594D]/70',
 };
 
 export const ProfileAvatar: React.FC<{

@@ -113,7 +113,7 @@ export const PlayerInspectModal: React.FC<{
                   await onDuel(profile.userId);
                   onClose();
                 }}
-                className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#9e1c24] text-xs font-semibold text-[#eceae4] hover:bg-[#c82832]"
+                className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#4D594D] text-xs font-semibold text-[#eceae4] hover:bg-[#87917D]"
               >
                 <Swords className="h-4 w-4" />
                 <span>{copy.inspect.challengeDuel}</span>

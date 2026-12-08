@@ -42,6 +42,7 @@ export const TopBar: React.FC<NavigationProps> = ({
   const en = state.derived?.energy;
 
   const desktopTabs: Array<{ id: NavTab; label: string }> = [
+    { id: 'studio', label: copy.nav.studio },
     { id: 'dashboard', label: copy.nav.dashboard },
     { id: 'world', label: copy.nav.world },
     { id: 'battle', label: copy.nav.battle },
@@ -62,8 +63,8 @@ export const TopBar: React.FC<NavigationProps> = ({
           onClick={() => onTab('dashboard')}
           className="flex min-h-[44px] items-center gap-2.5 text-start focus:outline-none"
         >
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#9e1c24]/60 bg-[#9e1c24]/15 text-[#eceae4]">
-            <Swords className="h-4 w-4 text-[#c82832]" />
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#4D594D]/60 bg-[#4D594D]/15 text-[#eceae4]">
+            <Swords className="h-4 w-4 text-[#87917D]" />
           </div>
           <div className="leading-tight">
             <div className="font-display text-sm font-bold tracking-widest text-[#eceae4]">
@@ -87,7 +88,7 @@ export const TopBar: React.FC<NavigationProps> = ({
                   onClick={() => onTab(t.id)}
                   className={`min-h-[36px] whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
                     active
-                      ? 'bg-[#9e1c24] text-[#eceae4]'
+                      ? 'bg-[#4D594D] text-[#eceae4]'
                       : 'text-[#a8b0bd] hover:bg-[#161a23] hover:text-[#eceae4]'
                   }`}
                 >
@@ -142,6 +143,7 @@ export const BottomNav: React.FC<{
   ];
 
   const secondary: Array<{ id: NavTab; label: string; icon: React.ReactNode }> = [
+    { id: 'studio', label: copy.nav.studio, icon: <Sparkles className="h-4 w-4" /> },
     { id: 'character', label: copy.nav.character, icon: <Sparkles className="h-4 w-4" /> },
     { id: 'arsenal', label: copy.nav.arsenal, icon: <Package className="h-4 w-4" /> },
     { id: 'guild', label: copy.nav.guild, icon: <Users className="h-4 w-4" /> },
@@ -185,11 +187,11 @@ export const BottomNav: React.FC<{
                     }}
                     className={`flex min-h-[46px] items-center gap-2.5 rounded-xl border px-3 text-xs font-medium transition-colors ${
                       active
-                        ? 'border-[#c82832] bg-[#9e1c24]/20 text-[#eceae4]'
+                        ? 'border-[#87917D] bg-[#4D594D]/20 text-[#eceae4]'
                         : 'border-[#252b37] bg-[#161a23] text-[#a8b0bd] hover:text-[#eceae4]'
                     }`}
                   >
-                    <span className={active ? 'text-[#c82832]' : 'text-[#a8b0bd]'}>{item.icon}</span>
+                    <span className={active ? 'text-[#87917D]' : 'text-[#a8b0bd]'}>{item.icon}</span>
                     <span className="truncate">{item.label}</span>
                   </button>
                 );
@@ -218,7 +220,7 @@ export const BottomNav: React.FC<{
                   active ? 'text-[#eceae4]' : 'text-[#a8b0bd]'
                 }`}
               >
-                <span className={active ? 'text-[#c82832]' : ''}>{item.icon}</span>
+                <span className={active ? 'text-[#87917D]' : ''}>{item.icon}</span>
                 <span className="truncate max-w-full">{item.label}</span>
               </button>
             );
@@ -230,7 +232,7 @@ export const BottomNav: React.FC<{
               moreOpen || isSecondaryActive ? 'text-[#eceae4]' : 'text-[#a8b0bd]'
             }`}
           >
-            <span className={moreOpen || isSecondaryActive ? 'text-[#c82832]' : ''}>
+            <span className={moreOpen || isSecondaryActive ? 'text-[#87917D]' : ''}>
               {isSecondaryActive ? <Shield className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </span>
             <span className="truncate">{copy.nav.more}</span>

@@ -47,7 +47,7 @@ export const HallOfFameView: React.FC<HallOfFameViewProps> = ({
       <div className="overflow-hidden rounded-2xl border border-[#252b37] bg-[#0f1218]">
         <SectionArtwork section="hall_of_fame" className="min-h-[190px]">
           <div className="flex h-full flex-col justify-end p-5 sm:p-6">
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-[#c82832]">
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-[#87917D]">
               <Crown className="h-4 w-4" />
               <span>{lang === 'fa' ? 'تالار افتخارات سنکا' : 'SOUL SOCIETY ARCHIVE'}</span>
             </div>
@@ -69,7 +69,7 @@ export const HallOfFameView: React.FC<HallOfFameViewProps> = ({
               onClick={() => setCategory(c.id)}
               className={`min-h-[36px] rounded-lg px-3 text-xs font-medium transition-colors ${
                 category === c.id
-                  ? 'bg-[#9e1c24] text-[#eceae4]'
+                  ? 'bg-[#4D594D] text-[#eceae4]'
                   : 'border border-[#252b37] bg-[#161a23] text-[#a8b0bd] hover:text-[#eceae4]'
               }`}
             >
@@ -121,7 +121,7 @@ export const HallOfFameView: React.FC<HallOfFameViewProps> = ({
             >
               <div>
                 <div className="flex items-start justify-between gap-2">
-                  <span className="font-mono-num text-xs font-bold text-[#c82832]">
+                  <span className="font-mono-num text-xs font-bold text-[#87917D]">
                     #{fmtNum(rec.rank, lang)} ·{' '}
                     {rec.season === 0
                       ? copy.hall.eternal

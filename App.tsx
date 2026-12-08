@@ -15,6 +15,7 @@ import { LeaderboardView } from './LeaderboardView.js';
 import { BottomNav, TopBar } from './Navigation.js';
 import { PlayerInspectModal } from './PlayerInspectModal.js';
 import { RegistrationView } from './RegistrationView.js';
+import { StudioView } from './StudioView.js';
 import { WorldMapView } from './WorldMapView.js';
 
 export const App: React.FC = () => {
@@ -75,7 +76,7 @@ export const App: React.FC = () => {
   if (bootError) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#08090c] p-6 text-center text-[#eceae4]">
-        <div className="max-w-md rounded-2xl border border-[#9e1c24]/60 bg-[#0f1218] p-6">
+        <div className="max-w-md rounded-2xl border border-[#4D594D]/60 bg-[#0f1218] p-6">
           <h1 className="font-display text-lg font-bold">SENKA</h1>
           <p className="mt-2 text-xs text-[#a8b0bd]">{bootError}</p>
         </div>
@@ -86,7 +87,7 @@ export const App: React.FC = () => {
   if (!state) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-[#08090c] text-[#eceae4]">
-        <div className="h-10 w-10 animate-spin rounded-full border-2 border-[#252b37] border-t-[#c82832]" />
+        <div className="h-10 w-10 animate-spin rounded-full border-2 border-[#252b37] border-t-[#87917D]" />
         <p className="mt-3 font-display text-xs tracking-widest text-[#a8b0bd]">SENKA · SOULS AWAKENED</p>
       </div>
     );
@@ -115,7 +116,7 @@ export const App: React.FC = () => {
           <div
             className={`pointer-events-auto rounded-xl border px-4 py-2.5 text-xs font-medium shadow-2xl ${
               toast.kind === 'err'
-                ? 'border-[#c82832] bg-[#9e1c24] text-[#eceae4]'
+                ? 'border-[#87917D] bg-[#4D594D] text-[#eceae4]'
                 : 'border-[#a8b0bd]/40 bg-[#0f1218] text-[#eceae4]'
             }`}
           >
@@ -379,6 +380,20 @@ export const App: React.FC = () => {
                       setLastBattle(res.battle);
                       setActiveTab('battle');
                     }
+                  }}
+                />
+              )}
+
+              {activeTab === 'studio' && (
+                <StudioView
+                  state={state}
+                  lang={lang}
+                  busy={busy}
+                  onSave={async (draft) => {
+                    await runAction(
+                      () => apiRequest('/api/player/studio', { method: 'POST', body: draft }),
+                      () => (lang === 'fa' ? 'طراحی با موفقیت ذخیره شد.' : 'Your design has been saved.')
+                    );
                   }}
                 />
               )}

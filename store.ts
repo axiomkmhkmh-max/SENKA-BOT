@@ -64,6 +64,13 @@ export interface CharacterDoc {
   shikaiUnlocked: boolean;
   bankaiUnlocked: boolean;
   activeFrame: string;
+  studioBio: string;
+  studioAvatar: string;
+  studioFrame: string;
+  studioSkin: string;
+  studioBlade: string;
+  studioGuard: string;
+  studioWrap: string;
   guildId: string | null;
   towerFloor: number;
   towerBestFloor: number;
@@ -608,7 +615,8 @@ function seedGuildsAndPlayers(): void {
       zanpakutoName_fa: s.zan_fa,
       shikaiUnlocked: s.level >= 15,
       bankaiUnlocked: s.level >= 50 || s.bond >= 120,
-      activeFrame: s.rating >= 1800 ? 'crimson_gold' : 'silver',
+      activeFrame: s.rating >= 1800 ? 'jade_champagne' : 'silver',
+      studioBio: '', studioAvatar: '', studioFrame: 'Obsidian', studioSkin: 'palladium', studioBlade: 'palladium', studioGuard: 'Crescent', studioWrap: 'Black silk',
       guildId: s.guildId,
       towerFloor: s.tower + 1,
       towerBestFloor: s.tower,
@@ -672,6 +680,7 @@ function seedGuildsAndPlayers(): void {
     shikaiUnlocked: true,
     bankaiUnlocked: false,
     activeFrame: 'silver',
+    studioBio: '', studioAvatar: '', studioFrame: 'Obsidian', studioSkin: 'palladium', studioBlade: 'palladium', studioGuard: 'Crescent', studioWrap: 'Black silk',
     guildId: 'g_6th_div',
     towerFloor: 4,
     towerBestFloor: 3,
@@ -1015,6 +1024,13 @@ export function registerCharacter(
     shikaiUnlocked: false,
     bankaiUnlocked: false,
     activeFrame: 'default',
+    studioBio: '',
+    studioAvatar: '',
+    studioFrame: 'Obsidian',
+    studioSkin: 'palladium',
+    studioBlade: 'palladium',
+    studioGuard: 'Crescent',
+    studioWrap: 'Black silk',
     guildId: null,
     towerFloor: 1,
     towerBestFloor: 0,

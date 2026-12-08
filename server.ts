@@ -371,6 +371,44 @@ app.post('/api/player/frame', requireAuth, rateLimit(30, 60_000), (req: Authenti
   res.json({ ok: true, state: buildClientPayload(userId) });
 });
 
+app.post('/api/player/studio', requireAuth, rateLimit(20, 60_000), (req: AuthenticatedRequest, res: Response) => {
+  const userId = req.auth!.userId;
+  const ch = characters.get(userId);
+  if (!ch) {
+    res.status(404).json({ ok: false, error: 'Character not found.' });
+    return;
+  }
+  const body = req.body || {};
+  const displayName = String(body.displayName || '').trim();
+  const bio = String(body.bio || '').trim().slice(0, 120);
+  const avatarUrl = String(body.avatarUrl || '').trim();
+  const frames = ['Obsidian', 'Palladium', 'Moss Jade', 'Champagne'];
+  const palettes = ['palladium', 'moss', 'champagne', 'slate', 'ivory', 'graphite'];
+  const guards = ['Crescent', 'Six-point', 'Hollow ring', 'Minimal'];
+  const wraps = ['Black silk', 'Ash linen', 'Ivory braid', 'Moss cord'];
+  if (displayName.length < 3 || displayName.length > 20 || !/^[\p{L}\p{N} _-]+$/u.test(displayName)) {
+    res.status(400).json({ ok: false, error: 'Display name must be 3–20 valid characters.' });
+    return;
+  }
+  if (avatarUrl && (!/^https:\/\//i.test(avatarUrl) || avatarUrl.length > 500)) {
+    res.status(400).json({ ok: false, error: 'Avatar must be a valid HTTPS image URL.' });
+    return;
+  }
+  if (!frames.includes(body.frame) || !palettes.includes(body.skin) || !palettes.includes(body.blade) || !guards.includes(body.guard) || !wraps.includes(body.wrap)) {
+    res.status(400).json({ ok: false, error: 'Invalid studio component.' });
+    return;
+  }
+  ch.name = displayName;
+  ch.studioBio = bio;
+  ch.studioAvatar = avatarUrl;
+  ch.studioFrame = String(body.frame);
+  ch.studioSkin = String(body.skin);
+  ch.studioBlade = String(body.blade);
+  ch.studioGuard = String(body.guard);
+  ch.studioWrap = String(body.wrap);
+  res.json({ ok: true, message: 'Studio design saved.', state: buildClientPayload(userId) });
+});
+
 app.get('/api/player/inspect/:targetId', requireAuth, rateLimit(60, 60_000), (req: AuthenticatedRequest, res: Response) => {
   const viewer = getOrCreateUser(req.auth!.userId);
   const rawTargetId = Array.isArray(req.params.targetId) ? req.params.targetId[0] : req.params.targetId;

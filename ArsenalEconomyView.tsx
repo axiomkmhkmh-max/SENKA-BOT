@@ -63,7 +63,7 @@ export const ArsenalEconomyView: React.FC<ArsenalEconomyViewProps> = ({
               onClick={() => setTab(id)}
               className={`flex min-h-[38px] items-center gap-1.5 rounded-lg px-3 text-xs font-medium ${
                 tab === id
-                  ? 'bg-[#9e1c24] text-[#eceae4]'
+                  ? 'bg-[#4D594D] text-[#eceae4]'
                   : 'border border-[#252b37] bg-[#161a23] text-[#a8b0bd]'
               }`}
             >
@@ -73,7 +73,7 @@ export const ArsenalEconomyView: React.FC<ArsenalEconomyViewProps> = ({
           ))}
         </div>
         <div className="font-mono-num text-xs font-semibold text-[#eceae4]">
-          {fmtNum(ch.coins, lang)} Coins
+          {fmtNum(ch.coins, lang)} 🪙
         </div>
       </div>
 
@@ -93,7 +93,7 @@ export const ArsenalEconomyView: React.FC<ArsenalEconomyViewProps> = ({
                   <div
                     key={wid}
                     className={`flex items-center justify-between rounded-xl border p-3.5 ${
-                      equipped ? 'border-[#c82832] bg-[#9e1c24]/10' : 'border-[#252b37] bg-[#161a23]/60'
+                      equipped ? 'border-[#87917D] bg-[#4D594D]/10' : 'border-[#252b37] bg-[#161a23]/60'
                     }`}
                   >
                     <div>
@@ -109,7 +109,7 @@ export const ArsenalEconomyView: React.FC<ArsenalEconomyViewProps> = ({
                       disabled={busy || equipped}
                       onClick={() => onEquipOrUse('weapon', wid)}
                       className={`min-h-[36px] rounded-lg px-3 text-xs font-semibold ${
-                        equipped ? 'border border-[#c82832] text-[#eceae4]' : 'bg-[#1f2532] text-[#eceae4] hover:bg-[#9e1c24]'
+                        equipped ? 'border border-[#87917D] text-[#eceae4]' : 'bg-[#1f2532] text-[#eceae4] hover:bg-[#4D594D]'
                       }`}
                     >
                       {equipped ? copy.arsenal.equipped : copy.arsenal.equip}
@@ -151,8 +151,8 @@ export const ArsenalEconomyView: React.FC<ArsenalEconomyViewProps> = ({
                         onClick={() => onEquipOrUse('item', id)}
                         className={`min-h-[36px] shrink-0 rounded-lg px-3 text-xs font-semibold ${
                           isEquipped
-                            ? 'border border-[#c82832] text-[#eceae4]'
-                            : 'bg-[#1f2532] text-[#eceae4] hover:bg-[#9e1c24]'
+                            ? 'border border-[#87917D] text-[#eceae4]'
+                            : 'bg-[#1f2532] text-[#eceae4] hover:bg-[#4D594D]'
                         }`}
                       >
                         {item.category === 'potion'
@@ -175,7 +175,7 @@ export const ArsenalEconomyView: React.FC<ArsenalEconomyViewProps> = ({
         <div className="overflow-hidden rounded-2xl border border-[#252b37] bg-[#0f1218]">
           <SectionArtwork section="legendary_weapons" className="p-5 sm:p-6">
             <div className="max-w-lg space-y-3">
-              <div className="text-xs font-semibold uppercase tracking-widest text-[#c82832]">
+              <div className="text-xs font-semibold uppercase tracking-widest text-[#87917D]">
                 {copy.arsenal.forgeTab}
               </div>
               <h2 className="font-display text-2xl font-bold text-[#eceae4]">
@@ -190,11 +190,11 @@ export const ArsenalEconomyView: React.FC<ArsenalEconomyViewProps> = ({
                   type="button"
                   disabled={busy || ch.weaponPlus >= 10 || ch.coins < forgeCost || (state.inventory.mat_reishi || 0) < 1}
                   onClick={onForge}
-                  className="flex min-h-[46px] items-center gap-2 rounded-xl bg-[#9e1c24] px-5 text-xs font-semibold text-[#eceae4] hover:bg-[#c82832] disabled:opacity-45"
+                  className="flex min-h-[46px] items-center gap-2 rounded-xl bg-[#4D594D] px-5 text-xs font-semibold text-[#eceae4] hover:bg-[#87917D] disabled:opacity-45"
                 >
                   <Hammer className="h-4 w-4" />
                   <span>
-                    {copy.arsenal.forgeBtn} · {fmtNum(forgeCost, lang)} Coins + 1 Reishi Shard
+                    {copy.arsenal.forgeBtn} · {fmtNum(forgeCost, lang)} 🪙 + 1 Reishi Shard
                   </span>
                 </button>
               </div>
@@ -228,9 +228,9 @@ export const ArsenalEconomyView: React.FC<ArsenalEconomyViewProps> = ({
                       type="button"
                       disabled={busy || owned || ch.level < w.level_req || ch.coins < w.base_price}
                       onClick={() => onBuyShop('weapon', w.id)}
-                      className="min-h-[36px] rounded-lg bg-[#9e1c24] px-3 text-xs font-semibold text-[#eceae4] disabled:opacity-45"
+                      className="min-h-[36px] rounded-lg bg-[#4D594D] px-3 text-xs font-semibold text-[#eceae4] disabled:opacity-45"
                     >
-                      {owned ? copy.arsenal.equipped : `${fmtNum(w.base_price, lang)} Coins`}
+                      {owned ? copy.arsenal.equipped : `${fmtNum(w.base_price, lang)} 🪙`}
                     </button>
                   </div>
                 );
@@ -258,9 +258,9 @@ export const ArsenalEconomyView: React.FC<ArsenalEconomyViewProps> = ({
                     type="button"
                     disabled={busy || ch.coins < item.base_price}
                     onClick={() => onBuyShop('item', item.id)}
-                    className="min-h-[36px] shrink-0 rounded-lg bg-[#9e1c24] px-3 text-xs font-semibold text-[#eceae4] disabled:opacity-45"
+                    className="min-h-[36px] shrink-0 rounded-lg bg-[#4D594D] px-3 text-xs font-semibold text-[#eceae4] disabled:opacity-45"
                   >
-                    {fmtNum(item.base_price, lang)} Coins
+                    {fmtNum(item.base_price, lang)} 🪙
                   </button>
                 </div>
               ))}
@@ -286,17 +286,17 @@ export const ArsenalEconomyView: React.FC<ArsenalEconomyViewProps> = ({
                   type="button"
                   disabled={busy || ch.coins < 1500}
                   onClick={() => onSummon(1)}
-                  className="min-h-[44px] rounded-xl bg-[#161a23] border border-[#252b37] px-4 text-xs font-semibold text-[#eceae4] hover:border-[#c82832] disabled:opacity-45"
+                  className="min-h-[44px] rounded-xl bg-[#161a23] border border-[#252b37] px-4 text-xs font-semibold text-[#eceae4] hover:border-[#87917D] disabled:opacity-45"
                 >
-                  {copy.arsenal.summon1} (1,500 Coins)
+                  {copy.arsenal.summon1} (1,500 🪙)
                 </button>
                 <button
                   type="button"
                   disabled={busy || ch.coins < 13500}
                   onClick={() => onSummon(10)}
-                  className="min-h-[44px] rounded-xl bg-[#9e1c24] px-4 text-xs font-semibold text-[#eceae4] hover:bg-[#c82832] disabled:opacity-45"
+                  className="min-h-[44px] rounded-xl bg-[#4D594D] px-4 text-xs font-semibold text-[#eceae4] hover:bg-[#87917D] disabled:opacity-45"
                 >
-                  {copy.arsenal.summon10} (13,500 Coins)
+                  {copy.arsenal.summon10} (13,500 🪙)
                 </button>
               </div>
             </div>
@@ -304,7 +304,7 @@ export const ArsenalEconomyView: React.FC<ArsenalEconomyViewProps> = ({
 
           <div className="rounded-2xl border border-[#252b37] bg-[#0f1218] p-5">
             <h3 className="mb-3 flex items-center gap-2 font-display text-sm font-semibold text-[#eceae4]">
-              <Swords className="h-4 w-4 text-[#c82832]" />
+              <Swords className="h-4 w-4 text-[#87917D]" />
               <span>{copy.arsenal.partyHeading}</span>
             </h3>
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
@@ -319,7 +319,7 @@ export const ArsenalEconomyView: React.FC<ArsenalEconomyViewProps> = ({
                     disabled={busy}
                     onClick={() => onToggleParty(cid)}
                     className={`flex items-center justify-between rounded-xl border p-3 text-start transition-colors ${
-                      inParty ? 'border-[#c82832] bg-[#9e1c24]/15' : 'border-[#252b37] bg-[#161a23]/60'
+                      inParty ? 'border-[#87917D] bg-[#4D594D]/15' : 'border-[#252b37] bg-[#161a23]/60'
                     }`}
                   >
                     <div>
@@ -370,7 +370,7 @@ export const ArsenalEconomyView: React.FC<ArsenalEconomyViewProps> = ({
                 type="button"
                 disabled={busy || ownedItems.length === 0}
                 onClick={() => onListMarket(listItemId, Number(listPrice))}
-                className="min-h-[42px] rounded-xl bg-[#9e1c24] px-4 text-xs font-semibold text-[#eceae4] disabled:opacity-45"
+                className="min-h-[42px] rounded-xl bg-[#4D594D] px-4 text-xs font-semibold text-[#eceae4] disabled:opacity-45"
               >
                 {copy.arsenal.listItem}
               </button>
@@ -395,9 +395,9 @@ export const ArsenalEconomyView: React.FC<ArsenalEconomyViewProps> = ({
                     type="button"
                     disabled={busy || m.sellerId === ch.userId || ch.coins < m.price}
                     onClick={() => onBuyMarket(m.id)}
-                    className="min-h-[38px] rounded-lg bg-[#9e1c24] px-3 text-xs font-semibold text-[#eceae4] disabled:opacity-45"
+                    className="min-h-[38px] rounded-lg bg-[#4D594D] px-3 text-xs font-semibold text-[#eceae4] disabled:opacity-45"
                   >
-                    {fmtNum(m.price, lang)} Coins
+                    {fmtNum(m.price, lang)} 🪙
                   </button>
                 </div>
               );

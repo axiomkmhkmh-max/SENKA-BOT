@@ -1,3 +1,4 @@
+import senkaHomeConcept from './assets/senka-miniapp-home-concept.png';
 import soulSocietyHero from './hero_soul_society_1796622413726.jpg';
 import huecoMundoRealm from './realm_hueco_mundo_1796622412860.jpg';
 import humanWorldRealm from './realm_human_world_1796622413981.jpg';
@@ -53,17 +54,17 @@ export const ART_IMAGES = {
 export const ASSET_MANIFEST: Record<AssetSectionKey, SectionAssetSpec> = {
   dashboard: {
     key: 'dashboard',
-    image: ART_IMAGES.soulSocietyHero,
-    accentHex: '#9e1c24',
+    image: senkaHomeConcept,
+    accentHex: '#4D594D',
     sigil: 'gate',
-    promptSpec: 'Atmospheric Bleach-inspired Seireitei stone ramparts at night with crimson spiritual slash.',
+    promptSpec: 'Atmospheric Bleach-inspired Seireitei stone ramparts at night with moss_jade spiritual slash.',
   },
   profile: {
     key: 'profile',
     image: ART_IMAGES.zanpakutoShrine,
     accentHex: '#a8b0bd',
     sigil: 'crest',
-    promptSpec: 'Minimalist obsidian Soul Reaper emblem etched in silver with subtle crimson spirit threads.',
+    promptSpec: 'Minimalist obsidian Soul Reaper emblem etched in silver with subtle moss_jade spirit threads.',
   },
   soul_society: {
     key: 'soul_society',
@@ -82,30 +83,30 @@ export const ASSET_MANIFEST: Record<AssetSectionKey, SectionAssetSpec> = {
   human_world: {
     key: 'human_world',
     image: ART_IMAGES.humanWorldRealm,
-    accentHex: '#c82832',
+    accentHex: '#87917D',
     sigil: 'eye',
-    promptSpec: 'Rain-slicked Japanese cityscape at night fractured by a crimson spirit rift.',
+    promptSpec: 'Rain-slicked Japanese cityscape at night fractured by a moss_jade spirit rift.',
   },
   zanpakuto: {
     key: 'zanpakuto',
     image: ART_IMAGES.zanpakutoShrine,
-    accentHex: '#c82832',
+    accentHex: '#87917D',
     sigil: 'katana',
     promptSpec: 'Masterwork dark obsidian katana resting on weathered temple stone surrounded by embers.',
   },
   shikai: {
     key: 'shikai',
     image: ART_IMAGES.zanpakutoShrine,
-    accentHex: '#c82832',
+    accentHex: '#87917D',
     sigil: 'katana',
     promptSpec: 'Unsealed Shikai blade releasing silver spirit pressure shockwaves.',
   },
   bankai: {
     key: 'bankai',
     image: ART_IMAGES.worldBossArena,
-    accentHex: '#9e1c24',
+    accentHex: '#4D594D',
     sigil: 'flame',
-    promptSpec: 'Monolithic crimson and black Bankai release vortex over obsidian flagstones.',
+    promptSpec: 'Monolithic moss_jade and black Bankai release vortex over obsidian flagstones.',
   },
   resurrection: {
     key: 'resurrection',
@@ -118,20 +119,20 @@ export const ASSET_MANIFEST: Record<AssetSectionKey, SectionAssetSpec> = {
     key: 'kido',
     accentHex: '#a8b0bd',
     sigil: 'seal',
-    promptSpec: 'Geometric silver and crimson Hadō incantation ring floating over dark slate.',
+    promptSpec: 'Geometric silver and moss_jade Hadō incantation ring floating over dark slate.',
   },
   reiatsu: {
     key: 'reiatsu',
-    accentHex: '#9e1c24',
+    accentHex: '#4D594D',
     sigil: 'flame',
-    promptSpec: 'Dense crimson-silver spiritual pressure aura rippling outward in clean ink strokes.',
+    promptSpec: 'Dense moss_jade-silver spiritual pressure aura rippling outward in clean ink strokes.',
   },
   battle: {
     key: 'battle',
     image: ART_IMAGES.worldBossArena,
-    accentHex: '#9e1c24',
+    accentHex: '#4D594D',
     sigil: 'katana',
-    promptSpec: 'High-contrast battle arena with fractured stone pillars and red atmospheric haze.',
+    promptSpec: 'High-contrast battle arena with fractured stone pillars and muted jade atmospheric haze.',
   },
   dungeon: {
     key: 'dungeon',
@@ -143,7 +144,7 @@ export const ASSET_MANIFEST: Record<AssetSectionKey, SectionAssetSpec> = {
   world_boss: {
     key: 'world_boss',
     image: ART_IMAGES.worldBossArena,
-    accentHex: '#c82832',
+    accentHex: '#87917D',
     sigil: 'flame',
     promptSpec: 'Towering silhouette framed against shattered moonlit clouds in a volcanic arena.',
   },
@@ -157,7 +158,7 @@ export const ASSET_MANIFEST: Record<AssetSectionKey, SectionAssetSpec> = {
   dimensional_rift: {
     key: 'dimensional_rift',
     image: ART_IMAGES.humanWorldRealm,
-    accentHex: '#c82832',
+    accentHex: '#87917D',
     sigil: 'eye',
     promptSpec: 'Torn Garganta void opening cleanly between obsidian curtains.',
   },
@@ -171,7 +172,7 @@ export const ASSET_MANIFEST: Record<AssetSectionKey, SectionAssetSpec> = {
   guild_territory: {
     key: 'guild_territory',
     image: ART_IMAGES.humanWorldRealm,
-    accentHex: '#9e1c24',
+    accentHex: '#4D594D',
     sigil: 'crest',
     promptSpec: 'Tactical realm territory sector markers across Seireitei and Hueco Mundo.',
   },
@@ -198,22 +199,22 @@ export const ASSET_MANIFEST: Record<AssetSectionKey, SectionAssetSpec> = {
   legendary_weapons: {
     key: 'legendary_weapons',
     image: ART_IMAGES.zanpakutoShrine,
-    accentHex: '#c82832',
+    accentHex: '#87917D',
     sigil: 'katana',
-    promptSpec: 'Sacred forged Zanpakutō resting upon red lacquer blade stand.',
+    promptSpec: 'Sacred forged Zanpakutō resting upon dark lacquer blade stand.',
   },
   achievements: {
     key: 'achievements',
     accentHex: '#eceae4',
     sigil: 'crest',
-    promptSpec: 'Engraved silver and crimson Gotei honor seals.',
+    promptSpec: 'Engraved silver and moss_jade Gotei honor seals.',
   },
   events: {
     key: 'events',
     image: ART_IMAGES.humanWorldRealm,
-    accentHex: '#c82832',
+    accentHex: '#87917D',
     sigil: 'eye',
-    promptSpec: 'Night invasion skyline alert with crimson spirit flares.',
+    promptSpec: 'Night invasion skyline alert with moss_jade spirit flares.',
   },
   shop: {
     key: 'shop',

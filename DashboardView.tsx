@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import {
   Flame,
+  Palette,
   ScrollText,
   Send,
   Shield,
@@ -62,6 +63,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         onBattle={() => onNavigate('battle')} onExplore={onExplore} onDaily={onClaimDaily}
       />
 
+      <button type="button" onClick={() => onNavigate('studio')} className="group flex w-full items-center justify-between gap-4 overflow-hidden rounded-2xl border border-[#39433D] bg-[radial-gradient(circle_at_85%_20%,#7C897833,transparent_35%),linear-gradient(110deg,#171C19,#0B0F0C)] p-4 text-left transition hover:border-[#87917D]">
+        <span className="flex min-w-0 items-center gap-3">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#87917D]/50 bg-[#39463B]/40 text-[#B9C1BD]"><Palette className="h-5 w-5" /></span>
+          <span className="min-w-0"><span className="block text-[10px] tracking-[0.22em] text-[#87917D]">SENKA CREATION LAB</span><span className="mt-1 block truncate text-sm font-semibold text-[#E7E8DF]">{lang === 'fa' ? 'کارگاه طراحی شخصیت و زانپاکوتو' : 'Character & Zanpakutō Studio'}</span><span className="mt-1 block text-[11px] text-[#AAB3A8]">{lang === 'fa' ? 'پروفایل، اسکین و کاتانای اختصاصی خودت را بساز' : 'Create your own profile, skin and custom blade'}</span></span>
+        </span>
+        <span className="shrink-0 text-xs text-[#B9C1BD]">{lang === 'fa' ? 'ورود' : 'ENTER'} →</span>
+      </button>
+
       {/* Key Metrics Strip (No pill clutter, hairline borders) */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <div className="rounded-xl border border-[#252b37] bg-[#0f1218] p-3.5">
@@ -118,12 +127,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <button
             type="button"
             onClick={() => onNavigate('world')}
-            className="block w-full overflow-hidden rounded-2xl border border-[#252b37] bg-[#0f1218] text-start transition-colors hover:border-[#9e1c24]/70"
+            className="block w-full overflow-hidden rounded-2xl border border-[#252b37] bg-[#0f1218] text-start transition-colors hover:border-[#4D594D]/70"
           >
             <SectionArtwork section="world_boss" className="p-4 sm:p-5">
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#c82832]">
+                  <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#87917D]">
                     <Flame className="h-3.5 w-3.5" />
                     <span>{copy.dashboard.worldBossAlert}</span>
                   </div>
@@ -134,7 +143,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     {lang === 'fa' ? boss.epi_fa : boss.epi_en}
                   </p>
                 </div>
-                <span className="shrink-0 rounded-lg border border-[#9e1c24] bg-[#9e1c24]/20 px-3 py-1.5 text-xs font-semibold text-[#eceae4]">
+                <span className="shrink-0 rounded-lg border border-[#4D594D] bg-[#4D594D]/20 px-3 py-1.5 text-xs font-semibold text-[#eceae4]">
                   {copy.world.strikeBoss}
                 </span>
               </div>
@@ -146,7 +155,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   </span>
                 </div>
                 <div className="h-2 w-full overflow-hidden rounded-full bg-[#161a23]">
-                  <div className="h-full bg-[#c82832]" style={{ width: `${bossHpPct}%` }} />
+                  <div className="h-full bg-[#87917D]" style={{ width: `${bossHpPct}%` }} />
                 </div>
               </div>
             </SectionArtwork>
@@ -156,7 +165,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <div className="rounded-2xl border border-[#252b37] bg-[#0f1218] p-4 sm:p-5">
             <div className="mb-3 flex items-center justify-between">
               <h2 className="flex items-center gap-2 font-display text-sm font-semibold text-[#eceae4]">
-                <ScrollText className="h-4 w-4 text-[#c82832]" />
+                <ScrollText className="h-4 w-4 text-[#87917D]" />
                 <span>{copy.dashboard.missionsHeading}</span>
               </h2>
               <button
@@ -180,7 +189,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         {lang === 'fa' ? q.name_fa : q.name_en}
                       </div>
                       <div className="mt-0.5 font-mono-num text-[11px] text-[#a8b0bd]">
-                        {fmtNum(q.progress, lang)}/{fmtNum(q.count, lang)} · +{fmtNum(q.xp, lang)} XP · +{fmtNum(q.coins, lang)} Coins
+                        {fmtNum(q.progress, lang)}/{fmtNum(q.count, lang)} · +{fmtNum(q.xp, lang)} XP · +{fmtNum(q.coins, lang)} 🪙
                       </div>
                     </div>
                     <button
@@ -189,7 +198,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       onClick={() => onClaimQuest(q.id)}
                       className={`min-h-[36px] shrink-0 rounded-lg px-3 text-xs font-semibold transition-colors ${
                         ready
-                          ? 'bg-[#9e1c24] text-[#eceae4] hover:bg-[#c82832]'
+                          ? 'bg-[#4D594D] text-[#eceae4] hover:bg-[#87917D]'
                           : 'border border-[#252b37] text-[#a8b0bd] opacity-60'
                       }`}
                     >
@@ -232,7 +241,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 value={cmdText}
                 onChange={(e) => setCmdText(e.target.value)}
                 placeholder={copy.dashboard.wordCommandHint}
-                className="min-h-[42px] flex-1 rounded-xl border border-[#252b37] bg-[#08090c] px-3 text-xs text-[#eceae4] placeholder:text-[#687080] focus:border-[#c82832] focus:outline-none"
+                className="min-h-[42px] flex-1 rounded-xl border border-[#252b37] bg-[#08090c] px-3 text-xs text-[#eceae4] placeholder:text-[#687080] focus:border-[#87917D] focus:outline-none"
               />
               <button
                 type="submit"

@@ -13,7 +13,7 @@ button.rounded-xl, button.rounded-lg { clip-path: polygon(8px 0,100% 0,calc(100%
   border-radius:0; transition: transform .12s, filter .12s; }
 button:active:not(:disabled) { transform:scale(.95); filter:brightness(1.35); }
 button:focus-visible { outline:2px solid var(--soul); outline-offset:-3px; }
-button.bg-\[\#9e1c24\] { background:linear-gradient(105deg,var(--deep),var(--blood)); font-weight:800; }
+button.bg-\[\#4D594D\] { background:linear-gradient(105deg,var(--deep),var(--blood)); font-weight:800; }
 .h-2, .h-2\.5, .h-1\.5 { border-radius:0; transform:skewX(-22deg); }
 .h-2 > div, .h-2\.5 > div, .h-1\.5 > div { background:linear-gradient(90deg,var(--deep),var(--blood),#ff8a5c);
   box-shadow:0 0 12px var(--blood); transition:width .5s; }
@@ -181,7 +181,7 @@ main > div::after { content:''; position:fixed; z-index:35; pointer-events:none;
 .summon-done { min-height:52px; border-radius:18px; font-weight:900; background:linear-gradient(105deg,var(--deep),var(--blood)); }
 
 /* selected state must stay visible without borders */
-.bg-\[\#9e1c24\]\/10, .bg-\[\#9e1c24\]\/15, .bg-\[\#9e1c24\]\/20 {
+.bg-\[\#4D594D\]\/10, .bg-\[\#4D594D\]\/15, .bg-\[\#4D594D\]\/20 {
   background:linear-gradient(150deg,#a50f2c,#3a0616) !important;
   box-shadow:0 0 22px #ff1f3d88, inset 0 1px 0 #ffffff40 !important; }
 
