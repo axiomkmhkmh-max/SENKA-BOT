@@ -911,7 +911,9 @@ def can(f, action, state=None):
             if t["spec"].get("gather"):
                 return _x(f)["slash"] > 0 and ab_can(state, f, "gt")
             return ab_can(state, f, "gt")
-        if action in ("kd", "bk", "bal", "blv", "bla", "neg", "gar", "bt", "b2", "b3", "b4", "b5", "bu", "gs", "ch") and bhas(f, "seal"):
+        # The post-Bankai seal (3 turns) silences blade specials only. Hadō / Bakudō (kd, bk) and the chant (ch) stay open:
+        # they are the race's own spells, not special skills.
+        if action in ("bal", "blv", "bla", "neg", "gar", "bt", "b2", "b3", "b4", "b5", "bu", "gs") and bhas(f, "seal"):
             return False
         # Nov 27 round 4: the blade's simple abilities (bt / b2 / b3 / b4) no longer wait for the in-fight Shikai button: like Kyōka's, a chosen blade has them from the first turn
     if action in ("sk", "if"):

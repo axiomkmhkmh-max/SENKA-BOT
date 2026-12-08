@@ -289,3 +289,31 @@ class Render(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+
+class PostBankaiSealKeepsKido(unittest.TestCase):
+    """Bug report (Dec 8): after Ryūjin Jakka's Bankai ended, Hadō could not be cast for 3 turns.
+    The post-Bankai seal must silence blade specials only, never Hadō / Bakudō / the chant."""
+
+    def _seal(self, a, turns=3):
+        E._x(a).setdefault("bf", []).append({"seal": True, "t": turns, "o": "a", "tag": "kit_seal"})
+
+    def test_seal_does_not_block_kido_or_chant(self):
+        st, a, b, rng = mk("zanka_no_tachi")
+        a["form"]["on"] = 0
+        a["stats"]["kido"] = 20000
+        a["kido"]["had"] = [1]
+        a["re"] = a["max_re"]
+        plain = {act: E.can(a, act) for act in ("kd", "bk", "ch")}
+        self.assertTrue(plain["kd"], "setup: a castable Hadō must exist before the seal")
+        self._seal(a)
+        self.assertTrue(E.bhas(a, "seal"))
+        for act, expected in plain.items():
+            self.assertEqual(E.can(a, act), expected, act)
+
+    def test_seal_still_blocks_blade_specials(self):
+        st, a, b, rng = mk("zanka_no_tachi")
+        self._seal(a)
+        self.assertFalse(E.can(a, "b4"))
+        self.assertFalse(E.can(a, "bu"))
