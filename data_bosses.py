@@ -229,4 +229,10 @@ BOSSES = BOSSES + _build_extra5(len(BOSSES) + 1)
 BOSSES = BOSSES + _build_extra6(len(BOSSES) + 1)
 from data_pack7 import build_extra7  # noqa: E402  (Dec 3: 21 more bosses that fill the level gaps)
 BOSSES = BOSSES + build_extra7(len(BOSSES) + 1)
+from data_dec08 import BOSSES8  # noqa: E402
+for _en, _fa, _tr, _lv, _efa, _een in BOSSES8:
+    _bid = f"boss_{len(BOSSES) + 1:02d}"
+    BOSSES.append({"_id": _bid, "boss_id": _bid, "name_en": _en, "name_fa": _fa, "level": _lv,
+                   "hp": int((2.2 * _lv + 15) * 120 * (1 + _lv / 60)), "attack": 20 + _lv * 7, "defense": 2 + _lv * 1.1,
+                   "trait": _tr, "epi_fa": _efa, "epi_en": _een})
 BOSS_BY_ID = {b["_id"]: b for b in BOSSES}

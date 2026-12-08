@@ -6,7 +6,7 @@ EVENT_FA = {"garganta": "گارگانتا", "siege": "محاصره", "wandenreic
             "black_eclipse": "خورشید سیاه", "reishi_storm": "طوفان ریشی", "hollow_tide": "موج هالوها", "soul_bazaar": "بازار ارواح", "shinigami_drill": "رزمایش شینیگامی",
             "core_rift": "شکاف هسته‌ی روح", "kenpachi_rampage": "یورش کنپاچی", "blade_festival": "جشن تیغه‌ها", "mask_masquerade": "مهمانی نقاب‌ها"}
 EVENT_FA.update({"hunting_season": "فصل شکار", "soul_olympics": "المپیک ارواح", "dungeon_surge": "هجوم دانجن‌ها", "bankai_trial": "آزمون بانکای",
-                 "wanderers_road": "جاده‌ی سرگردان", "fullbring_rush": "هجوم فول‌برینگ", "arrancar_raid": "یورش آرانکارها"})
+                 "wanderers_road": "جاده‌ی سرگردان", "fullbring_rush": "هجوم فول‌برینگ", "arrancar_raid": "یورش آرانکارها", "king_fall": "سقوط شاه ارواح", "hell_open": "دروازه‌ی دوزخ", "mirror_night": "شب ماه آینه‌ای"})
 LANG_FA = {"fa": "فارسی", "en": "انگلیسی"}
 ACTION_FA = {
     "ban": "بن", "unban": "آنبن", "warn": "اخطار", "mute": "سکوت", "reset": "ریست بازیکن", "set": "تغییر تنظیم", "item": "تغییر آیتم",
@@ -169,3 +169,4 @@ SETTING_FA.update({
     "race_min_level": "حداقل لول مسابقه", "race_target_k": "ضریب هدف مسابقه", "race_part_share": "حداقل سهم هدف برای جایزه‌ی شرکت",
     "race_first_gap_minutes": "تا اولین مسابقه بعد از راه‌اندازی (دقیقه)",
 })
+

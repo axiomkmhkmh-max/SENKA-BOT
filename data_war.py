@@ -277,3 +277,8 @@ WAR_STORY.update({
     "fullbring_rush": ("اکسکیوشن به سیرایتی هجوم آورده؛ گوتی ۱۳ در برابرش ایستاده.", "Xcution rushes the Seireitei and the Gotei 13 stand against it."),
     "arrancar_raid": ("آرانکارهای آیزن از هوئکو موندو سرازیر شده‌اند؛ گوتی ۱۳ باید آن‌ها را برگرداند.", "Aizen's Arrancar pour out of Hueco Mundo; the Gotei 13 must drive them back."),
 })
+
+from data_dec08 import WAR8  # noqa: E402
+
+WARS.update({k: v[:4] for k, v in WAR8.items()})
+WAR_STORY.update({k: v[4:] for k, v in WAR8.items()})

@@ -112,7 +112,7 @@ DUNGEON_IDS = ["trial", "hollow_den", "menos_forest", "noches_depths", "quincy_f
                "karakura_midnight", "captains_trial", "jigoku_pit", "hogyoku_vault",
                "riverbank_vigil", "bount_labyrinth", "precipice_run", "zero_trial", "rukongai_sewers", "fullbring_nexus", "sokyoku_execution", "hueco_sands", "espada_arena",
                "valley_depths", "zanpakuto_graveyard", "inverted_palace", "silbern_ruins", "soulking_heart", "beyond_reioukyuu",
-               "eleventh_arena", "kuchiki_archive", "fake_karakura_rift", "bankai_dojo", "vasto_lair", "final_trial_gate"]
+               "eleventh_arena", "kuchiki_archive", "fake_karakura_rift", "bankai_dojo", "vasto_lair", "final_trial_gate", "mirror_labyrinth", "hell_ninth_gate", "wahrwelt"]
 # key recipe price multiplier per dungeon (old dungeons keep their index-based price; new ones are priced by level)
 _KEY_COST_K = {"academy_exam": 1, "urahara_pit": 2, "senzaikyu_tower": 3, "maggot_nest": 4, "muken": 7,
                "clinic_nightwatch": 1, "visored_gauntlet": 4, "srdi_lab": 5, "schatten_depths": 8,
@@ -120,7 +120,7 @@ _KEY_COST_K = {"academy_exam": 1, "urahara_pit": 2, "senzaikyu_tower": 3, "maggo
                "riverbank_vigil": 1, "bount_labyrinth": 2, "precipice_run": 5, "zero_trial": 9,
                "rukongai_sewers": 2, "fullbring_nexus": 4, "sokyoku_execution": 7, "hueco_sands": 6, "espada_arena": 11,
                "valley_depths": 12, "zanpakuto_graveyard": 14, "inverted_palace": 16, "silbern_ruins": 17, "soulking_heart": 22, "beyond_reioukyuu": 26,
-               "eleventh_arena": 3, "kuchiki_archive": 5, "fake_karakura_rift": 8, "bankai_dojo": 11, "vasto_lair": 15, "final_trial_gate": 20}
+               "eleventh_arena": 3, "kuchiki_archive": 5, "fake_karakura_rift": 8, "bankai_dojo": 11, "vasto_lair": 15, "final_trial_gate": 20, "mirror_labyrinth": 18, "hell_ninth_gate": 24, "wahrwelt": 30}
 DIFFS = ["normal", "hard", "nightmare", "abyss", "legendary"]
 
 

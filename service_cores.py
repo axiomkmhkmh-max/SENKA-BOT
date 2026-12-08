@@ -23,7 +23,8 @@ HARDEST_QUESTS = frozenset({"l_legend", "b_bankai", "m_lvl30"})  # Slayer of Leg
 HARDEST_DIFFS = frozenset({"abyss", "legendary"})               # the two top dungeon difficulties
 # The six dungeons of the Nov 22 pack also drop Soul Cores, from Nightmare up. Their cores and the event cores have a daily cap
 # of their own (core_new_day_cap), so the old cap is untouched and nobody can farm unlimited cores.
-NEW_DUNGEONS = frozenset({"eleventh_arena", "kuchiki_archive", "fake_karakura_rift", "bankai_dojo", "vasto_lair", "final_trial_gate"})
+NEW_DUNGEONS = frozenset({"eleventh_arena", "kuchiki_archive", "fake_karakura_rift", "bankai_dojo", "vasto_lair", "final_trial_gate",
+                          "mirror_labyrinth", "hell_ninth_gate", "wahrwelt"})
 NEW_DIFF_MULT = {"nightmare": 1.0, "abyss": 2.0, "legendary": 4.0}
 LOG_TTL_DAYS = 90
 _indexed = False

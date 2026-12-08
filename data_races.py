@@ -417,3 +417,9 @@ def level_gap_k(enemy_level: int, player_level: int) -> float:
     if gap < -5:
         return max(0.30, 1 - 0.05 * (-gap - 5))
     return 1.0
+
+# ---- Dec 8 pack ----
+from data_dec08 import DUNGEONS8  # noqa: E402
+for _k, (_fa, _en, _lv, _st, _boss, _foes, _c) in DUNGEONS8.items():
+    DUNGEONS[_k] = {"fa": _fa, "en": _en, "level": _lv, "stages": _st}
+    DUNGEON_ENEMIES[_k] = {"race": None, "boss": _boss, "enemies": _foes}

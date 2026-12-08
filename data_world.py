@@ -94,6 +94,8 @@ EVENTS.update({
                       "locs": None, "mods": {"enemy": 1.25, "drop": 1.25, "xp": 1.15, "coin": 1.0}, "mod_locs": HOLLOW_LOCS, "core": 1.5,
                       "win": {"threat": -12.0, "stability": 4.0}, "lose": {"threat": 8.0, "stability": -6.0}},
 })
+from data_dec08 import EVENTS8  # noqa: E402
+EVENTS.update({k: {**v, "mod_locs": HOLLOW_LOCS} for k, v in EVENTS8.items()})
 EVENT_KINDS = list(EVENTS)
 
 

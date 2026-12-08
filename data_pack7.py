@@ -227,3 +227,6 @@ EVENT_TEXT = {
                       "آرانکارها از هوئکو موندو سرازیر شده‌اند. دانجن‌ها و نخبه‌ها را پاک کن و باس‌ها را بزن.",
                       "Arrancar pour out of Hueco Mundo. Clear dungeons and elites and strike the bosses."),
 }
+
+from data_dec08 import EVENT_TEXT8  # noqa: E402
+EVENT_TEXT.update(EVENT_TEXT8)

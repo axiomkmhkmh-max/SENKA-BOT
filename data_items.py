@@ -41,7 +41,8 @@ PLAN = [("material", 160, None, 99, 1.0), ("potion", 100, None, 99, 1.2), ("armo
         ("charm", 30, None, 99, 2.0),
         ("keyx", 25, None, 99, 2.0),
         ("keyz", 30, None, 99, 2.0),
-        ("keyw", 30, None, 99, 2.0)]  # keyz = keys of the level 100+ dungeons (appended last, older ids unchanged)  # SENKA+: appended last so every older item id stays the same; keyx = keys of the newer dungeons (appended after everything)
+        ("keyw", 30, None, 99, 2.0),
+        ("keyv", 15, None, 99, 2.0)]  # keyz = keys of the level 100+ dungeons (appended last, older ids unchanged)  # SENKA+: appended last so every older item id stays the same; keyx = keys of the newer dungeons (appended after everything)
 KIDO_NAMES = {"had": ("Hadō", "هادو"), "bak": ("Bakudō", "باکودو")}
 DUNGEON_IDS = ["trial", "hollow_den", "menos_forest", "noches_depths", "quincy_fort", "palace_trial", "dangai_rift",
                "academy_exam", "urahara_pit", "senzaikyu_tower", "maggot_nest", "muken",
@@ -49,11 +50,11 @@ DUNGEON_IDS = ["trial", "hollow_den", "menos_forest", "noches_depths", "quincy_f
                "karakura_midnight", "captains_trial", "jigoku_pit", "hogyoku_vault",
                "riverbank_vigil", "bount_labyrinth", "precipice_run", "zero_trial", "rukongai_sewers", "fullbring_nexus", "sokyoku_execution", "hueco_sands", "espada_arena",
                "valley_depths", "zanpakuto_graveyard", "inverted_palace", "silbern_ruins", "soulking_heart", "beyond_reioukyuu",
-               "eleventh_arena", "kuchiki_archive", "fake_karakura_rift", "bankai_dojo", "vasto_lair", "final_trial_gate"]
+               "eleventh_arena", "kuchiki_archive", "fake_karakura_rift", "bankai_dojo", "vasto_lair", "final_trial_gate", "mirror_labyrinth", "hell_ninth_gate", "wahrwelt"]
 DIFFS = ["normal", "hard", "nightmare", "abyss", "legendary"]
 _KEY_LEGACY_DUNGEONS = 24  # the first 24 dungeons get their keys from the "key" block, the next 5 from "keyx", the level 100+ ones from "keyz"
-_KEY_START = {"key": 0, "keyx": 24, "keyz": 29, "keyw": 35}  # keyw = the six Nov 22 dungeons (appended last, older ids unchanged)
-assert sum(c[1] for c in PLAN if c[0] in ("key", "keyx", "keyz", "keyw")) == 5 * len(DUNGEON_IDS), "key count must match DUNGEON_IDS x difficulties"
+_KEY_START = {"key": 0, "keyx": 24, "keyz": 29, "keyw": 35, "keyv": 41}  # keyw = the six Nov 22 dungeons (appended last, older ids unchanged)
+assert sum(c[1] for c in PLAN if c[0] in ("key", "keyx", "keyz", "keyw", "keyv")) == 5 * len(DUNGEON_IDS), "key count must match DUNGEON_IDS x difficulties"
 STATS = ["zanjutsu", "kido", "hakuda", "hoho", "reiatsu"]
 ACC_STAT_K = 2.0    # x on every ring / necklace stat bonus
 HOHO_ACC_K = 1.35   # extra x on Hohō accessories (they gave the least)
@@ -175,7 +176,7 @@ def _build():
             elif cat == "egg":
                 eff = {"type": "pet", "tier": tier}
                 desc_en, desc_fa = "Hatches a companion.", "یک همراه از آن بیرون می‌آید."
-            elif cat in ("key", "keyx", "keyz", "keyw"):
+            elif cat in ("key", "keyx", "keyz", "keyw", "keyv"):
                 d, df = DUNGEON_IDS[_KEY_START[cat] + i // 5], DIFFS[i % 5]
                 en, fa = f"{DUNGEONS[d]['en']} Key ({df})", f"کلید {DUNGEONS[d]['fa']} ({DIFF_FA[df]})"
                 eff = {"type": "key", "dungeon": d, "diff": df}
@@ -212,11 +213,11 @@ def _build():
                 f_fa, f_en = fl[i % len(fl)]
                 desc_fa, desc_en = f"{desc_fa} {f_fa}".strip(), f"{desc_en} {f_en}".strip()
             base = int(PRICE[rar] * fac / 6 * (1 + (i % 7) / 10))
-            out.append({"_id": iid, "item_id": iid, "category": "accessory" if cat in ("ring", "necklace") else ("key" if cat in ("keyx", "keyz", "keyw") else cat),
-                        "subtype": "key" if cat in ("keyx", "keyz", "keyw") else cat, "name_en": en, "name_fa": fa, "desc_en": desc_en, "desc_fa": desc_fa,
+            out.append({"_id": iid, "item_id": iid, "category": "accessory" if cat in ("ring", "necklace") else ("key" if cat in ("keyx", "keyz", "keyw", "keyv") else cat),
+                        "subtype": "key" if cat in ("keyx", "keyz", "keyw", "keyv") else cat, "name_en": en, "name_fa": fa, "desc_en": desc_en, "desc_fa": desc_fa,
                         "rarity": rar, "stats": stats, "effect": eff, "slot": slot, "level_req": [1, 5, 15, 30, 50, 80][tier] if slot else 1,
                         "base_price": max(5, base), "sell_price": max(2, int(base * 0.4)),
-                        "tradeable": rar != "Mythic" and cat not in ("key", "keyx", "keyz", "keyw"), "stack_max": stack})
+                        "tradeable": rar != "Mythic" and cat not in ("key", "keyx", "keyz", "keyw", "keyv"), "stack_max": stack})
     return out
 
 
