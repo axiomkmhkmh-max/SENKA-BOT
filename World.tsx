@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 
 import { SummonReveal } from './Spectacle.js';
 import { Gate } from './Gate.js';
+import { Volume2, VolumeX } from 'lucide-react';
 import { isMuted, play, setMuted } from './sfx.js';
 
 const tg = () => (window as any).Telegram?.WebApp;
@@ -22,7 +23,7 @@ const Ambience: React.FC = () => {
       x.clearRect(0, 0, w, h);
       for (const m of motes) {
         const y = (((m.y - t * 0.00003 * m.s) % 1) + 1) % 1;
-        x.fillStyle = m.p > 4.5 ? '#46d9ff88' : '#ff4d6688';
+        x.fillStyle = m.p > 4.5 ? '#ff7a1a55' : '#e3b95a55';
         x.beginPath(); x.arc(m.x * w + Math.sin(t / 900 + m.p) * 12, y * h, m.s * 1.6, 0, 7); x.fill();
       }
       raf = requestAnimationFrame(draw);
@@ -62,8 +63,8 @@ const Mute: React.FC = () => {
   const [off, setOff] = useState(isMuted());
   return (
     <button type="button" className="mute" aria-label="Sound" aria-pressed={!off}
-      onClick={() => { setMuted(!off); setOff(!off); }}>
-      {off ? '🔇' : '🔊'}
+      onClick={() => { const next = !off; setMuted(next); setOff(next); if (!next) play('tap'); }}>
+      {off ? <VolumeX /> : <Volume2 />}
     </button>
   );
 };

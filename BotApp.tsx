@@ -1,12 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { BotPlay } from './BotPlay.js';
 import { Lobby } from './Lobby.js';
+import { fmtNum } from './i18n.js';
+import { play } from './sfx.js';
 
 const tg = () => (window as any).Telegram?.WebApp;
 
 export const BotApp: React.FC = () => {
   const [data, setData] = useState<any>(null);
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
 
   const load = async (path: string, method = 'GET') => {
@@ -14,10 +17,13 @@ export const BotApp: React.FC = () => {
     try {
       const res = await fetch(path, { method, headers: { Authorization: `tma ${tg().initData}` } });
       if (!res.ok) throw new Error(String(res.status));
-      setData(await res.json());
+      const json = await res.json();
+      setData(json);
       setError('');
+      return json;
     } catch (e) {
       setError(`خطا در ارتباط با ربات (${(e as Error).message})`);
+      return null;
     } finally {
       setBusy(false);
     }
@@ -25,17 +31,41 @@ export const BotApp: React.FC = () => {
   useEffect(() => { tg()?.ready(); tg()?.expand(); tg()?.disableVerticalSwipes?.(); void load('/bot-api/me'); }, []);
 
   const lang: 'fa' | 'en' = data?.lang === 'en' ? 'en' : 'fa';
+  const fa = lang === 'fa';
   useEffect(() => { document.documentElement.lang = lang; document.documentElement.dir = lang === 'fa' ? 'rtl' : 'ltr'; }, [lang]);
 
-  if (!data) return <p className="bot-msg">{error || '…'}</p>;
+  const flash = (m: string) => { setNotice(m); window.setTimeout(() => setNotice(''), 3600); };
+  const claim = async () => {
+    const out = await load('/bot-api/daily', 'POST');
+    if (!out) { play('error'); return; }
+    if (out.reward) {
+      play('confirm');
+      flash(fa
+        ? `پاداش روزانه: ${fmtNum(out.reward.coins, lang)} سکه، روز ${fmtNum(out.reward.streak, lang)} پیاپی`
+        : `Daily reward: ${fmtNum(out.reward.coins, lang)} coins, ${fmtNum(out.reward.streak, lang)}-day streak`);
+    } else {
+      flash(fa ? 'پاداش امروز را قبلاً گرفته‌ای' : 'You already claimed today');
+    }
+  };
+
+  if (!data) {
+    return (
+      <div className="splash">
+        <b>SENKA</b>
+        {error
+          ? <><p>{error}</p><button type="button" className="note-btn" onClick={() => void load('/bot-api/me')}>تلاش دوباره</button></>
+          : <i aria-hidden="true" />}
+      </div>
+    );
+  }
   const c = data.character;
-  if (!c) return <p className="bot-msg">{lang === 'fa' ? 'اول توی ربات /start بزن و کاراکترت رو بساز.' : 'Create your character in the bot with /start first.'}</p>;
+  if (!c) return <p className="bot-msg">{fa ? 'اول توی ربات /start بزن و کاراکترت رو بساز.' : 'Create your character in the bot with /start first.'}</p>;
 
   return (
     <>
-      {error && <p className="lb-toast">{error}</p>}
-      <Lobby data={data} lang={lang} initData={tg().initData} busy={busy} onDaily={() => load('/bot-api/daily', 'POST')} />
-      <BotPlay lobby initData={tg().initData} onChange={() => load('/bot-api/me')} />
+      {(error || notice) && <p className="lb-toast" role="status">{error || notice}</p>}
+      <Lobby data={data} lang={lang} initData={tg().initData} busy={busy} onDaily={() => void claim()} />
+      <BotPlay lobby initData={tg().initData} onChange={() => void load('/bot-api/me')} />
     </>
   );
 };
