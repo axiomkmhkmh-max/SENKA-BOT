@@ -5,15 +5,15 @@ import uuid
 
 from pymongo import ReturnDocument
 
-from data_bosses import BOSSES, BOSS_BY_ID
+from data_bosses import BOSSES, BOSS_BY_ID, boss_tier, world_boss_hp
 from data_crafting import tagged_name
 from data_items import ALL, EVO_BY_RARITY
 from data_weapons import ELEMENTS, RARITIES
-from data_world import boss_gap_seconds, boss_hp_roll, burst_rule, day_id, season_pts_boss
+from data_world import boss_gap_seconds, burst_rule, day_id, season_pts_boss
 import engine as E
 from database import bump_counter, col, game_settings, try_cooldown
 from service_combat import build_player
-from service_economy import inv_add, roll_drop
+from service_economy import inv_add
 from service_player import add_coins, add_xp, bump_quest, get_char
 from service_worldcore import (WS_ID, active_levels, online_players, chronicle, get_world, invalidate, is_new_account,
                                season_add, world_adjust)
@@ -66,13 +66,12 @@ async def spawn_boss(chat_id: int = None, boss_id: str = None):
         levels = await active_levels()
         b = BOSS_BY_ID.get(boss_id) if boss_id else pick_boss(levels, random, ws.get("recent_bosses") or ())
         online = max(1, await online_players(int(st["boss_online_minutes"])))
-        from data_misc import WORLD_BOSS_HP_MULT
-        hp = max(1, boss_hp_roll(online, st, random) * WORLD_BOSS_HP_MULT)  # players hit x2 now (Nov 21): far more HP
+        hp = world_boss_hp(b["level"])  # fixed by boss strength: 3M .. 550M
         scale = online
         now = int(time.time())
         doc = {"_id": sid, "scope": "global", "boss_id": b["_id"], "name_fa": b["name_fa"], "name_en": b["name_en"], "level": b["level"],
                "hp": hp, "max_hp": hp, "trait": b["trait"], "active": True, "spawn_at": now, "scale": round(scale, 2),
-               "expires_at": now + int(st["boss_duration_minutes"]) * 60, "contrib": {}, "nm": {}, "hits": 0, "last_hitter": None,
+               "expires_at": now + int(int(st["boss_duration_minutes"]) * 60 * (1 + 8 * boss_tier(b["level"]))), "contrib": {}, "nm": {}, "hits": 0, "last_hitter": None,
                "edit_at": 0, "msgs": {}, "refresh_at": now, "combo": 0, "last_at": 0, "feed": []}
         await col("boss_sessions").insert_one(doc)
         try:  # remember the last ten bosses so the picker does not bring the same one back; never allowed to break a spawn
@@ -168,7 +167,7 @@ async def boss_hit(uid: int, sid: str):
     mode = int(st["boss_burst_mode"])
     dmg, reduced, burst = burst_rule(dmg, uid, sess.get("adapt") or {}, now, st, sess["max_hp"])
     heal = int(sess["max_hp"] * 0.004) if trait == "regen" and sess["hp"] < sess["max_hp"] * 0.99 else 0
-    heal = 0 if sess["hp"] - dmg <= 0 else min(heal, dmg // 2)  # regen can never undo a killing blow or stall the last 1%
+    heal = 0 if sess["hp"] - dmg <= 0 else min(heal, dmg * 15 // 100)  # regen can never undo a killing blow or stall the last 1%
     pname = tagged_name(ch, ALL)
     entry = {"n": pname, "d": dmg, "c": bool(crit), "s": bool(special), "r": ch["race"]}
     doc = await col("boss_sessions").find_one_and_update(
@@ -246,6 +245,24 @@ async def expire_bosses():
     return out
 
 
+def boss_loot(tier: float, rank: int, last: bool, main: bool, killed: bool, removed: float, rng=random):
+    """Gear for one fighter: quality follows the boss tier. Top 3 and the last hit are guaranteed on a kill."""
+    from data_items import MYTHIC_ITEM_IDS
+    from service_extras import pick_item
+    base = 2 if tier < 0.33 else 3 if tier < 0.66 else 4  # Rare / Epic / Legendary index
+    if killed and rank == 0 and tier >= 0.66 and rng.random() < 0.05 + 0.15 * tier:
+        return rng.choice(MYTHIC_ITEM_IDS)
+    if killed and (last or rank < 3):
+        idx = min(4, base + 1)
+    elif killed and main and rank < 10 and rng.random() < 0.5:
+        idx = base
+    elif not killed and rank == 0 and removed >= 0.5:
+        idx = base
+    else:
+        return None
+    return pick_item(rng.choice(("weapon", "armor", "relic")), [idx], rng) or pick_item("armor", [idx], rng)
+
+
 async def _pay(doc: dict, killed: bool):
     st = await game_settings()
     lvl = doc["level"]
@@ -254,9 +271,13 @@ async def _pay(doc: dict, killed: bool):
     n = len(contrib)
     pool_mult = (min(n, int(st["boss_pool_cap"])) ** 0.7) if n > 1 else 1.0  # more fighters, bigger prize pool
     from data_extras2 import BOSS_XP_BONUS
-    xp_pool = int(300 * lvl ** 1.3 + 500) * (1.0 if killed else 0.3) * pool_mult * BOSS_XP_BONUS  # +20% boss XP
-    coin_pool = int((120 * lvl ** 1.2 + 300) * float(st["coin_rate"])) * (1.0 if killed else 0.3) * pool_mult
-    enraged = doc["hp"] <= 0 and doc["max_hp"] > 0 and killed
+    tier = boss_tier(lvl)
+    removed = max(0.0, min(1.0, 1 - doc["hp"] / max(1, doc["max_hp"])))
+    done = 1.0 if killed else max(0.1, min(0.7, removed))  # an escape pays for the damage really done
+    scale = done * pool_mult * (1 + 2 * tier)              # harder bosses pay up to 3x
+    xp_pool = int(300 * lvl ** 1.3 + 500) * scale * BOSS_XP_BONUS
+    coin_pool = int((120 * lvl ** 1.2 + 300) * float(st["coin_rate"])) * scale
+    enraged = killed and doc.get("trait") == "enrage"
     if enraged:
         xp_pool *= 1.3
     rows, drops, evo_drops = [], {}, {}
@@ -269,7 +290,7 @@ async def _pay(doc: dict, killed: bool):
         share = dmg / total
         eligible = not is_new_account(ch, st)
         paid = eligible and await bump_counter(f"bosspaid:{uid}:{day}", 1, int(st["boss_daily_paid"]))
-        main = dmg >= float(st["boss_main_share"]) * doc["max_hp"]
+        main = share >= float(st["boss_main_share"])  # share of the damage dealt, not of the huge HP bar
         xp = (xp_pool * share if main else xp_pool * 0.01) if paid else 0
         coins = (coin_pool * share if main else 0) if paid else 0
         last = killed and uid == doc.get("last_hitter")
@@ -286,10 +307,9 @@ async def _pay(doc: dict, killed: bool):
         # boss loot is a reward for the kill: never silently lost to a full bag (force), and a failure for one
         # player must not abort the payout of everyone else
         try:
-            if killed and eligible and (last or rank < 3):  # loot is not part of the daily XP/coin cap
-                iid = await roll_drop(uid, source_mult=2.0, weapon_chance=0.2)
-                if await inv_add(uid, iid, 1, force=True):
-                    drops[uid] = iid
+            iid = boss_loot(tier, rank, last, main, killed, removed) if eligible else None
+            if iid and await inv_add(uid, iid, 1, force=True):
+                drops[uid] = iid
             if killed and eligible and rank < 5 and random.random() < 0.30:
                 pool = EVO_BY_RARITY[RARITIES[min(3, lvl // 25)]] or EVO_BY_RARITY["Common"]
                 eid = random.choice(pool)

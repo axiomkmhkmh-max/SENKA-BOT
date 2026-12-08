@@ -42,7 +42,7 @@ PLAN = [("material", 160, None, 99, 1.0), ("potion", 100, None, 99, 1.2), ("armo
         ("keyx", 25, None, 99, 2.0),
         ("keyz", 30, None, 99, 2.0),
         ("keyw", 30, None, 99, 2.0),
-        ("keyv", 15, None, 99, 2.0)]  # keyz = keys of the level 100+ dungeons (appended last, older ids unchanged)  # SENKA+: appended last so every older item id stays the same; keyx = keys of the newer dungeons (appended after everything)
+        ("keyv", 30, None, 99, 2.0)]  # keyz = keys of the level 100+ dungeons (appended last, older ids unchanged)  # SENKA+: appended last so every older item id stays the same; keyx = keys of the newer dungeons (appended after everything)
 KIDO_NAMES = {"had": ("Hadō", "هادو"), "bak": ("Bakudō", "باکودو")}
 DUNGEON_IDS = ["trial", "hollow_den", "menos_forest", "noches_depths", "quincy_fort", "palace_trial", "dangai_rift",
                "academy_exam", "urahara_pit", "senzaikyu_tower", "maggot_nest", "muken",
@@ -50,7 +50,7 @@ DUNGEON_IDS = ["trial", "hollow_den", "menos_forest", "noches_depths", "quincy_f
                "karakura_midnight", "captains_trial", "jigoku_pit", "hogyoku_vault",
                "riverbank_vigil", "bount_labyrinth", "precipice_run", "zero_trial", "rukongai_sewers", "fullbring_nexus", "sokyoku_execution", "hueco_sands", "espada_arena",
                "valley_depths", "zanpakuto_graveyard", "inverted_palace", "silbern_ruins", "soulking_heart", "beyond_reioukyuu",
-               "eleventh_arena", "kuchiki_archive", "fake_karakura_rift", "bankai_dojo", "vasto_lair", "final_trial_gate", "mirror_labyrinth", "hell_ninth_gate", "wahrwelt"]
+               "eleventh_arena", "kuchiki_archive", "fake_karakura_rift", "bankai_dojo", "vasto_lair", "final_trial_gate", "mirror_labyrinth", "hell_ninth_gate", "wahrwelt", "sokyoku_ashes", "silent_garganta", "first_gotei"]
 DIFFS = ["normal", "hard", "nightmare", "abyss", "legendary"]
 _KEY_LEGACY_DUNGEONS = 24  # the first 24 dungeons get their keys from the "key" block, the next 5 from "keyx", the level 100+ ones from "keyz"
 _KEY_START = {"key": 0, "keyx": 24, "keyz": 29, "keyw": 35, "keyv": 41}  # keyw = the six Nov 22 dungeons (appended last, older ids unchanged)

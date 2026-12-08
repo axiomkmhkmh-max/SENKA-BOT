@@ -23,8 +23,8 @@ HARDEST_QUESTS = frozenset({"l_legend", "b_bankai", "m_lvl30"})  # Slayer of Leg
 HARDEST_DIFFS = frozenset({"abyss", "legendary"})               # the two top dungeon difficulties
 # The six dungeons of the Nov 22 pack also drop Soul Cores, from Nightmare up. Their cores and the event cores have a daily cap
 # of their own (core_new_day_cap), so the old cap is untouched and nobody can farm unlimited cores.
-NEW_DUNGEONS = frozenset({"eleventh_arena", "kuchiki_archive", "fake_karakura_rift", "bankai_dojo", "vasto_lair", "final_trial_gate",
-                          "mirror_labyrinth", "hell_ninth_gate", "wahrwelt"})
+NEW_DUNGEONS = frozenset({"eleventh_arena", "kuchiki_archive", "fake_karakura_rift", "bankai_dojo", "vasto_lair", "final_trial_gate"})
+DEC_DUNGEONS = frozenset({"mirror_labyrinth", "hell_ninth_gate", "wahrwelt", "sokyoku_ashes", "silent_garganta", "first_gotei"})
 NEW_DIFF_MULT = {"nightmare": 1.0, "abyss": 2.0, "legendary": 4.0}
 LOG_TTL_DAYS = 90
 _indexed = False
@@ -110,7 +110,7 @@ async def on_quest_claim(uid: int, qid: str) -> bool:
 
 async def on_dungeon_clear(uid: int, diff: str, dungeon_id: str) -> bool:
     st = await game_settings()
-    if dungeon_id in NEW_DUNGEONS and diff in NEW_DIFF_MULT:  # the new pack: cores from Nightmare up, own daily cap
+    if dungeon_id in NEW_DUNGEONS | DEC_DUNGEONS and diff in NEW_DIFF_MULT:  # the new pack: cores from Nightmare up, own daily cap
         chance = (float(st["core_dungeon_chance"]) * NEW_DIFF_MULT[diff] * float(st.get("core_new_dungeon_k", 1.5))
                   * await core_boost(uid))
         return await roll_core(uid, chance, f"dungeon:{dungeon_id}:{diff}", new_source=True)

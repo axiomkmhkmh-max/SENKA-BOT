@@ -235,4 +235,19 @@ for _en, _fa, _tr, _lv, _efa, _een in BOSSES8:
     BOSSES.append({"_id": _bid, "boss_id": _bid, "name_en": _en, "name_fa": _fa, "level": _lv,
                    "hp": int((2.2 * _lv + 15) * 120 * (1 + _lv / 60)), "attack": 20 + _lv * 7, "defense": 2 + _lv * 1.1,
                    "trait": _tr, "epi_fa": _efa, "epi_en": _een})
+BOSS_HP_MIN, BOSS_HP_MAX = 3_000_000, 550_000_000
+_LO, _HI = min(b["level"] for b in BOSSES), max(b["level"] for b in BOSSES)
+
+
+def boss_tier(level: int) -> float:
+    """0.0 for the weakest world boss, 1.0 for the strongest."""
+    return min(1.0, max(0.0, (level - _LO) / (_HI - _LO)))
+
+
+def world_boss_hp(level: int) -> int:
+    return int(round(BOSS_HP_MIN * (BOSS_HP_MAX / BOSS_HP_MIN) ** boss_tier(level), -3))
+
+
+for _b in BOSSES:
+    _b["hp"] = world_boss_hp(_b["level"])
 BOSS_BY_ID = {b["_id"]: b for b in BOSSES}

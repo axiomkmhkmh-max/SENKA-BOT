@@ -220,7 +220,9 @@ EN.update({
 
 
 # ---- event pack 4 texts (Dec 3): copied from data_pack7.EVENT_TEXT so names and descriptions live next to the data ----
+from data_dec08 import EVENT_TEXT8  # noqa: E402
 from data_pack7 import EVENT_TEXT as _EV7  # noqa: E402
+_EV7 = {**_EV7, **EVENT_TEXT8}
 for _k, (_nf, _ne, _df, _de) in _EV7.items():
     FA[f"ev_{_k}_name"], FA[f"ev_{_k}_desc"] = _nf, _df
     EN[f"ev_{_k}_name"], EN[f"ev_{_k}_desc"] = _ne, _de
