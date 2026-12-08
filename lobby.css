@@ -1,43 +1,88 @@
-/* game lobby: corner-pinned HUD. fixed LTR layout like a console HUD */
-.lobby { position:fixed; inset:0; direction:ltr; overflow:hidden; padding:0 !important; background-color:#09090b; background-size:cover; background-position:center 20%; background-blend-mode:luminosity; }
-.lobby::before { content:''; position:absolute; inset:0; background:radial-gradient(60% 38% at 50% 46%,#d4182a38,transparent 72%), linear-gradient(#09090bd9,#09090b55 32%,#09090b55 55%,#09090bf5); }
-.lb-kanji { position:absolute; inset:0; display:grid; place-items:center; font:800 min(110vw,520px)/1 'Shippori Mincho B1',serif; color:#ece7dc10; -webkit-text-stroke:1.5px #ece7dc2e; pointer-events:none; }
+/* SENKA lobby — black / gold / orange. Opaque surfaces only: no glass, no blur, no see-through panels. */
+.lobby { --bg:#0a0a0b; --s1:#121213; --s2:#19191b; --line:#2b2418; --gold:#e3b95a; --gold-2:#a8812f; --orange:#ff7a1a; --orange-2:#c2410c; --ember:#ff4d2e; --copper:#c8793a; --spirit:#4fd8c8;
+  --cream:#f3ead8; --mut:#9a8f78;
+  position:fixed; inset:0; overflow-y:auto; overscroll-behavior:contain; color:var(--cream); background:radial-gradient(80% 32% at 50% 0,#22140a 0,transparent 72%), var(--bg);
+  padding:max(14px,env(safe-area-inset-top)) 14px calc(112px + env(safe-area-inset-bottom)); display:flex; flex-direction:column; gap:14px; }
+.lobby button { font-family:inherit; color:inherit; }
+.t-gold { color:var(--gold); } .t-orange { color:var(--orange); } .t-spirit { color:var(--spirit); }
 
-.lb-top { position:absolute; z-index:2; top:max(14px,env(safe-area-inset-top)); inset-inline:12px; display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
-.lb-card { display:flex; align-items:center; gap:10px; padding:8px 16px 8px 8px; border-radius:6px 24px 6px 24px; background:linear-gradient(165deg,#25252d,#0c0c0f); box-shadow:var(--lift); }
-.lb-seal { display:grid; place-items:center; align-content:center; width:48px; height:48px; border-radius:50%; rotate:-8deg; color:#fff; font:800 19px/1 'Shippori Mincho B1',serif;
-  background:radial-gradient(circle at 35% 28%,#ff5468,#b30f20 70%); box-shadow:0 4px 0 #4d0510, inset 0 2px 0 #ffffff55; }
-.lb-seal small { font:700 9px 'Vazirmatn',sans-serif; opacity:.85; }
-.lb-id { display:grid; gap:6px; min-width:96px; max-width:36vw; } .lb-id strong { font-size:14px; font-weight:900; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.lb-id em { display:block; height:6px; border-radius:3px; background:#000a; box-shadow:inset 0 1px 2px #000; }
-.lb-id em::after { content:''; display:block; height:100%; width:var(--xp); border-radius:3px; background:linear-gradient(90deg,var(--red-2),#ff5468); }
-.lb-res { display:grid; gap:8px; justify-items:end; }
-.lb-chip { padding:7px 14px; border-radius:20px 6px 20px 6px; font:800 13px 'Vazirmatn',sans-serif; background:linear-gradient(165deg,#25252d,#0c0c0f); box-shadow:var(--lift); }
+/* header */
+.lb-head { display:flex; align-items:center; gap:14px; padding:2px; }
+.lb-avatar { flex:none; display:grid; place-items:center; width:62px; height:62px; border-radius:50%; padding:2px; background:conic-gradient(from 200deg,var(--gold),var(--orange),var(--gold-2),var(--gold)); box-shadow:0 0 22px #ff7a1a33; }
+.lb-avatar b { display:grid; place-items:center; width:100%; height:100%; border-radius:50%; background:#0d0d0e; font:800 25px/1 'Vazirmatn',sans-serif; color:var(--gold); }
+.lb-who { flex:1; min-width:0; display:grid; gap:5px; }
+.lb-who strong { font-size:19px; font-weight:800; letter-spacing:.01em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.lb-lv { display:flex; align-items:center; gap:8px; }
+.lb-lv u { text-decoration:none; padding:2px 10px; border-radius:99px; font:800 11px 'Vazirmatn',sans-serif; color:#1a1005; background:linear-gradient(90deg,var(--gold),var(--orange)); }
+.lb-lv small { color:var(--mut); font-size:12px; }
+.lb-who em { display:block; height:6px; border-radius:99px; background:#222; overflow:hidden; }
+.lb-who em::after { content:''; display:block; height:100%; width:var(--xp); border-radius:99px; background:linear-gradient(90deg,var(--orange-2),var(--orange) 55%,var(--gold)); }
 
-.lb-center { position:absolute; inset:0; display:grid; place-content:center; justify-items:center; text-align:center; padding:0 24px 70px; pointer-events:none; }
-.lb-power { display:grid; margin-top:14px; } .lb-power strong { font:900 clamp(48px,16vw,72px)/1 'Vazirmatn',sans-serif; text-shadow:0 4px 0 #000, 4px 6px 0 var(--red); }
-.lb-power span { color:var(--paper-2); font-size:13px; margin-top:6px; }
+/* chips */
+.lb-chips { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+.lb-chip { display:grid; justify-items:center; gap:2px; padding:12px 6px 10px; border-radius:16px; background:var(--s1); border:1px solid var(--line); box-shadow:inset 0 1px 0 #e3b95a1f; }
+.lb-chip svg { width:19px; height:19px; margin-bottom:3px; }
+.lb-chip b { font:800 14px 'Vazirmatn',sans-serif; color:var(--cream); } .lb-chip small { color:var(--mut); font-size:10.5px; }
 
-.lb-rail { position:absolute; z-index:2; top:50%; translate:0 -50%; display:grid; gap:16px; } .lb-rail.l { left:12px; } .lb-rail.r { right:12px; }
-.lb-btn { position:relative; display:grid; place-items:center; align-content:center; gap:2px; width:64px; height:68px; border-radius:6px 20px 6px 20px; color:var(--paper);
-  background:linear-gradient(165deg,#2a2a33,#0d0d11); box-shadow:var(--lift); }
-.lb-btn b { font:800 28px/1 'Shippori Mincho B1',serif; color:var(--red); } .lb-btn span { font-size:10px; font-weight:800; }
-.lb-btn:disabled { opacity:.55; }
-.lb-btn i { position:absolute; top:-4px; right:-4px; width:14px; height:14px; border-radius:50%; background:#ff5468; box-shadow:0 0 0 3px var(--ink), 0 0 12px #ff5468; }
-.lb-bottom { position:absolute; z-index:2; bottom:max(18px,env(safe-area-inset-bottom)); inset-inline:12px; display:flex; justify-content:space-between; align-items:flex-end; }
-.lb-pair { display:flex; gap:14px; }
-.lb-go { position:relative; width:min(48vw,200px); height:104px; display:grid; place-items:center; align-content:center; color:#fff; border-radius:8px 8px 8px 8px; transform:skewX(-9deg);
-  background:linear-gradient(165deg,#ff2c42,var(--red-2)); box-shadow:0 10px 0 #3b040c, 0 24px 30px -8px #d4182a99, inset 0 2px 0 #ffffff66; animation:go 2.4s ease-in-out infinite; }
-.lb-go b { font:800 46px/1 'Shippori Mincho B1',serif; transform:skewX(9deg); text-shadow:0 3px 0 #0006; }
-.lb-go span { font-size:15px; font-weight:900; transform:skewX(9deg); }
-@keyframes go { 50% { box-shadow:0 10px 0 #3b040c, 0 24px 44px -4px #ff2c42cc, inset 0 2px 0 #ffffff66; } }
-.lb-btn:active:not(:disabled), .lb-go:active { translate:0 4px; }
-.lb-rail.l, .lb-rail.r { translate:0 -50%; } .lb-rail .lb-btn:active:not(:disabled) { translate:0 4px; }
+/* hero */
+.lb-hero { position:relative; overflow:hidden; border-radius:20px; background:var(--s1); border:1px solid var(--gold-2); box-shadow:0 0 0 3px #0a0a0b, 0 0 0 4px var(--line), 0 18px 30px -16px #000; }
+.lb-hero-art { position:relative; height:min(46vw,210px); background-size:cover; background-position:center 25%; background-color:#0e0e0f; filter:saturate(.55) sepia(.35) contrast(1.05); }
+.lb-hero-art::after { content:''; position:absolute; inset:0; background:linear-gradient(#0a0a0b33,#121213); }
+.lb-kanji { position:absolute; inset:0; z-index:1; display:grid; place-items:center; margin:0; font:800 min(34vw,150px)/1 'Shippori Mincho B1',serif; color:#e3b95a14; -webkit-text-stroke:1px #e3b95a45; }
+.lb-hero-info { position:relative; z-index:2; display:flex; align-items:flex-end; justify-content:space-between; gap:12px; padding:0 18px 18px; margin-top:-8px; }
+.lb-eyebrow { margin:0 0 4px; color:var(--copper); font-size:11.5px; font-weight:700; letter-spacing:.04em; }
+.lb-hero-info h1 { margin:0; font:800 26px/1.2 'Shippori Mincho B1','Vazirmatn',serif; color:var(--cream); }
+.lb-power { display:grid; justify-items:end; gap:1px; padding-inline-start:14px; border-inline-start:1px solid var(--gold-2); }
+.lb-power small { color:var(--mut); font-size:9.5px; letter-spacing:.12em; }
+.lb-power b { font:900 26px/1.1 'Vazirmatn',sans-serif; background:linear-gradient(180deg,#ffe29a,var(--gold) 55%,var(--orange)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.cn { position:absolute; z-index:3; width:14px; height:14px; border:0 solid var(--gold); }
+.cn.tl { top:8px; left:8px; border-top-width:1.5px; border-left-width:1.5px; } .cn.tr { top:8px; right:8px; border-top-width:1.5px; border-right-width:1.5px; }
+.cn.bl { bottom:8px; left:8px; border-bottom-width:1.5px; border-left-width:1.5px; } .cn.br { bottom:8px; right:8px; border-bottom-width:1.5px; border-right-width:1.5px; }
 
-.sheet { position:fixed; z-index:60; inset-inline:0; bottom:0; height:80dvh; overflow-y:auto; direction:rtl; padding:56px 14px 28px; border-radius:26px 26px 0 0;
-  background:linear-gradient(#18181d,#09090b); box-shadow:0 0 0 100vmax #000a, 0 -20px 60px #000; animation:sheet .3s ease-out; }
+/* CTA */
+.lb-go { position:relative; overflow:hidden; display:flex; align-items:center; justify-content:center; gap:10px; min-height:60px; border-radius:16px; font-size:17px; font-weight:900; color:#1a0d02;
+  background:linear-gradient(180deg,#ff9a3c,var(--orange) 50%,var(--orange-2)); border:1px solid #ffd27a; box-shadow:0 0 0 3px #0a0a0b, 0 0 0 4px #7a4a14, 0 14px 24px -10px #ff7a1a88, inset 0 1px 0 #fff6; }
+.lb-go svg { width:22px; height:22px; }
+.lb-go b { position:absolute; inset-inline-end:16px; font:800 42px/1 'Shippori Mincho B1',serif; color:#1a0d0230; }
+.lb-go:active, .lb-card:active:not(:disabled) { transform:scale(.975); }
+
+/* divider */
+.lb-div { display:flex; align-items:center; gap:10px; margin:2px 4px; }
+.lb-div span { flex:1; height:1px; background:linear-gradient(90deg,transparent,var(--gold-2),transparent); }
+.lb-div b { font-size:12px; font-weight:800; color:var(--gold); letter-spacing:.06em; }
+.lb-div i { width:7px; height:7px; rotate:45deg; background:var(--gold); }
+
+/* cards */
+.lb-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.lb-card { position:relative; display:flex; align-items:center; gap:11px; padding:14px 12px; text-align:start; border-radius:16px; background:var(--s1); border:1px solid var(--line); box-shadow:inset 0 1px 0 #e3b95a1a; transition:transform .12s; }
+.lb-card:disabled { opacity:.5; }
+.lb-ic { flex:none; display:grid; place-items:center; width:44px; height:44px; border-radius:13px; background:#16120a; border:1px solid currentColor; }
+.lb-ic svg { width:21px; height:21px; }
+.lb-ic.gold { color:var(--gold); } .lb-ic.copper { color:var(--copper); } .lb-ic.ember { color:var(--ember); } .lb-ic.orange { color:var(--orange); }
+.lb-txt { flex:1; display:grid; gap:2px; min-width:0; }
+.lb-txt strong { font-size:13.5px; font-weight:800; color:var(--cream); } .lb-txt small { color:var(--mut); font-size:11px; line-height:1.5; }
+.lb-arr { flex:none; width:16px; height:16px; color:var(--gold-2); }
+.lb-dot { position:absolute; top:9px; inset-inline-end:9px; width:9px; height:9px; border-radius:50%; background:var(--orange); box-shadow:0 0 0 3px var(--s1), 0 0 10px var(--orange); }
+
+/* tab bar */
+.lb-tabs { position:fixed; z-index:30; inset-inline:12px; bottom:max(12px,env(safe-area-inset-bottom)); display:grid; grid-template-columns:repeat(5,1fr); align-items:end; padding:8px 6px; border-radius:22px;
+  background:#0f0f10; border:1px solid var(--gold-2); box-shadow:0 0 0 3px var(--bg), 0 16px 30px -8px #000; }
+.lb-tab { display:grid; justify-items:center; gap:3px; padding:6px 0; color:var(--mut); }
+.lb-tab-ic svg { width:22px; height:22px; } .lb-tab small { font-size:10px; font-weight:700; }
+.lb-tab.is-main { color:var(--gold); }
+.lb-tab.is-main .lb-tab-ic { display:grid; place-items:center; width:54px; height:54px; margin-top:-32px; border-radius:50%; color:#1a0d02; background:linear-gradient(180deg,#ffb04a,var(--orange) 55%,var(--orange-2)); border:2px solid #ffd27a; box-shadow:0 0 0 5px #0f0f10, 0 0 0 6px var(--gold-2), 0 10px 20px -4px #ff7a1a99; }
+.lb-tab:active { transform:scale(.94); }
+
+/* sheet (panels + battle screen from BotPlay) */
+.sheet { position:fixed; z-index:60; inset-inline:0; bottom:0; height:80dvh; overflow-y:auto; direction:rtl; padding:46px 14px 28px; border-radius:24px 24px 0 0; color:#f3ead8;
+  background:#0e0e0f; border-top:1.5px solid var(--gold-2,#a8812f); box-shadow:0 0 0 100vmax #000c, 0 -20px 60px #000; animation:sheet .3s ease-out; }
+.sheet::before { content:''; position:fixed; inset-inline:0; margin-inline:auto; bottom:calc(80dvh - 14px); width:42px; height:4px; border-radius:99px; background:#a8812f; }
 @keyframes sheet { from { translate:0 100%; } }
-.sheet-x { position:fixed; z-index:62; bottom:calc(80dvh - 46px); inset-inline-end:16px; width:36px; height:36px; border-radius:50%; font-weight:900; color:var(--ink); background:var(--paper); box-shadow:0 4px 0 #8d8678; }
+.sheet-x { position:fixed; z-index:62; bottom:calc(80dvh - 48px); inset-inline-end:14px; width:34px; height:34px; border-radius:50%; font-weight:800; color:#e3b95a; background:#19191b; border:1px solid #a8812f; }
+.sheet .bot-grid { padding:0; gap:10px; }
+.sheet .bot-grid div { border-radius:16px; padding:14px 6px; background:#151516; border:1px solid #2b2418; box-shadow:inset 0 1px 0 #e3b95a1a; }
+.sheet .bot-grid strong { font:800 19px 'Vazirmatn',sans-serif; color:#e3b95a; } .sheet .bot-grid span { color:#9a8f78; }
+.sheet .play-text { background:#151516; border:1px solid #2b2418; border-radius:16px; color:#f3ead8; }
 .play-hidden { display:contents; }
-.lb-toast { position:fixed; z-index:70; top:max(76px,calc(env(safe-area-inset-top) + 64px)); inset-inline:24px; padding:10px 14px; text-align:center; border-radius:6px 18px 6px 18px; font-weight:800; font-size:13px;
-  color:var(--ink); background:var(--paper); box-shadow:0 7px 0 #8d8678, 0 20px 22px -10px #000; }
+.lb-toast { position:fixed; z-index:70; top:max(70px,calc(env(safe-area-inset-top) + 60px)); inset-inline:20px; padding:12px 16px; text-align:center; border-radius:14px; font-weight:700; font-size:13px; color:#f3ead8;
+  background:#151516; border:1px solid #a8812f; box-shadow:0 16px 30px -10px #000; }
