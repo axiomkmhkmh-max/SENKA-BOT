@@ -50,8 +50,10 @@ async def _profile(uid: int, user: dict) -> dict:
     race = RACES.get(ch.get("race"), {})
     energy_max = int((await game_settings())["energy_max"])
     energy = energy_now(ch, await game_settings())[0]
-    items = [{"id": k, "qty": n, "name": ALL.get(k, {}).get(f"name_{lang}") or k}
-             for k, n in (inv.get("items") or {}).items() if isinstance(n, int) and n > 0]
+    items = [{"id": k, "qty": n, "name": ALL[k].get(f"name_{lang}") or k, "desc": ALL[k].get(f"desc_{lang}"),
+              "rarity": ALL[k].get("rarity"), "kind": ALL[k].get("slot") or ALL[k].get("category"),
+              "stats": ALL[k].get("stats") or {}, "open": make_cb("iv", k, uid)}
+             for k, n in (inv.get("items") or {}).items() if k in ALL and isinstance(n, int) and n > 0]
     return {"ok": True, "lang": lang, "items": items, "dailyDone": ch.get("last_daily") == today(), "character": {
         "name": ch.get("name"), "race": ch.get("race"), "raceName": race.get(f"name_{lang}") or ch.get("race"),
         "level": ch.get("level", 1), "xp": ch.get("xp", 0), "xpNeed": xp_to_next(ch.get("level", 1)),
@@ -78,6 +80,8 @@ def add_routes(app: web.Application):
     app.router.add_post("/bot-api/daily", daily)
     app.router.add_post("/bot-api/act", act)
     app.router.add_get("/bot-api/codex", codex)
+    app.router.add_get("/bot-api/hub", hub)
+    app.router.add_get("/bot-api/social", social)
 
 
 # ---- bag / equip / summon / battle: run the bot's own button handlers, with the bot's own signed button data --------
@@ -90,7 +94,7 @@ class _Popup:
         self.text = text or ""
 
 
-ENTRIES = ("bag", "bs", "gch", "rnk", "brk")
+ENTRIES = ("bag", "bs", "gch", "rnk", "brk", "shp", "gld", "wrd", "znp", "xgn")
 BOT = None  # set by main.py once the bot exists
 
 
@@ -168,3 +172,64 @@ async def fight_view(uid: int):
     return {k: {"name": f.get("name"), "hp": int(f["hp"]), "maxHp": int(f["max_hp"]), "re": int(f["re"]),
                 "maxRe": int(f["max_re"]), "gauge": int((f.get("x") or {}).get("gauge") or 0)}
             for k, f in ((s, doc["state"][s]) for s in ("a", "b"))} | {"sid": doc["sid"]}
+
+
+# ---- structured data for the character, zanpakuto and shop screens (read only) ------------------------------------
+async def hub(request):
+    from handlers_items import price_mult
+    from handlers_zanpakuto import _blade_label, _state
+    from service_economy import shop_stock, slot_of
+
+    uid, user = await _user(request)
+    lang = user.get("lang") or "fa"
+    ch, z = await _state(uid)
+    if not ch:
+        raise web.HTTPNotFound()
+
+    def info(i):
+        it = ALL[i]
+        return {"id": i, "name": it.get(f"name_{lang}") or i, "desc": it.get(f"desc_{lang}"),
+                "rarity": it.get("rarity"), "stats": it.get("stats") or {}}
+
+    fields = sorted({f for f in map(slot_of, ALL.values()) if f})
+    pm = await price_mult()
+    shop = [{**info(i), "price": max(1, int(ALL[i]["base_price"] * pm)), "buy": make_cb("sb", i, uid)}
+            for i in shop_stock(today(), ch.get("race"))]
+    blade = None
+    if ch.get("race") in ("shinigami", "visored"):
+        btn = lambda code, arg="": make_cb(code, arg, uid)
+        blade = {"name": _blade_label(z, lang), "bond": z.get("bond", 0), "shikai": bool(z.get("shikai")),
+                 "bankai": bool(z.get("bankai")), "panel": btn("znp"), "train": btn("ztrn"),
+                 "abilities": btn("znpa"), "choose": btn("znpb")}
+    return web.json_response({"shop": shop, "blade": blade,
+                              "gear": [info(ch[f]) for f in fields if ch.get(f) in ALL]})
+
+
+# ---- rankings, guild and achievements (read only) ------------------------------------------------------------------
+async def social(request):
+    from handlers_extras import ACHIEVEMENTS
+
+    uid, user = await _user(request)
+    fa = (user.get("lang") or "fa") == "fa"
+    ch = await get_char(uid)
+    if not ch:
+        raise web.HTTPNotFound()
+    gname = "name_fa" if fa else "name_en"
+
+    async def top(field):
+        docs = await col("characters").find({}, {"name": 1, field: 1, "user_id": 1}).sort(field, -1).limit(10).to_list(10)
+        return [{"name": d.get("name"), "value": d.get(field, 0), "me": d.get("user_id") == uid} for d in docs]
+
+    guilds = await col("guilds").find({}).sort("members", -1).limit(10).to_list(10)
+    mine = None
+    if ch.get("guild_id"):
+        g = await col("guilds").find_one({"_id": ch["guild_id"]})
+        if g:
+            mem = await col("characters").find({"guild_id": g["_id"]}).sort("level", -1).limit(20).to_list(20)
+            mine = {"name": g.get(gname), "members": g.get("members", 0), "bank": g.get("bank", 0),
+                    "list": [{"name": m.get("name"), "value": m.get("level", 1), "me": m.get("user_id") == uid} for m in mem]}
+    return web.json_response({
+        "level": await top("level"), "rating": await top("rating"), "guild": mine,
+        "guilds": [{"name": g.get(gname), "value": g.get("members", 0), "me": g["_id"] == ch.get("guild_id")} for g in guilds],
+        "achievements": [{"name": f if fa else e, "have": min(ch.get(k, 0) or 0, n), "need": n} for k, n, f, e in ACHIEVEMENTS],
+    })
