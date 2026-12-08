@@ -117,6 +117,8 @@ async def health_server():
     app = web.Application(client_max_size=2 * 1024 * 1024)
     app.router.add_get("/health", health)
     webapi.add_routes(app)  # real player data; must be registered before the catch-all proxy
+    import webapi_studio
+    webapi_studio.add_routes(app)  # Creation Studio (cosmetic customization, own collections)
     app.router.add_route("*", "/{tail:.*}", _miniapp_proxy)  # everything else is the Mini App (Node, same container)
     runner = web.AppRunner(app)
     await runner.setup()

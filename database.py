@@ -121,6 +121,13 @@ async def ensure_indexes():
         "xmas_members": [([("year", ASCENDING), ("wp", DESCENDING)], {}), ([("year", ASCENDING), ("bwp", DESCENDING)], {}), ([("year", ASCENDING), ("chill", ASCENDING)], {})],
         "xmas_rewards": [([("year", ASCENDING), ("status", ASCENDING)], {}), ([("year", ASCENDING), ("uid", ASCENDING)], {})],
         "xmas_claims": [([("expire_at", ASCENDING)], {"expireAfterSeconds": 0})],
+        # Creation Studio (cosmetic only; new collections)
+        "studio_designs": [([("owner", ASCENDING), ("updated_at", DESCENDING)], {}),
+                           ([("kind", ASCENDING), ("public", ASCENDING), ("hidden", ASCENDING), ("updated_at", DESCENDING)], {}),
+                           ([("kind", ASCENDING), ("public", ASCENDING), ("hidden", ASCENDING), ("likes", DESCENDING)], {})],
+        "studio_favorites": [([("uid", ASCENDING), ("design_id", ASCENDING)], {}), ([("design_id", ASCENDING)], {})],
+        "studio_reports": [([("design_id", ASCENDING)], {})],
+        "studio_assets": [([("owner", ASCENDING)], {})],
         # event battlefield
         "wars": [([("status", ASCENDING), ("ended_at", DESCENDING)], {}), ([("expire_at", ASCENDING)], {"expireAfterSeconds": 0})],
         "war_members": [([("eid", ASCENDING), ("side", ASCENDING), ("p", DESCENDING)], {}),

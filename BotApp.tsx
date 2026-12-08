@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { BotPlay } from './BotPlay.js';
 import { Lobby } from './Lobby.js';
+import { StudioPanel } from './StudioPanel.js';
 import { fmtNum } from './i18n.js';
 import { play } from './sfx.js';
 
@@ -11,6 +12,7 @@ export const BotApp: React.FC = () => {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
+  const [studioOpen, setStudioOpen] = useState(false);
 
   const load = async (path: string, method = 'GET') => {
     setBusy(true);
@@ -66,6 +68,11 @@ export const BotApp: React.FC = () => {
       {(error || notice) && <p className="lb-toast" role="status">{error || notice}</p>}
       <Lobby data={data} lang={lang} initData={tg().initData} busy={busy} onDaily={() => void claim()} />
       <BotPlay lobby initData={tg().initData} onChange={() => void load('/bot-api/me')} />
+      <button type="button" onClick={() => setStudioOpen(true)}
+        style={{ display: 'block', margin: '16px auto', background: '#171A20', color: '#C2B49A', border: '1px solid #777A66', borderRadius: 3, padding: '12px 20px', letterSpacing: 2, fontSize: 13 }}>
+        {fa ? 'استودیوی خلق' : 'CREATION STUDIO'}
+      </button>
+      {studioOpen && <StudioPanel fa={fa} onClose={() => setStudioOpen(false)} />}
     </>
   );
 };
