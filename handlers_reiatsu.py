@@ -18,5 +18,7 @@ async def reiatsu_mastery(ctx, arg):
     mods = ", ".join(f"{ctx.t('rm_mod_' + k)} +{int(v * 100)}%" for k, v in st["mods"].items()) or "—"
     text = head(ctx, "rm_title") + ctx.t("rm_state", path=ctx.t("rm_path_" + path),
         tier=fnum(st["tier"], ctx.lang), xp=fnum(st["xp"], ctx.lang), mods=mods, next=nxt)
+    if result["status"] == "ok":
+        text += "\n\n" + ctx.t("rm_ok")
     rows = [] if st["next_xp"] is None else [[(ctx.t("rm_upgrade"), "irm", "up")]]
     return Out(text, rows + [nav(ctx, ("isp", ""))])

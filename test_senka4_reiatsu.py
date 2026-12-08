@@ -1,12 +1,13 @@
 import _testenv  # noqa: F401
 import ast
+import string
 import unittest
 
 import data_senka4 as R
 import data_infinite_world as W
 import data_zanpakuto as Z
 import service_reiatsu as S
-import locale_infinite
+import locale_senka4
 
 
 class Senka4CatalogSafety(unittest.TestCase):
@@ -16,10 +17,11 @@ class Senka4CatalogSafety(unittest.TestCase):
         self.assertLessEqual(R.MASTERY_MOD_CAP, W.COMBAT_MOD_CAP)
 
     def test_no_player_text_or_randomness_in_rules(self):
-        tree = ast.parse(open("data_senka4.py", encoding="utf8").read())
+        source = open("data_senka4.py", encoding="utf8").read()
+        tree = ast.parse(source)
         names = {n.id for n in ast.walk(tree) if isinstance(n, ast.Name)}
         self.assertNotIn("random", names)
-        self.assertNotIn("name_fa", open("data_senka4.py", encoding="utf8").read())
+        self.assertNotIn("name_fa", source)
 
 
 class ReiatsuRules(unittest.TestCase):
@@ -47,11 +49,10 @@ class ReiatsuRules(unittest.TestCase):
 
 class LocaleParity(unittest.TestCase):
     def test_reiatsu_keys_and_placeholders_match(self):
-        keys = {k for k in locale_infinite.EN if k.startswith("rm_")}
-        self.assertEqual(keys, {k for k in locale_infinite.FA if k.startswith("rm_")})
-        for key in keys:
-            en = {x[1] for x in __import__("string").Formatter().parse(locale_infinite.EN[key]) if x[1]}
-            fa = {x[1] for x in __import__("string").Formatter().parse(locale_infinite.FA[key]) if x[1]}
+        self.assertEqual(set(locale_senka4.EN), set(locale_senka4.FA))
+        for key in locale_senka4.EN:
+            en = {x[1] for x in string.Formatter().parse(locale_senka4.EN[key]) if x[1]}
+            fa = {x[1] for x in string.Formatter().parse(locale_senka4.FA[key]) if x[1]}
             self.assertEqual(en, fa, key)
 
 
