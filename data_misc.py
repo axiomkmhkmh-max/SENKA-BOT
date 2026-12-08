@@ -34,6 +34,7 @@ DUEL = {
     "dmg_share": 1.0,    # every duel blow counts this share of its normal damage. 1.0 = off. Measured (level 367 pair, 37K HP):
                          # 1.0 -> median 31 turns, 0.7 -> 63, 0.5 -> 133, 0.35 and below never ends (200-turn cap). 0.05 is unplayable.
     "hit_cap": 0.25,     # one blow (crit included) takes at most this share of the target's max HP: no one-shots
+    "bankai_hit_cap": 0.50,  # Dec 8: only Zanka no Tachi's Bankai (Ryūjin Jakka) may take half the target's max HP in one duel blow
     "floor_share": 0.30, # a blow that lands deals at least this share of what it would do with the target's armour ignored:
                          # the weaker side still counts, and a stronger attacker still hits harder (the floor follows the attacker's power)
     "mult_cap": 3.0,     # all damage perks, buffs, release, Resolve multiplied together never pass this (no x10 stacks)

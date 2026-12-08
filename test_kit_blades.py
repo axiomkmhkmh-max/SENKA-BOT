@@ -292,6 +292,22 @@ if __name__ == "__main__":
 
 
 
+
+class ZankaBankaiDuelCap(unittest.TestCase):
+    """Dec 8: Ryūjin Jakka's Bankai may take half of the target's max HP in one duel blow; every other blade keeps 25%."""
+
+    def test_share_only_for_zanka_bankai(self):
+        st, a, b, rng = mk("zanka_no_tachi")
+        self.assertEqual(E._hit_share(a), E.DUEL["hit_cap"])          # no Bankai yet
+        a["form"]["on"] = 2
+        self.assertEqual(E._hit_share(a), E.DUEL["bankai_hit_cap"])
+        self.assertEqual(E.DUEL["bankai_hit_cap"], 0.50)
+        a["form"]["on"] = 1                                           # Shikai does not count
+        self.assertEqual(E._hit_share(a), E.DUEL["hit_cap"])
+        other = {"blade": "zangetsu", "form": {"on": 2}}
+        self.assertEqual(E._hit_share(other), E.DUEL["hit_cap"])
+
+
 class PostBankaiSealKeepsKido(unittest.TestCase):
     """Bug report (Dec 8): after Ryūjin Jakka's Bankai ended, Hadō could not be cast for 3 turns.
     The post-Bankai seal must silence blade specials only, never Hadō / Bakudō / the chant."""

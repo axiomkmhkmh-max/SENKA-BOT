@@ -513,6 +513,13 @@ def duel_cap_hp(state):
     return max(1, min(int(state["a"]["max_hp"]), int(state["b"]["max_hp"])))
 
 
+def _hit_share(att):
+    """Duel per-blow cap share: the normal hit_cap, except Zanka no Tachi's Bankai (Dec 8: half of the target's max HP)."""
+    if att.get("blade") == "zanka_no_tachi" and (att.get("form") or {}).get("on") == 2:
+        return DUEL["bankai_hit_cap"]
+    return DUEL["hit_cap"]
+
+
 def _art_procs(state, att, dfn, dmg, rng, ev):
     """Artifact powers that fire on a landed blow: stun (Hyōrinmaru / Kyōka / Almighty), burn, bleed, and thorns."""
     am = att.get("mods") or {}
@@ -550,7 +557,7 @@ def _apply(state, side, dmg, crit, rng, ev, kind, procs):
         # the cap is measured on the SMALLER of the two HP pools: capping on the target's own HP meant the
         # tankier fighter lost more per blow (25% of 37K vs 25% of 10K), so high HP became a weakness
         scale = BAL.cap_scale(power_rating(att), power_rating(dfn))  # Nov 26: a stronger attacker hits harder, a weaker one softer
-        cap = max(1, int(duel_cap_hp(state) * DUEL["hit_cap"] * scale * (HADO_DUEL_CAP_K if kind == "hado" else 1.0)))
+        cap = max(1, int(duel_cap_hp(state) * _hit_share(att) * scale * (HADO_DUEL_CAP_K if kind == "hado" else 1.0)))
         left = state.get("cap_left")
         if left is not None and kind not in ("reflect", "dot"):
             # one ability press (Hollow Claw x3, Metralleta x6...) shares ONE hit_cap: multi-hit used to take 3x the cap
@@ -2377,7 +2384,7 @@ def _ab_run(state, side, action, rng, ev):
                     "ng": bool(s.get("noguard")), "any": bool(s.get("anyrange")), "nopen": a["fam"] == "cero"}
         last_crit = False
         if state.get("duel"):
-            state["cap_left"] = int(duel_cap_hp(state) * DUEL["hit_cap"] * DUEL_PRESS_CAP)
+            state["cap_left"] = int(duel_cap_hp(state) * _hit_share(f) * DUEL_PRESS_CAP)
         for i in range(hits):
             if o["hp"] <= 0:
                 break
