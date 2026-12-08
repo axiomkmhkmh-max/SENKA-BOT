@@ -20,7 +20,7 @@ from fmt import item_card, nm, pet_line
 from i18n import bar, esc, fnum
 from render import both, boss_text, gl, glang, pick
 from security import make_cb
-from service_crafting import (RECIPE_BY_ID, RECIPES, craft, cosmetic_remove, cosmetic_wear, evo_start, pet_activate, recipes_for, relic_attune, relic_upgrade_coins, relic_upgrade_cost,
+from service_crafting import (RECIPE_BY_ID, RECIPES, craft, craft_blocker, cosmetic_remove, cosmetic_wear, evo_start, pet_activate, recipes_for, relic_attune, relic_upgrade_coins, relic_upgrade_cost,
                               relic_release, scaled_coins, temper)
 from service_economy import PETS, inv_get
 from service_interact import (MARK_ICON, MARKS, bounty_board, bounty_place, bounty_total, crowd, crowd_counts, find_by_name, leave_trace, send_aid)
@@ -410,10 +410,14 @@ async def craft_view(ctx, arg):
         return await craft_hub(ctx, "")
     st = await game_settings()
     inv = await inv_get(ctx.uid)
-    ok = plan_inputs(r["in"], inv["items"], ALL) is not None
+    plan_ok = plan_inputs(r["in"], inv["items"], ALL) is not None
+    blocked = await craft_blocker(ctx.uid, r, st, await get_char(ctx.uid), inv) if plan_ok else None
+    ok = plan_ok and blocked is None
     L = ctx.lang
     items = inv["items"]
     extra = (craftinfo.spend_lines(r, items, ALL, L, nm) if ok else craftinfo.missing_lines(r, items, ALL, L))
+    if blocked:
+        extra = ["❗ " + ctx.t("crf_e_" + blocked[0], n=fnum(blocked[1], L))]
     text = (head(ctx, "ttl_crf") + item_card(ctx, r["out"]) + "\n\n" + "\n".join(craftinfo.what_it_is(r, ALL, L, nm)) + "\n\n" + ctx.t("crf_needs") + "\n" +
             "\n".join(craftinfo.material_lines(r, items, ALL, L, nm)) + f"\n🪙 {fnum(scaled_coins(r, st), L)}" +
             ("\n\n" + "\n".join(extra) if extra else ""))

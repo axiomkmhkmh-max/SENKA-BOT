@@ -108,7 +108,7 @@ class Screens(unittest.TestCase):
             return {"items": dict(self.items)}
 
         async def get_char(uid):
-            return {"user_id": uid, "level": 300, "race": "shinigami", "name": "P"}
+            return {"user_id": uid, "level": 300, "race": "shinigami", "name": "P", "coins": 10 ** 9}
 
         async def settings():
             from config import GAME_DEFAULTS
@@ -138,6 +138,9 @@ class Screens(unittest.TestCase):
                 self.check(out)
                 self.assertIn("▫️", out.text)                    # a line per recipe, not only buttons
 
+    async def _poor_char(self, uid):
+        return {"user_id": uid, "level": 300, "race": "shinigami", "name": "P", "coins": 0}
+
     def test_recipe_view_explains_and_shows_the_gap(self):
         self.items = {mats("hard")[0]: 1}
         out = run(self.HW.craft_view(self.ctx("en"), "key_trial_1"))
@@ -151,6 +154,10 @@ class Screens(unittest.TestCase):
         self.check(out)
         self.assertIn("🧾", out.text)                           # what will be used up
         self.assertIn("crd", [b[1] for row in out.rows for b in row])
+        self.HW.get_char = self._poor_char                       # same materials, not enough coins: no craft button
+        out = run(self.HW.craft_view(self.ctx("en"), "key_trial_1"))
+        self.assertNotIn("crd", [b[1] for row in out.rows for b in row])
+        self.assertIn("❗", out.text)
 
     def test_craftable_now_screen(self):
         out = run(self.HW.craft_now(self.ctx("en"), ""))

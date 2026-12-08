@@ -53,6 +53,24 @@ def recipes_for(ch: dict, kind: str) -> list:
     return out
 
 
+async def craft_blocker(uid: int, r: dict, st: dict, ch: dict, inv: dict):
+    """The checks craft() makes that the preview must also see (level, coins, daily key cap).
+    Returns (code, data) when crafting would fail, otherwise None. Dec 9: the preview used to show ✅ and the
+    button, then craft() refused with a 'funds' / 'level' / 'dailycap' alert."""
+    if r["type"] == "key" and ch["level"] < DUNGEONS[r["dungeon"]]["level"]:
+        return "level", DUNGEONS[r["dungeon"]]["level"]
+    coins = scaled_coins(r, st)
+    if coins and int(ch.get("coins", 0)) < coins:
+        return "funds", coins
+    cap = {"legendary": 1, "abyss": 2, "nightmare": 4}.get(r.get("diff")) if r["type"] == "key" else None
+    if cap is not None:
+        from datetime import datetime, timezone
+        key = f"dungeon_key_craft:{uid}:{datetime.now(timezone.utc).strftime('%Y%m%d')}:{r.get('diff')}"
+        if await counter_get(key) >= cap:
+            return "dailycap", cap
+    return None
+
+
 async def craft(uid: int, rid: str):
     r = RECIPE_BY_ID.get(rid)
     if not r:

@@ -201,7 +201,7 @@ TEXT.update({
  "crf_body": "Gather what the world sheds, and shape it. Potions, dungeon keys, tempered armor, evolution trials, relics and companions live here.",
  "crf_pot": "🧪 Potions", "crf_key": "🗝️ Dungeon keys", "crf_tmp": "🛡️ Temper armor", "crf_evo": "🌀 Evolution", "crf_pot_body": "Choose a potion to brew (✅ = you have the materials).",
  "crf_key_body": "Forge keys for harder dungeon difficulties (✅ = ready).", "crf_needs": "Needs:", "crf_ok": "⚒️ Made: {item}",
- "crf_e_wait": "Too fast.", "crf_e_norecipe": "Unknown recipe.", "crf_e_level": "Needs level {n}.", "crf_e_mats": "Missing materials.", "crf_e_funds": "Not enough coins ({n}).",
+ "crf_e_dailycap": "⏳ Daily key-crafting limit reached; maximum {n} per day.", "crf_e_wait": "Too fast.", "crf_e_norecipe": "Unknown recipe.", "crf_e_level": "Needs level {n}.", "crf_e_mats": "Missing materials.", "crf_e_funds": "Not enough coins ({n}).",
  "crf_e_full": "Your bag is full.", "crf_e_noarmor": "Equip armor first.", "crf_e_max": "Already at the maximum.",
  "grp_reishi": "Reishi material", "grp_spirit": "Spirit material", "grp_hard": "Hard material", "grp_any": "Any material", "grp_evolution": "Evolution item",
  "tmp_body": "🛡️ {item} is +{plus}. Next: +{nxt} (+{pct}% defense each). Success chance {chance}%. Failure costs the materials but never lowers it.", "tmp_none": "Equip armor to temper it.",
