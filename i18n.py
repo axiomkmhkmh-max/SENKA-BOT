@@ -9,9 +9,11 @@ import locale_fa
 import locale_gotei_pack
 import locale_rework
 import locale_expansion
+import locale_infinite
+import locale_senka4
 
-LOCALES = {"fa": {**locale_fa.TEXT, **locale_extras.FA, **locale_drops.FA, **locale_bleachfx.FA, **locale_rework.FA, **locale_gotei_pack.FA, **locale_expansion.FA},
-           "en": {**locale_en.TEXT, **locale_extras.EN, **locale_drops.EN, **locale_bleachfx.EN, **locale_rework.EN, **locale_gotei_pack.EN, **locale_expansion.EN}}
+LOCALES = {"fa": {**locale_fa.TEXT, **locale_extras.FA, **locale_drops.FA, **locale_bleachfx.FA, **locale_rework.FA, **locale_gotei_pack.FA, **locale_expansion.FA, **locale_infinite.FA, **locale_senka4.FA},
+           "en": {**locale_en.TEXT, **locale_extras.EN, **locale_drops.EN, **locale_bleachfx.EN, **locale_rework.EN, **locale_gotei_pack.EN, **locale_expansion.EN, **locale_infinite.EN, **locale_senka4.EN}}
 _FA = str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹")
 _RLM = "\u200f"
 

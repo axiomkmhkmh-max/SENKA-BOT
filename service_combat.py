@@ -265,6 +265,30 @@ async def build_player(ch: dict, name: str = None):
         elif spell["type"] == "Kaidō":
             kaido.add(spell_id)
     combat_kido = {"had": sorted(had), "bak": sorted(bak), "kaido": sorted(kaido), "awake": sorted(int(x) for x in (ch.get("awakened") or []))}
+    # SENKA 3.0: personal domain facilities + the permanent specialization. Both are already capped at
+    # data_infinite_world.COMBAT_MOD_CAP, and they ride on the SAME modifier keys every other bonus uses, so no
+    # parallel combat path is created. A missing document or a failed read simply contributes nothing.
+    if ch.get("user_id"):
+        try:
+            from service_infinite_integration import player_combat_mods as _iw_mods
+            _iw = await _iw_mods(ch["user_id"])
+        except Exception:
+            logging.getLogger("senka.combat").debug("infinite-world mods unavailable", exc_info=True)
+            _iw = {}
+        if _iw.get("damage"):
+            mods["dmg"] = mods.get("dmg", 1.0) * (1 + _iw["damage"])
+        if _iw.get("defense"):
+            mods["def"] = mods.get("def", 1.0) * (1 + _iw["defense"])
+        if _iw.get("kido"):
+            mods["kido"] = mods.get("kido", 1.0) * (1 + _iw["kido"])
+        if _iw.get("crit"):
+            mods["crit"] = mods.get("crit", 0.0) + _iw["crit"]
+        if _iw.get("dodge"):
+            mods["dodge"] = mods.get("dodge", 0.0) + _iw["dodge"]
+        if _iw.get("regen"):
+            mods["regen"] = mods.get("regen", 0.0) + _iw["regen"]
+        if _iw.get("reiatsu"):
+            re = int(re * (1 + _iw["reiatsu"]))
     # Bleach feel: the race's signature move, and the real technique name of a released blade (see data_bleachfx)
     from data_bleachfx import sig_for
     released = zstate.get("shikai") or zstate.get("bankai")

@@ -1,0 +1,24 @@
+name: Recover handlers_panels
+on:
+  push:
+    branches: [expansion/infinite-world-visual]
+    paths: [.github/workflows/recover-handlers-panels.yml]
+permissions:
+  contents: write
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: expansion/infinite-world-visual
+          fetch-depth: 0
+      - name: Restore handlers_panels.py from before accidental partial write
+        run: |
+          git config user.name "senka-ci"
+          git config user.email "senka-ci@users.noreply.github.com"
+          git checkout d20d97ede48deddd250c4943439d4de4af93aea6^ -- handlers_panels.py
+          python -m py_compile handlers_panels.py
+          git add handlers_panels.py
+          git commit -m "fix: restore complete handlers_panels.py after partial update"
+          git push origin HEAD:expansion/infinite-world-visual

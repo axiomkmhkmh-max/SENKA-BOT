@@ -104,6 +104,12 @@ _STATIC_GROUPS = [
     ("soulrush", "Soul Reapers flash-stepping across rooftops in a frantic race at dusk", ["rce"]),
     ("inner", "an inner world inside a soul, floating islands and a mirror-like sky", ["inr", "inc", "in2", "in2c", "els", "elb", "pup"]),
     ("catalog", "a grand archive of scrolls and artifacts stacked to a vaulted ceiling", ["cat", "cati", "catk", "catc", "catd", "catpost"]),
+    ("infinite", "a vast fractured spirit realm seen from a cliff, drifting islands and a blood-red sky, obsidian and ash tones", ["inf"]),
+    ("expedition", "a lone explorer walking into a corrupted spirit wasteland, a narrow path forking into the fog", ["ixp"]),
+    ("nemesis", "a hooded rival duellist of pure shadow mirroring the viewer across a ruined courtyard, crimson eyes", ["inm"]),
+    ("domain", "a private fortress estate of dark stone and silver, training grounds and a forge under a night sky", ["idm"]),
+    ("specialization", "a warrior at a crossroads of four glowing paths carved into black stone, silver light", ["isp"]),
+    ("iwraid", "an enormous multi-phase raid boss towering over a squad of tiny warriors, crimson spirit storm", ["ird"]),
     ("dungeonshop", "a merchant's stall at a dungeon entrance selling relics by lantern light", ["dps", "dpb"]),
 ]
 STATIC: dict = {}

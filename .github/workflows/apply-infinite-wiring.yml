@@ -1,0 +1,50 @@
+name: Apply Infinite World wiring
+on:
+  push:
+    branches: [expansion/infinite-world-visual]
+    paths: [tools/apply_wiring.py]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  wire:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: expansion/infinite-world-visual
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Apply exact anchored edits
+        run: python tools/apply_wiring.py
+      - name: Validate syntax and wiring markers
+        run: |
+          python -m py_compile handlers_panels.py service_combat.py scheduler.py locale_infinite.py
+          python - <<'PY'
+          from pathlib import Path
+          checks = {
+            'handlers_panels.py': '[("m_inf", "inf")]',
+            'service_combat.py': 'player_combat_mods as _iw_mods',
+            'scheduler.py': 'settle_won_raids',
+            'locale_infinite.py': '"m_inf": "🌌 Infinite World"',
+          }
+          for path, marker in checks.items():
+              text = Path(path).read_text(encoding='utf-8')
+              assert marker in text, (path, marker)
+          import locale_infinite
+          assert set(locale_infinite.FA) == set(locale_infinite.EN)
+          print('wiring markers and locale parity: OK')
+          PY
+      - name: Commit only the wired project files
+        run: |
+          git config user.name "senka-ci"
+          git config user.email "senka-ci@users.noreply.github.com"
+          git add handlers_panels.py service_combat.py scheduler.py locale_infinite.py
+          if git diff --cached --quiet; then
+            echo "Wiring already applied"
+          else
+            git commit -m "wire: activate Infinite World menu, combat bonuses and raid settlement"
+            git push origin HEAD:expansion/infinite-world-visual
+          fi
