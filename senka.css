@@ -45,3 +45,49 @@ ol{list-style:none}li{display:flex;gap:12px;padding:10px 6px;border-bottom:1px s
 .reveal i{width:3px;height:70vh;background:#fff;box-shadow:0 0 40px 8px #d9dbe0;transform:rotate(24deg);animation:cut .7s ease-out}.reveal b{position:absolute;align-self:center;font-size:34px;font-weight:800;text-shadow:0 0 20px #000}
 @keyframes cut{from{transform:rotate(24deg) scaleY(0)}}@keyframes gone{to{opacity:0}}
 @media(prefers-reduced-motion:reduce){.reveal{display:none}}
+
+/* gate */
+.gate{position:fixed;inset:0;z-index:50;width:100%;height:100%;padding:0;border:0;background:transparent;overflow:hidden;touch-action:none}
+.gate:active{transform:none}
+.world{position:absolute;inset:0;perspective:900px;transform-origin:50% 55%}
+.light{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%,#fff,#b9bec9 18%,#23252c 50%,#0a0a0c 75%)}
+.leaf{position:absolute;top:0;width:50.2%;height:100%;fill:initial;stroke:none;transition:transform 1.5s cubic-bezier(.65,0,.25,1)}
+.leaf.l{left:0;transform-origin:left}.leaf.r{right:0;transform-origin:right}
+.roof{position:absolute;top:0;left:-5%;right:-5%;height:17%;background:linear-gradient(#050506,#2c2e35 75%,#d9dbe0 77%,#0a0a0c 80%);clip-path:polygon(0 0,100% 0,100% 100%,84% 72%,16% 72%,0 100%);filter:drop-shadow(0 14px 14px #000)}
+.floor{position:absolute;bottom:0;left:0;right:0;height:24%;background:linear-gradient(transparent,#000c)}
+.title{position:absolute;left:0;right:0;bottom:calc(8% + env(safe-area-inset-bottom));display:grid;gap:8px;text-align:center;text-shadow:0 2px 12px #000;transition:opacity .4s}
+.title b{font:700 52px/1 'Cormorant Garamond',serif;letter-spacing:.3em;padding-left:.3em}.title span{animation:breathe 2.2s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.35}}
+.gate.open{pointer-events:none;animation:gone .5s 1.55s forwards}.open .title{opacity:0}
+.open .leaf.l{transform:rotateY(-105deg)}.open .leaf.r{transform:rotateY(105deg)}
+.open .world{animation:enter 2s ease-in forwards}@keyframes enter{40%{transform:scale(1)}to{transform:scale(1.7)}}
+
+/* borderless 3D surfaces */
+:root{--lift:0 1px 0 #ffffff1f inset,0 -2px 0 #0008 inset,0 5px 0 #050506,0 12px 22px #000c}
+main button:not(.link,.reveal),input,.item,.ach,.battle .fighter,.fighter,article,details,.blade,li,dl,.forms span{border:0;border-radius:10px;background-color:var(--coal);box-shadow:var(--lift)}
+main button:not(.link,.primary,.on,.tile,.reveal),.item,.ach,.fighter,article,details,.blade,li,dl{background-image:linear-gradient(160deg,#2b2e35,#131417 70%)}
+.fighter,article,.blade{padding:14px}li{margin-bottom:10px;padding:12px}details{padding:0 14px}.grid{gap:14px;margin-top:16px;perspective:800px}.daily{margin-top:18px}
+main .tile{clip-path:none;border-radius:14px;background-color:var(--coal)}main .tile[style]{background-position:center;background-size:cover}
+.tile::before,.tile::after{border-radius:inherit}
+main .tile:active,main .daily:active,.panel button:active{transform:perspective(500px) rotateX(var(--rx,0)) rotateY(var(--ry,0)) translateY(3px)}
+li.mine,.ach.done{box-shadow:var(--lift),0 0 14px #d9dbe055}
+main nav{border:0;box-shadow:0 -10px 24px #000d;background:linear-gradient(#22242a,var(--ink))}
+main nav button:not(.link){background:none;box-shadow:none}main nav button.on:not(.link){transform:translateY(-6px);background:linear-gradient(#3a3d46,#17181c);box-shadow:var(--lift)}
+.panel{gap:14px}.row{gap:10px}
+@media(prefers-reduced-motion:reduce){.open .leaf{transition:none}.gate.open{display:none}}
+main button.primary,main .chips button.on{background:var(--plat);color:var(--ink)}
+
+/* accent: wisteria amethyst with a pearl sheen */
+:root{--plat:#e6dcf2;--steel:#a497b5;--fuji:#a87fd9;--plum:#3a2750;--pearl:linear-gradient(115deg,#f3ecfb,#c9a9ee 35%,#9a6fcf 60%,#e4d3f5)}
+h1,.title b,h2,.tile b{background:var(--pearl);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+.tile b{align-self:flex-start}
+main button.primary,main .chips button.on,.forms .on,.toast{background:var(--pearl);color:#1b1027}
+.bar i{background:linear-gradient(90deg,var(--plum),var(--fuji),#eadcff);box-shadow:0 0 8px var(--fuji)}
+main button:not(.link,.primary,.on,.tile,.reveal),.item,.ach,.fighter,article,details,.blade,li,dl{background-image:linear-gradient(160deg,#2f2839,#131217 70%)}
+.tile::after{background:linear-gradient(transparent 30%,#3a275099 65%,var(--ink))}
+.tile{box-shadow:var(--lift),0 8px 26px #a87fd933!important}
+li.mine,.ach.done,.r4,.r5{box-shadow:var(--lift),0 0 16px #a87fd977}
+main nav button.on:not(.link){color:#f1e8ff;background:linear-gradient(#5a3d7c,#1d1528)}
+.light{background:radial-gradient(ellipse at 50% 55%,#fff,#d3b5f5 18%,#4a2f68 48%,#0a0a0c 76%)}
+.leaf circle,.leaf g path{filter:drop-shadow(0 0 5px var(--fuji))}
+.reveal i{box-shadow:0 0 44px 10px var(--fuji)}
