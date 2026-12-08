@@ -16,7 +16,7 @@ const groupOf = (data: string) => {
 };
 
 type Screen = { fight?: any; text?: string; rows?: Array<Array<{ label: string; data: string }>> };
-const TITLES: Record<string, [string, string]> = { bs: ['نبرد', 'Battle'], gch: ['احضار روح', 'Soul summon'], bag: ['تجهیز', 'Gear'] };
+const TITLES: Record<string, [string, string]> = { bs: ['نبرد', 'Battle'], gch: ['احضار روح', 'Soul summon'], bag: ['تجهیزات', 'Equipment'], rnk: ['رتبه‌بندی', 'Leaderboard'], brk: ['تالار افتخارات', 'Hall of Fame'] };
 
 // Telegram HTML: keep only plain formatting tags, drop everything else, no emoji
 const clean = (s: string) => plain(s.replace(/<(?!\/?(b|i|u|s|code)>)[^>]*>/g, ''));

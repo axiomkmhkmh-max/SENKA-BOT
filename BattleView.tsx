@@ -231,7 +231,7 @@ export const BattleView: React.FC<BattleViewProps> = ({
                 { id: 'blade', label: lang === 'fa' ? 'شمشیر' : 'Blade', glyph: '斬', hue: 350, cards: [
                   ...(battle.a.x.gauge >= state.catalog.gaugeFull ? [act('gx', releaseLabel, '卍')] : []),
                   act('atk', a.atk, '斬'), act('hvy', a.hvy, '撃'), act('df', a.df, '守'),
-                  act('sig', sigLabel, '奥', battle.a.x.cd > 0, battle.a.x.cd > 0 ? `⏳ ${fmtNum(battle.a.x.cd, lang)}` : undefined),
+                  act('sig', sigLabel, '奥', battle.a.x.cd > 0, battle.a.x.cd > 0 ? `CD ${fmtNum(battle.a.x.cd, lang)}` : undefined),
                 ] },
                 { id: 'had', label: copy.battle.hadoHeading, glyph: '破', hue: 18, cards: spells('had') },
                 { id: 'bak', label: copy.battle.bakudoHeading, glyph: '縛', hue: 195, cards: spells('bak') },
@@ -248,7 +248,7 @@ export const BattleView: React.FC<BattleViewProps> = ({
                 </h3>
                 {battle.rewards && (
                   <p className="mt-1 font-mono-num text-xs text-[#a8b0bd]">
-                    +{fmtNum(battle.rewards.xp, lang)} XP · +{fmtNum(battle.rewards.coins, lang)} 🪙
+                    +{fmtNum(battle.rewards.xp, lang)} XP · +{fmtNum(battle.rewards.coins, lang)} Coins
                     {battle.rewards.dropName ? ` · Drop: ${battle.rewards.dropName}` : ''}
                     {battle.rewards.leveledUp ? ` · Level Up +${fmtNum(battle.rewards.leveledUp, lang)}!` : ''}
                   </p>

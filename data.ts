@@ -8,11 +8,11 @@ export type WorldRealm = 'soul_society' | 'hueco_mundo' | 'human_world';
 export const STATS: StatKey[] = ['zanjutsu', 'kido', 'hakuda', 'hoho', 'reiatsu'];
 
 export const STAT_ICON: Record<StatKey, string> = {
-  zanjutsu: '⚔️',
-  kido: '🔮',
-  hakuda: '🛡️',
-  hoho: '💨',
-  reiatsu: '✨',
+  zanjutsu: '斬',
+  kido: '鬼',
+  hakuda: '体',
+  hoho: '歩',
+  reiatsu: '霊',
 };
 
 export const STAT_LABEL: Record<StatKey, { en: string; fa: string }> = {

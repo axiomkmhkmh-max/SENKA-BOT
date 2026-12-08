@@ -180,7 +180,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         {lang === 'fa' ? q.name_fa : q.name_en}
                       </div>
                       <div className="mt-0.5 font-mono-num text-[11px] text-[#a8b0bd]">
-                        {fmtNum(q.progress, lang)}/{fmtNum(q.count, lang)} · +{fmtNum(q.xp, lang)} XP · +{fmtNum(q.coins, lang)} 🪙
+                        {fmtNum(q.progress, lang)}/{fmtNum(q.count, lang)} · +{fmtNum(q.xp, lang)} XP · +{fmtNum(q.coins, lang)} Coins
                       </div>
                     </div>
                     <button

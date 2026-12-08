@@ -20,7 +20,7 @@ export const Hero: React.FC<{
   const xp = Math.min(100, (ch.xp / Math.max(1, d.xpNeed)) * 100);
   const vitals: Array<[string, string]> = [
     ...(realOnly ? [] : [['HP', n(d.hp)], ['RE', n(d.reiatsu)]] as Array<[string, string]>),
-    ['EN', `${n(d.energy.en)}/${n(d.energy.max)}`], ['🪙', n(ch.coins)],
+    ['EN', `${n(d.energy.en)}/${n(d.energy.max)}`], ['Coins', n(ch.coins)],
   ];
 
   return (

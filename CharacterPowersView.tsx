@@ -151,7 +151,7 @@ export const CharacterPowersView: React.FC<CharacterPowersViewProps> = ({
                   onClick={onEvolve}
                   className="min-h-[38px] rounded-lg bg-[#9e1c24] px-3 text-xs font-semibold text-[#eceae4] hover:bg-[#c82832] disabled:opacity-45"
                 >
-                  {copy.character.advanceStage} (Lv.{fmtNum(d.nextEvoLevel, lang)} · {fmtNum(d.nextEvoCost || 0, lang)} 🪙)
+                  {copy.character.advanceStage} (Lv.{fmtNum(d.nextEvoLevel, lang)} · {fmtNum(d.nextEvoCost || 0, lang)} Coins)
                 </button>
               ) : (
                 <span className="text-xs font-semibold text-[#eceae4]">{copy.character.maxStage}</span>
@@ -223,7 +223,7 @@ export const CharacterPowersView: React.FC<CharacterPowersViewProps> = ({
               >
                 <Flame className="h-4 w-4" />
                 <span>
-                  {copy.character.jinzenBtn} · {fmtNum(120 + ch.bond * 3, lang)} 🪙
+                  {copy.character.jinzenBtn} · {fmtNum(120 + ch.bond * 3, lang)} Coins
                 </span>
               </button>
             </div>
@@ -242,7 +242,7 @@ export const CharacterPowersView: React.FC<CharacterPowersViewProps> = ({
                   key: `${kind}${sp.num}`,
                   name: lang === 'fa' ? sp.fa : sp.en,
                   glyph: kind === 'had' ? '破' : '縛',
-                  note: known ? `✓ ${copy.character.learned}` : `${fmtNum(cost, lang)} 🪙`,
+                  note: known ? `✓ ${copy.character.learned}` : `${fmtNum(cost, lang)} Coins`,
                   disabled: busy || known || ch.coins < cost,
                   use: () => onLearnKido(kind, sp.num),
                 };

@@ -90,7 +90,7 @@ class _Popup:
         self.text = text or ""
 
 
-ENTRIES = ("bag", "bs", "gch")
+ENTRIES = ("bag", "bs", "gch", "rnk", "brk")
 BOT = None  # set by main.py once the bot exists
 
 

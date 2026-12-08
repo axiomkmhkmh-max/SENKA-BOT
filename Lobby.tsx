@@ -57,7 +57,9 @@ export const Lobby: React.FC<{ data: any; lang: 'fa' | 'en'; initData: string; b
       pill: data.dailyDone ? (fa ? 'دریافت شد' : 'Claimed') : (fa ? 'آماده' : 'Ready'), hot: !data.dailyDone, off: busy || data.dailyDone, on: () => { play('tap'); onDaily(); } },
     { key: 'codex', icon: <BookOpen />, title: fa ? 'دانشنامه' : 'Codex', sub: fa ? 'همه‌ی تکنیک‌ها و توانایی‌ها' : 'Every technique and ability', on: () => openPanel('codex') },
     { key: 'stats', icon: <Sparkles />, title: fa ? 'ویژگی‌ها' : 'Attributes', sub: fa ? 'پنج مهارت اصلی تو' : 'Your five core skills', on: () => openPanel('stats') },
-    { key: 'bag', icon: <Package />, title: fa ? 'کوله‌پشتی' : 'Bag', sub: fa ? 'آیتم‌ها و منابع' : 'Items and resources', pill: items.length ? n(items.length) : undefined, on: () => openPanel('bag') },
+    { key: 'bag', icon: <Package />, title: fa ? 'کوله‌پشتی' : 'Inventory', sub: fa ? 'آیتم‌ها و منابع' : 'Items and resources', pill: items.length ? n(items.length) : undefined, on: () => openPanel('bag') },
+    { key: 'hall', icon: <Shield />, title: fa ? 'تالار افتخارات' : 'Hall of Fame', sub: fa ? 'رتبه‌های برتر فصل و قهرمانان' : 'Season champions and battle rank', on: () => go('brk') },
+    { key: 'ranking', icon: <Sparkles />, title: fa ? 'لیدربورد' : 'Leaderboard', sub: fa ? 'برترین بازیکنان سنکا' : 'Top SENKA players', on: () => go('rnk') },
   ];
 
   const statVals = Object.values(c.stats as Record<string, number>);

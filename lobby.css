@@ -1,14 +1,14 @@
 /* SENKA — black, gold and orange. Solid surfaces, hairline gold rules, no glass, no blur. */
 :root {
-  --k-bg:#070707; --k-s1:#0e0e0d; --k-s2:#151412; --k-hair:#2a2314; --k-line:#5a4724;
-  --k-gold:#d8ae52; --k-gold-lt:#f0d38a; --k-orange:#f0701a; --k-orange-dp:#b94a0c;
-  --k-cream:#efe6d2; --k-mut:#8a7f69; --k-soft:#cfc5ae; --k-teal:#3fcfb4; --k-wine:#b3283f; --k-copper:#c8793a;
+  --k-bg:#08090c; --k-s1:#0f1218; --k-s2:#161a23; --k-hair:#252b37; --k-line:#454d5c;
+  --k-gold:#a8b0bd; --k-gold-lt:#eceae4; --k-orange:#c82832; --k-orange-dp:#74151d;
+  --k-cream:#eceae4; --k-mut:#8993a3; --k-soft:#c4cad3; --k-teal:#a8b0bd; --k-wine:#9e1c24; --k-copper:#c82832;
 }
 .lobby button, .sh button { font-family:inherit; color:inherit; }
 .lobby :focus-visible, .sh :focus-visible { outline:2px solid var(--k-gold); outline-offset:2px; }
 
 /* ---------- page ---------- */
-.lobby { position:fixed; inset:0; overflow-y:auto; overscroll-behavior:contain; color:var(--k-cream); background:radial-gradient(90% 30% at 50% 0,#1e1208 0,transparent 75%), var(--k-bg);
+.lobby { position:fixed; inset:0; overflow-y:auto; overscroll-behavior:contain; color:var(--k-cream); background:radial-gradient(90% 30% at 50% 0,#241016 0,transparent 75%), var(--k-bg);
   padding:calc(max(14px,env(safe-area-inset-top)) + 4px) 18px calc(96px + env(safe-area-inset-bottom)); display:flex; flex-direction:column; gap:18px; }
 .lobby.is-locked { overflow:hidden; }
 
@@ -30,7 +30,7 @@
 /* stage */
 .stage { position:relative; overflow:hidden; display:grid; align-items:end; min-height:300px; border-radius:22px; background:#0b0b0a; border:1px solid var(--k-line); }
 .stage::after { content:''; position:absolute; inset:6px; border:1px solid #3a2f18; border-radius:17px; pointer-events:none; }
-.stage-art { position:absolute; inset:0; background-size:cover; background-position:center 18%; filter:grayscale(.45) sepia(.6) brightness(.6) contrast(1.1);
+.stage-art { position:absolute; inset:0; background-size:cover; background-position:center 18%; filter:grayscale(.8) brightness(.58) contrast(1.16);
   -webkit-mask-image:linear-gradient(#000 0,#000 38%,transparent 94%); mask-image:linear-gradient(#000 0,#000 38%,transparent 94%); }
 .stage-kanji { position:absolute; inset:0 0 38% 0; display:grid; place-items:center; margin:0; font:800 min(46vw,170px)/1 'Shippori Mincho B1',serif; color:#d8ae520f; -webkit-text-stroke:1px #d8ae5238; }
 .stage-body { position:relative; z-index:2; display:grid; justify-items:center; gap:4px; text-align:center; padding:0 22px 26px; }
@@ -175,3 +175,30 @@
 .mute svg { width:17px; height:17px; stroke-width:1.6; }
 .hit { color:#f0d38a; -webkit-text-stroke:2px #7a3a08; text-shadow:0 0 24px #f0701a; }
 .hit.me { color:#ff8a7a; text-shadow:0 0 24px #b3283f; } .hit.heal { color:#7ff0d4; text-shadow:0 0 24px #14705f; }
+
+
+/* SENKA unified Bleach interface — steel, ash and restrained crimson */
+.lobby { background:radial-gradient(100% 35% at 50% 0,#241016 0,transparent 72%),#08090c; }
+.lb-crest { border-color:#9e1c24; color:#eceae4; box-shadow:0 0 0 4px #08090c,0 0 0 5px #454d5c; }
+.stage { border-color:#454d5c; background:#0f1218; box-shadow:inset 0 0 0 1px #ffffff08,0 18px 48px #0008; }
+.stage::after { border-color:#ffffff12; }
+.stage-art { filter:grayscale(.9) brightness(.52) contrast(1.2); -webkit-mask-image:linear-gradient(#000 0,#000 45%,transparent 100%); mask-image:linear-gradient(#000 0,#000 45%,transparent 100%); }
+.stage-kanji { color:#eceae410; -webkit-text-stroke:1px #c8283230; }
+.power b { color:#eceae4; text-shadow:0 0 24px #c828324d; }
+.rule span { background:linear-gradient(90deg,transparent,#9e1c24); } .rule span:last-child { background:linear-gradient(270deg,transparent,#9e1c24); } .rule i { background:#c82832; }
+.strip { border-color:#252b37; border-radius:15px; background:#0f1218; } .strip > div + div::before { background:#252b37; } .strip svg { color:#a8b0bd; }
+.lb-go { color:#fff; background:linear-gradient(110deg,#74151d,#9e1c24 55%,#c82832); box-shadow:0 12px 28px -16px #c82832,inset 0 1px 0 #ffffff30; }
+.lb-go b { color:#ffffff22; }
+.lb-sec span { background:linear-gradient(90deg,transparent,#454d5c); } .lb-sec span:last-child { background:linear-gradient(270deg,transparent,#454d5c); } .lb-sec b { color:#c82832; }
+.menu { border-color:#252b37; border-radius:16px; background:#0f1218; } .menu-row + .menu-row { border-color:#252b37; }
+.menu-ic { border-color:#454d5c; color:#c82832; background:#161a23; }
+.menu-row em { border-color:#454d5c; color:#eceae4; } .menu-row em.hot { color:#fff; background:#9e1c24; border-color:#c82832; }
+.lb-tabs { background:#090a0eF5; border-color:#252b37; backdrop-filter:blur(16px); } .lb-tab[aria-current="page"] { color:#eceae4; } .lb-tab[aria-current="page"]::before { background:#c82832; box-shadow:0 0 10px #c82832; }
+.sh { background:#0b0d12; border-color:#454d5c; border-radius:22px 22px 0 0; } .sh-head { border-color:#252b37; } .sh-head h2 { color:#eceae4; } .sh-grip { background:#454d5c; } .sh-x { border-color:#454d5c; color:#eceae4; }
+.seg { border-color:#252b37; background:#0f1218; } .seg button[aria-selected="true"] { color:#fff; background:#74151d; box-shadow:inset 0 0 0 1px #c82832; }
+.stat { border-color:#252b37; } .stat b { color:#eceae4; } .stat em::after { background:linear-gradient(90deg,#74151d,#c82832,#a8b0bd); }
+.bag > div { border-color:#252b37; background:#0f1218; } .bag b { border-color:#454d5c; color:#eceae4; }
+.cx-chip { border-color:#252b37; background:#0f1218; } .cx-chip b { color:#c82832; } .cx-chip[aria-pressed="true"] { color:#eceae4; border-color:#9e1c24; background:#241016; }
+.play-tabs button, .bp-btn, .play-row button { border-color:#454d5c !important; background:linear-gradient(160deg,#171b24,#0b0d12) !important; color:#eceae4 !important; }
+.bp-btn:active, .play-tabs button:active { border-color:#c82832 !important; }
+.lb-toast { background:#0f1218; border-color:#9e1c24; color:#eceae4; }

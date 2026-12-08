@@ -39,7 +39,7 @@ export const GuildView: React.FC<{
                   {fmtNum(myGuild.level, lang)} · {copy.guild.members}: {fmtNum(myGuild.memberIds.length, lang)}
                 </div>
                 <div className="mt-1 font-mono-num text-xs text-[#eceae4]">
-                  {copy.guild.treasury}: {fmtNum(myGuild.treasury, lang)} 🪙 · {copy.guild.warPoints}:{' '}
+                  {copy.guild.treasury}: {fmtNum(myGuild.treasury, lang)} Coins · {copy.guild.warPoints}:{' '}
                   {fmtNum(myGuild.warPoints, lang)}
                 </div>
               </div>
@@ -252,7 +252,7 @@ export const EventsSocialView: React.FC<{
                       {lang === 'fa' ? q.name_fa : q.name_en}
                     </div>
                     <div className="font-mono-num text-[11px] text-[#a8b0bd]">
-                      {fmtNum(q.progress, lang)}/{fmtNum(q.count, lang)} · +{fmtNum(q.xp, lang)} XP · +{fmtNum(q.coins, lang)} 🪙
+                      {fmtNum(q.progress, lang)}/{fmtNum(q.count, lang)} · +{fmtNum(q.xp, lang)} XP · +{fmtNum(q.coins, lang)} Coins
                     </div>
                   </div>
                   <button
@@ -287,7 +287,7 @@ export const EventsSocialView: React.FC<{
                     {lang === 'fa' ? b.target_fa : b.target_en}
                   </div>
                   <div className="font-mono-num text-[11px] text-[#a8b0bd]">
-                    Lv.{fmtNum(b.minLevel, lang)}+ · +{fmtNum(b.rewardCoins, lang)} 🪙 · +{fmtNum(b.rewardXp, lang)} XP
+                    Lv.{fmtNum(b.minLevel, lang)}+ · +{fmtNum(b.rewardCoins, lang)} Coins · +{fmtNum(b.rewardXp, lang)} XP
                   </div>
                 </div>
                 <button
