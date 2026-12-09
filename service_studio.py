@@ -52,6 +52,11 @@ SKIN_LAYERS = {
     "lower": ("hakama", "tapered", "wrapped", "pleated"),
     "cloak": ("none", "short", "long", "hooded"),
     "mask": ("none", "half", "ritual", "veil"),
+    "body_type": ("balanced", "slender", "athletic", "broad"),
+    "face_shape": ("oval", "angular", "soft", "heart"),
+    "eye_style": ("calm", "narrow", "sharp", "spirit"),
+    "hair": ("tied", "long", "short", "flowing"),
+    "makeup": ("natural", "liner", "seal", "scar"),
     "accessory": ("none", "cord", "talisman", "pendant"),
     "shoulder": ("none", "plate", "fringe", "spaulder"),
     "gloves": ("none", "wrap", "gauntlet"),
@@ -60,6 +65,7 @@ SKIN_LAYERS = {
     "fx": ("none", "ember_dust", "ash_drift", "pale_glow"),
 }
 SKIN_COLOR_SLOTS = ("primary", "secondary", "trim")
+SKIN_CREATOR_LAYERS = ("body_type", "face_shape", "eye_style", "hair", "makeup")
 
 BLADE_PARTS = {
     "blade_shape": ("straight", "curved", "tapered", "wide"),
@@ -144,9 +150,15 @@ def validate_design_data(kind: str, data) -> dict:
             raise StudioError("Skin needs layers and colors.")
         if set(data) != {"layers", "colors"}:
             raise StudioError("Skin data contains unknown entries.")
-        if set(layers) != set(SKIN_LAYERS) or set(colors) != set(SKIN_COLOR_SLOTS):
+        if set(colors) != set(SKIN_COLOR_SLOTS):
             raise StudioError("Skin layers or colors are incomplete or contain unknown entries.")
-        return {"layers": {k: _pick(layers[k], SKIN_LAYERS[k], k) for k in SKIN_LAYERS},
+        normalized_layers = dict(layers)
+        legacy_keys = set(SKIN_LAYERS) - set(SKIN_CREATOR_LAYERS)
+        if set(normalized_layers) == legacy_keys:
+            normalized_layers.update({k: SKIN_LAYERS[k][0] for k in SKIN_CREATOR_LAYERS})
+        if set(normalized_layers) != set(SKIN_LAYERS):
+            raise StudioError("Skin layers or colors are incomplete or contain unknown entries.")
+        return {"layers": {k: _pick(normalized_layers[k], SKIN_LAYERS[k], k) for k in SKIN_LAYERS},
                 "colors": {k: _color(colors[k], k) for k in SKIN_COLOR_SLOTS}}
     parts, colors = data.get("parts"), data.get("colors")
     if not isinstance(parts, dict) or not isinstance(colors, dict):

@@ -259,6 +259,14 @@ class StudioTests(unittest.IsolatedAsyncioTestCase):
             await S.create_design(1, "weapon", "Bad", blade_data())
         self.assertEqual(await S.list_mine(1), [])
 
+    async def test_legacy_skin_design_gets_character_creator_defaults(self):
+        data = skin_data()
+        for key in S.SKIN_CREATOR_LAYERS:
+            data["layers"].pop(key)
+        created = await S.create_design(1, "skin", "Legacy look", data)
+        for key in S.SKIN_CREATOR_LAYERS:
+            self.assertEqual(created["data"]["layers"][key], S.SKIN_LAYERS[key][0])
+
     async def test_names_validated(self):
         for n in ("", "a", "x" * 25, "<script>", "ab\ncd", None, 5):
             with self.assertRaises(S.StudioError, msg=repr(n)):

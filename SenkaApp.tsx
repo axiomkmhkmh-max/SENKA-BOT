@@ -11,6 +11,7 @@ import shrine from './zanpakuto_shrine_1796622414241.jpg';
 import hueco from './realm_hueco_mundo_1796622412860.jpg';
 import human from './realm_human_world_1796622413981.jpg';
 import hall from './hall_of_fame_1796622413885.jpg';
+import studioBlade from './assets/zanpakuto-moon-jade.png';
 
 const tg = () => (window as any).Telegram?.WebApp;
 const api = async (path: string, body?: unknown) => {
@@ -85,7 +86,7 @@ export const SenkaApp: React.FC = () => {
   const openCodex = () => guard(async () => { setCodex(await api('codex')); setScreen(null); setView('codex'); });
 
   useEffect(() => {
-    tg()?.ready?.(); tg()?.expand?.(); tg()?.setHeaderColor?.('#0a0a0c'); tg()?.setBackgroundColor?.('#0a0a0c');
+    tg()?.ready?.(); tg()?.expand?.(); tg()?.setHeaderColor?.('#080b09'); tg()?.setBackgroundColor?.('#080b09');
     void load();
   }, []);
   useEffect(() => {
@@ -143,6 +144,11 @@ export const SenkaApp: React.FC = () => {
               <div><dt>{t('قدرت', 'Power')}</dt><dd>{num(c.power)}</dd></div>
             </dl>
           </header>
+          <button className="studio-launch" type="button" disabled={busy} onClick={() => setStudio(true)}>
+            <span className="studio-launch-copy"><small>{t('سنکا / فورج روح', 'SENKA / SOUL FORGE')}</small><b>{t('استودیوی خلق', 'Creation Studio')}</b><em>{t('زانپاکتو، اسکین و هویتت را طراحی کن', 'Forge your blade, look and legacy')}</em></span>
+            <img src={studioBlade} alt="" />
+            <span className="studio-launch-enter" aria-hidden="true">↗</span>
+          </button>
           <div className="grid">
             <Tile img={arena} title={t('نبرد', 'Battle')} sub={t('ورود به میدان', 'Enter the field')} onClick={() => go('bs')} />
             <Tile img={hueco} title={t('احضار', 'Summon')} sub={t('سرنوشتت را بخوان', 'Call your destiny')} onClick={() => void act({ entry: 'gch' })} />
