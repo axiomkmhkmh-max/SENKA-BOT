@@ -17,9 +17,9 @@ TEXT = {
  "b_cancel": "🟥 Cancel listing", "b_equip": "🟦 Equip", "b_use": "🟩 Use", "b_sell_npc": "💱 Sell to shop", "b_list": "🏷️ List on market",
  "b_upgrade": "⬆️ Upgrade stats", "b_pull1": "🎴 Summon ×1", "b_pull10": "🎴 Summon ×10", "b_create": "➕ Create clan", "b_leave": "🚪 Leave",
  "b_deposit": "💰 Deposit", "b_next_stage": "➡️ Next stage",
- "m_home": "🏠 My World", "m_prof": "👤 Profile", "m_exp": "🧭 Explore", "m_bt": "⚔️ Battle", "m_bag": "🎒 Bag", "m_mkt": "🛒 Market",
- "m_qst": "📜 Quests", "m_gch": "🎴 Summon", "m_dgn": "🕳️ Dungeons", "m_map": "🗺️ World map", "m_gld": "🛡️ Squad / Guild",
- "m_rnk": "🏆 Ranking", "m_dly": "🎁 Daily", "m_mgm": "🧩 Mini-games", "m_set": "⚙️ Settings", "m_hlp": "❓ Help", "m_pty": "👥 Party",
+ "m_home": "🏠 My World", "m_prof": "👤 Shinigami Record", "m_exp": "🧭 Explore", "m_bt": "⚔️ Battle", "m_bag": "🎒 Bag", "m_mkt": "🛒 Urahara Shop",
+ "m_qst": "📜 Gotei Missions", "m_gch": "🎴 Soul Summon", "m_dgn": "🕳️ Dungeons", "m_map": "🗺️ World map", "m_gld": "🏯 Division / Squad",
+ "m_acd": "🥋 Academy", "m_hnt": "👹 Hollow Hunt", "m_cpt": "🎖 Captain stipend", "m_rnk": "🏆 Gotei Ranks", "m_dly": "🎁 Gotei Reward", "m_mgm": "🧩 Kidō Trials", "m_set": "⚙️ Settings", "m_hlp": "❓ Gotei Guide", "m_pty": "👥 Party",
  "ttl_home": "World Panel", "ttl_menu": "Everything", "ttl_prof": "Profile", "ttl_upg": "Upgrade", "ttl_map": "World Map", "ttl_exp": "Explore",
  "ttl_rnk": "Ranking", "ttl_dly": "Daily Reward", "ttl_qst": "Quests", "ttl_mgm": "Mini-game", "ttl_gld": "Squad / Guild", "ttl_set": "Settings",
  "ttl_hlp": "Help", "ttl_bag": "Bag", "ttl_mkt": "Market", "ttl_shp": "Urahara Shop", "ttl_gch": "Summon", "ttl_pty": "Party", "ttl_bt": "Battle",
@@ -147,7 +147,7 @@ TEXT = {
 
 TEXT.update({
  # ---- menus / titles ----
- "m_wrd": "🌍 World", "m_crf": "⚒️ Craft & Gear", "m_boss": "👹 World Boss", "m_evt": "🌀 World Event", "m_ter": "🏴 Territory", "m_hre": "👥 Here",
+ "m_wrd": "🌍 Rukongai", "m_crf": "⚒️ Kurotsuchi Workshop", "m_boss": "👹 World Boss", "m_evt": "🌀 Hueco Mundo Incident", "m_ter": "🏴 Territory", "m_hre": "👥 Here",
  "m_bty": "🎯 Bounties", "m_ssn": "🏆 Season", "m_chr": "📜 Chronicle", "m_eqp": "🧿 Relics & Pets", "m_rlc": "🗿 Relics", "m_cos": "✨ Cosmetics", "m_pet": "🐾 Companions",
  "ttl_wrd": "The Living World", "ttl_chr": "World Chronicle", "ttl_evt": "World Event", "ttl_ter": "Territory", "ttl_hre": "Here & Now", "ttl_bty": "Bounties",
  "ttl_ssn": "Season", "ttl_crf": "Workshop", "ttl_evo": "Evolution Trial", "ttl_eqp": "Relics & Pets", "ttl_rlc": "Relics", "ttl_cos": "Cosmetics", "ttl_pet": "Companions",
@@ -351,7 +351,7 @@ TEXT.update({
 })
 
 TEXT.update({
-    "m_avl": "🗺 Guild Quest Board",
+    "m_avl": "🗺 Division Mission Board",
     "gq_intro": "🗺 <b>Guild Quest Board</b>\nA few random-level quests every day. Each has several stages (like a dungeon) and its rank (F to S) rises with how far its level is above yours. The finishing reward: items, Zanpakutō release progress (bond toward Shikai, Mastery toward Bankai) and a few coins. Each quest can be taken once a day.",
     "gq_ticket": "🎟 Quests today: {left}/{cap}",
     "gq_row": "{mark} <b>{title}</b> · Lv.{lvl} · {stages} stages{warn}",
@@ -377,7 +377,7 @@ TEXT.update({"lb_stage": "👹 Level boss fight", "lb_done": "👹 Level boss de
 
 # ---- THE LAST CHRISTMAS (data_xmas / service_xmas / handlers_xmas) ----
 TEXT.update({
-    "m_xms": "🎄 The Last Christmas",
+    "m_xms": "🎄 Soul Winter Festival",
     "ttl_xms": "THE LAST CHRISTMAS",
     "xm_tag": "“When the snow remembers your name.”",
     "xm_h": "h",
@@ -548,4 +548,23 @@ TEXT.update({
     "xm_e_miss": "The blow missed.",
     "xm_e_sealed": "The King is behind the ice gate.",
     "xm_e_nofight": "No fight to leave.",
+})
+TEXT.update({
+    "m_mgs": "🔮 Kidō Memory",
+    "mgs_intro": "🔮 Memorize the three spells in order. «👁 Show» reveals them once; then «▶️ Ready» brings up the buttons, and you must tap the same order.",
+    "b_show": "👁 Show",
+    "b_ready": "▶️ Ready",
+    "mgs_shown": "The spells came in this order: {seq}",
+    "mgs_seen": "👁 You already revealed this round.",
+    "mgs_step": "🔮 Step {n} of {total}: tap the next spell.",
+    "mgs_right": "✅ Kidō complete! +{xp} XP",
+    "mgs_wrong": "❌ Wrong. The correct order was: {seq}",
+    "mgs_gone": "This round is over or expired.",
+})
+TEXT.update({
+    "m_hhs": "🎯 Hidden Hollow",
+    "hh_board": "🎯 A hollow hides in one cell of the 4×4 grid. {left} guesses left.\\n🔥 = touching the hollow, ❄️ = far.",
+    "hh_win": "✅ Found the hollow! +{xp} XP",
+    "hh_lose": "❌ The hollow was in cell {cell}.",
+    "hh_repeat": "You already tried that cell.",
 })

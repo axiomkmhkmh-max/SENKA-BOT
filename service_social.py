@@ -138,6 +138,11 @@ async def mg_answer(uid: int, gid: str, idx: int):
         return "gone", None
     if idx != doc["ans"]:
         return "wrong", doc["options"][doc["ans"]]
+    give = await _mg_reward(uid)
+    return "right", give
+
+
+async def _mg_reward(uid: int) -> int:
     st = await game_settings()
     ch = await get_char(uid)
     day = today()
@@ -149,4 +154,100 @@ async def mg_answer(uid: int, gid: str, idx: int):
         await add_xp(uid, give, "minigame", apply_rate=False)
     await add_coins(uid, 10 + ch["level"], "minigame")
     await bump_quest(uid, "minigame_win", 1)
-    return "right", give
+    return give
+
+
+async def mg_seq_start(uid: int, lang: str):
+    wait = await try_cooldown(f"mg:{uid}", 20)
+    if wait:
+        return "cool", wait
+    from data_minigame_seq import make_round
+    seq, order = make_round()
+    gid = uuid.uuid4().hex[:8]
+    await col("minigames").insert_one({"gid": gid, "user_id": uid, "kind": "seq", "seq": seq, "order": order,
+                                       "picks": [], "seen": False, "ready": False, "done": False,
+                                       "expire_at": datetime.now(timezone.utc) + timedelta(minutes=5)})
+    return "ok", gid
+
+
+async def mg_seq_show(uid: int, gid: str):
+    """The sequence can be revealed once per round."""
+    doc = await col("minigames").find_one_and_update({"gid": gid, "user_id": uid, "kind": "seq", "done": False, "seen": False},
+                                                     {"$set": {"seen": True}})
+    if doc:
+        return "ok", doc["seq"]
+    if await col("minigames").find_one({"gid": gid, "user_id": uid, "kind": "seq", "done": False}):
+        return "seen", None
+    return "gone", None
+
+
+async def mg_seq_ready(uid: int, gid: str):
+    doc = await col("minigames").find_one({"gid": gid, "user_id": uid, "kind": "seq", "done": False})
+    if not doc:
+        return "gone", None
+    if not doc.get("ready"):
+        await col("minigames").update_one({"gid": gid, "user_id": uid, "done": False}, {"$set": {"ready": True}})
+    return "ok", {"order": doc["order"], "pos": len(doc["picks"]), "total": len(doc["seq"])}
+
+
+async def mg_seq_pick(uid: int, gid: str, idx: int):
+    from data_minigame_seq import check_step
+    doc = await col("minigames").find_one({"gid": gid, "user_id": uid, "kind": "seq", "done": False})
+    if not doc or not doc.get("ready"):
+        return "gone", None
+    pos = len(doc["picks"])
+    status = check_step(doc["seq"], doc["picks"], doc["order"], idx)
+    if status == "invalid":
+        return "gone", None
+    if status == "wrong":
+        await col("minigames").update_one({"gid": gid, "user_id": uid, "done": False}, {"$set": {"done": True}})
+        return "wrong", doc["seq"]
+    # $size guard: a double tap cannot count the same step twice
+    res = await col("minigames").update_one({"gid": gid, "user_id": uid, "done": False, "picks": {"$size": pos}},
+                                            {"$push": {"picks": doc["order"][idx]}})
+    if res.modified_count == 0:
+        return "gone", None
+    if status == "right":
+        await col("minigames").update_one({"gid": gid, "user_id": uid, "done": False}, {"$set": {"done": True}})
+        return "right", await _mg_reward(uid)
+    return "next", {"order": doc["order"], "pos": pos + 1, "total": len(doc["seq"])}
+
+
+async def hh_start(uid: int):
+    wait = await try_cooldown(f"mg:{uid}", 20)
+    if wait:
+        return "cool", wait
+    from data_hollow_hunt import new_target
+    gid = uuid.uuid4().hex[:8]
+    await col("minigames").insert_one({"gid": gid, "user_id": uid, "kind": "hunt", "target": new_target(),
+                                       "guesses": [], "hints": [], "done": False,
+                                       "expire_at": datetime.now(timezone.utc) + timedelta(minutes=5)})
+    return "ok", gid
+
+
+async def hh_pick(uid: int, gid: str, cell: int):
+    from data_hollow_hunt import judge, TRIES
+    doc = await col("minigames").find_one({"gid": gid, "user_id": uid, "kind": "hunt", "done": False})
+    if not doc:
+        return "gone", None
+    status, _ = judge(doc["target"], doc["guesses"], cell)
+    if status == "invalid":
+        return "gone", None
+    if status == "repeat":
+        return "repeat", None
+    n = len(doc["guesses"])
+    if status == "win" or status == "lose":
+        res = await col("minigames").update_one({"gid": gid, "user_id": uid, "done": False, "guesses": {"$size": n}},
+                                                {"$push": {"guesses": cell, "hints": "hit" if status == "win" else "miss"},
+                                                 "$set": {"done": True}})
+        if res.modified_count == 0:
+            return "gone", None
+        if status == "win":
+            return "win", await _mg_reward(uid)
+        return "lose", doc["target"]
+    res = await col("minigames").update_one({"gid": gid, "user_id": uid, "done": False, "guesses": {"$size": n}},
+                                            {"$push": {"guesses": cell, "hints": status}})
+    if res.modified_count == 0:
+        return "gone", None
+    return "next", {"hints": doc["hints"] + [status], "guesses": doc["guesses"] + [cell], "left": TRIES - n - 1}
+

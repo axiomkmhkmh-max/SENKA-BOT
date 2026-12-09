@@ -40,6 +40,7 @@ import handlers_soul  # noqa: F401  (Nov 24 Soul Hub: inner duel, Urahara, patro
 import handlers_raceweapon  # noqa: F401  (race weapon: choice, ascension, type switch)
 import handlers_battlerank  # noqa: F401  (Battle Rank: panel, ladder, flee)
 import handlers_gangs  # noqa: F401  (Xcution membership panel)
+import handlers_academy  # noqa: F401  (Shinigami Academy, Hollow Hunt, Captain stipend)
 import handlers_towerx  # noqa: F401  (Soul Tower, Dispatch and Gotei Seat panels)
 import handlers_abyss  # noqa: F401  (Abyss Raid + Hadō Awakening)
 import handlers_xmas  # noqa: F401  (THE LAST CHRISTMAS: automatic 25 Dec event)

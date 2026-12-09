@@ -47,6 +47,13 @@ class EliteItems(unittest.TestCase):
                 self.assertIn(x["effect"]["kind"], ("dmg", "xp"), x["_id"])
                 self.assertGreater(x["effect"]["v"], 0)
 
+    def test_ids_do_not_collide_with_existing_items(self):
+        # Dec 9 bug: it_e001..it_e003 were already the Legendary eggs and got overwritten. Ids must be unique in ITEMS.
+        from data_items import ITEMS
+        ids = [x["_id"] for x in ITEMS]
+        for iid in ELITE_ITEM_IDS:
+            self.assertEqual(ids.count(iid), 1, iid)
+
     def test_registered_in_the_item_table(self):
         from data_items import ALL
         for iid in ELITE_ITEM_IDS:

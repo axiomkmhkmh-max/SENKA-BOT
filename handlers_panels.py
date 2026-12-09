@@ -23,7 +23,7 @@ from service_combat import active_pve, rank_label, rank_letter
 from service_economy import inv_add, roll_drop
 from service_player import (add_coins, add_xp, claim_daily, claim_quest, energy_now, get_char, max_hp, max_reiatsu,
                             power, quest_list, set_lang, spend_energy, xp_to_next)
-from service_social import (guild_create, guild_deposit, guild_join, guild_leave, guild_list, mg_answer, mg_new)
+from service_social import (guild_create, guild_deposit, guild_join, guild_leave, guild_list, hh_pick, hh_start, mg_answer, mg_new, mg_seq_pick, mg_seq_ready, mg_seq_show, mg_seq_start)
 from ui import Out, action, chunk, head, input_handler, nav, pager
 
 
@@ -82,10 +82,10 @@ async def menu2(ctx, arg):
 MENU_GROUPS = {
     "adv": [[("m_dgn", "dgn"), ("m_twr", "twr")], [("m_avl", "avl"), ("m_lbs", "lbs")], [("m_war", "war"), ("m_evt", "evt")],
             [("m_rce", "rce"), ("m_map", "map")], [("m_abr", "abr"), ("m_wrd", "wrd")], [("m_mnr", "mnr"), ("m_xms", "xms")]],
-    "grow": [[("m_abl", "abl"), ("m_gch", "gch")], [("m_crf", "crf"), ("m_dsp", "dsp")], [("m_art", "art"), ("m_inr", "inr")],
+    "grow": [[("m_acd", "acd"), ("m_hnt", "hnt")], [("m_abl", "abl"), ("m_gch", "gch")], [("m_crf", "crf"), ("m_dsp", "dsp")], [("m_art", "art"), ("m_inr", "inr")],
              [("m_in2", "in2"), ("m_sat", "sat")], [("m_rsh", "rsh"), ("m_els", "els")], [("m_div", "div"), ("m_hlf", "hlf")]],
     "soc": [[("m_rnk", "rnk"), ("m_gld", "gld")]],
-    "fun": [[("m_dly", "dly"), ("m_whl", "whl")], [("m_mgm", "mgm")]],
+    "fun": [[("m_dly", "dly"), ("m_whl", "whl")], [("m_cpt", "cpt"), ("m_mgm", "mgm")], [("m_mgs", "mgs"), ("m_hhs", "hhs")]],
 }
 
 
@@ -405,6 +405,90 @@ async def quest_claim(ctx, arg):
 
 
 # ---- mini-games ----------------------------------------------------------------------------
+def _seq_text(seq, lang):
+    from data_minigame_seq import seq_text
+    return seq_text(seq, lang)
+
+
+def _seq_board(ctx, gid, data):
+    from data_minigame_seq import spell_label
+    rows = [[(spell_label(ctx.lang, s), "mgp", f"{gid}.{i}")] for i, s in enumerate(data["order"])]
+    return Out(head(ctx, "ttl_mgm") + ctx.t("mgs_step", n=data["pos"] + 1, total=data["total"]), rows + [nav(ctx)])
+
+
+@action("mgs")
+async def seq_start(ctx, arg):
+    status, gid = await mg_seq_start(ctx.uid, ctx.lang)
+    if status == "cool":
+        return Out(head(ctx, "ttl_mgm") + ctx.t("wait_s", n=gid), [[(ctx.t("b_again"), "mgs", "")], nav(ctx)])
+    return Out(head(ctx, "ttl_mgm") + ctx.t("mgs_intro"),
+               [[(ctx.t("b_show"), "mgv", gid)], [(ctx.t("b_ready"), "mgr", gid)], nav(ctx)])
+
+
+@action("mgv")
+async def seq_show(ctx, arg):
+    status, seq = await mg_seq_show(ctx.uid, arg)
+    if status == "gone":
+        return Out(alert=ctx.t("mgs_gone"))
+    if status == "seen":
+        return Out(alert=ctx.t("mgs_seen"))
+    return Out(alert=ctx.t("mgs_shown", seq=_seq_text(seq, ctx.lang)))
+
+
+@action("mgr")
+async def seq_ready(ctx, arg):
+    status, data = await mg_seq_ready(ctx.uid, arg)
+    if status == "gone":
+        return Out(alert=ctx.t("mgs_gone"))
+    return _seq_board(ctx, arg, data)
+
+
+@action("mgp")
+async def seq_pick(ctx, arg):
+    gid, _, idx = arg.partition(".")
+    status, data = await mg_seq_pick(ctx.uid, gid, int(idx or 0))
+    if status == "gone":
+        return Out(alert=ctx.t("mgs_gone"))
+    if status == "wrong":
+        return Out(head(ctx, "ttl_mgm") + ctx.t("mgs_wrong", seq=_seq_text(data, ctx.lang)),
+                   [[(ctx.t("b_again"), "mgs", "")], nav(ctx)])
+    if status == "right":
+        return Out(head(ctx, "ttl_mgm") + ctx.t("mgs_right", xp=fnum(data, ctx.lang)),
+                   [[(ctx.t("b_again"), "mgs", "")], nav(ctx)])
+    return _seq_board(ctx, gid, data)
+
+
+def _hh_board(ctx, gid, guesses, hints, left):
+    from data_hollow_hunt import GRID
+    hist = " · ".join(f"{g + 1} {'🔥' if h == 'hot' else '❄️'}" for g, h in zip(guesses, hints))
+    rows = [[(str(r * GRID + c + 1), "hhp", f"{gid}.{r * GRID + c}") for c in range(GRID)] for r in range(GRID)]
+    text = head(ctx, "ttl_mgm") + ctx.t("hh_board", left=left) + (("\n" + hist) if hist else "")
+    return Out(text, rows + [nav(ctx)])
+
+
+@action("hhs")
+async def hh_start_action(ctx, arg):
+    status, gid = await hh_start(ctx.uid)
+    if status == "cool":
+        return Out(head(ctx, "ttl_mgm") + ctx.t("wait_s", n=gid), [[(ctx.t("b_again"), "hhs", "")], nav(ctx)])
+    return _hh_board(ctx, gid, [], [], 5)
+
+
+@action("hhp")
+async def hh_pick_action(ctx, arg):
+    gid, _, idx = arg.partition(".")
+    status, data = await hh_pick(ctx.uid, gid, int(idx or 0))
+    if status == "gone":
+        return Out(alert=ctx.t("mgs_gone"))
+    if status == "repeat":
+        return Out(alert=ctx.t("hh_repeat"))
+    if status == "win":
+        return Out(head(ctx, "ttl_mgm") + ctx.t("hh_win", xp=fnum(data, ctx.lang)), [[(ctx.t("b_again"), "hhs", "")], nav(ctx)])
+    if status == "lose":
+        return Out(head(ctx, "ttl_mgm") + ctx.t("hh_lose", cell=data + 1), [[(ctx.t("b_again"), "hhs", "")], nav(ctx)])
+    return _hh_board(ctx, gid, data["guesses"], data["hints"], data["left"])
+
+
 @action("mgm")
 async def minigames(ctx, arg):
     status, data = await mg_new(ctx.uid, ctx.lang)
