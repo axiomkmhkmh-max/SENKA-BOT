@@ -45,6 +45,7 @@ CATEGORIES = {
     "items": ("🎒 تخصصی آیتم", "🎒 Item specialist", 9),
     "economy": ("💰 اقتصادی", "💰 Economy", 20),
     "special": ("🌀 ویژه", "🌀 Special", 15),
+    "elite": ("🏆 نخبگان", "🏆 Elite", 40),  # Dec 9: the strong-player wheel (one wheel, level gated)
 }
 
 # (id, icon, fa name, en name) per category. Exactly 10 per category.
@@ -169,11 +170,24 @@ _WHEEL_LIST = {
         ("w_legacy", "🌌", "Legacy", "Legacy Wheel"),
         ("w_ichigo", "🟧", "ایچیگو", "Ichigo Kurosaki"),
     ],
+    "elite": [
+        ("w_elite", "🏆", "گردونه‌ی نخبگان", "Elite Wheel"),
+    ],
 }
 
 # Per-wheel overrides. Yamamoto is now the most expensive (players asked: pricier than Ichigo). Toshiro's is owner-only.
 COST_OVERRIDE = {"w_yamamoto": 75, "w_ichigo": 60, "w_hitsugaya": 25}
 OWNER_ONLY = {"w_hitsugaya"}
+
+# Elite wheel (Dec 9): the strong-player wheel. Needs character level 150, pays 2.5x coins and the ELITE item pool.
+ELITE_WHEELS = {"w_elite"}
+ELITE_MIN_LEVEL = {"w_elite": 150}
+ELITE_COIN_MULT = 2.5
+
+
+def min_level(wid: str) -> int:
+    """Character level needed to spin this wheel (0 = no requirement)."""
+    return ELITE_MIN_LEVEL.get(wid, 0)
 
 # The "item specialist" wheels pay what their name says (a potion wheel pays potions, an egg wheel eggs ...).
 # Before, every wheel paid the same generic materials / relics, so players never saw the item they spun for in the bag.

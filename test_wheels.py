@@ -14,12 +14,12 @@ from data_wheels import (
 
 class WheelData(unittest.TestCase):
     def test_exactly_100_wheels_unique_ids(self):
-        self.assertEqual(len(WHEEL_IDS), 100)
-        self.assertEqual(len(set(WHEEL_IDS)), 100)
+        self.assertEqual(len(WHEEL_IDS), 101)  # 100 themed + the Dec 9 elite wheel
+        self.assertEqual(len(set(WHEEL_IDS)), 101)
 
     def test_ten_per_category(self):
         for cat, items in _WHEEL_LIST.items():
-            self.assertEqual(len(items), 10, cat)
+            self.assertEqual(len(items), 1 if cat == "elite" else 10, cat)
             self.assertIn(cat, CATEGORIES)
 
     def test_yamamoto_then_ichigo_are_the_most_expensive(self):

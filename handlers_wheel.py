@@ -11,7 +11,7 @@ import random
 from aiogram.exceptions import TelegramBadRequest, TelegramRetryAfter
 
 from config import settings
-from data_wheels import CATEGORIES, RARITY_ICON, can_spin, odds_table, wheel_by_id, wheels_in
+from data_wheels import CATEGORIES, RARITY_ICON, can_spin, min_level, odds_table, wheel_by_id, wheels_in
 from fmt import nm
 from i18n import esc, fnum
 from service_wheels import spin, wallet, wheel_info
@@ -107,6 +107,8 @@ async def wheel_page(ctx, arg):
         f"🟧 {T(ctx, 'ضمانت Legendary', 'Legendary pity')}: {info['leg']}/{info['leg_at']}",
         f"🟥 {T(ctx, 'ضمانت Mythic', 'Mythic pity')}: {info['myth']}/{info['myth_at']}",
     ]
+    if min_level(arg):
+        lines.insert(2, f"📶 {T(ctx, 'سطح لازم', 'Level required')}: <b>{fnum(min_level(arg), L)}</b>")
     if locked:
         lines += ["", "🔒 " + T(ctx, "این گردونه فقط برای مالک ربات است.", "This wheel is for the bot owner only.")]
     rows = []
@@ -241,6 +243,7 @@ async def wheel_spin_cb(ctx, arg):
             "locked": T(ctx, "🔒 این گردونه فقط برای مالک است.", "🔒 This wheel is owner-only."),
             "wait": T(ctx, "⏳ یک لحظه صبر کن.", "⏳ One moment."),
             "funds": T(ctx, "🔮 هسته‌ی روح کافی نداری.", "🔮 Not enough Soul Cores."),
+            "lowlvl": T(ctx, "🔒 این گردونه از سطح ۱۵۰ به بالا باز می‌شه.", "🔒 This wheel opens at level 150."),
         }
         return Out(alert=msgs.get(status, T(ctx, "⚠️ نشد. دوباره تلاش کن.", "⚠️ Failed. Try again.")))
 

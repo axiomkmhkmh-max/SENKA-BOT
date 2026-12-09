@@ -14,12 +14,13 @@ from pymongo import ReturnDocument
 
 from data_wheels import (
     TOKEN, RARITY_ICON, WHEEL_ITEM_CAT, can_spin, next_streaks, reward_for, resolve_rarity,
-    spin_cost, wheel_by_id,
+    ELITE_COIN_MULT, ELITE_WHEELS, min_level, spin_cost, wheel_by_id,
 )
 from data_skins import (KATANA_CHANCE_DEFAULT, KATANA_CHANCE_KEY, SKIN_CHANCE_DEFAULT, SKIN_CHANCE_KEY, SKIN_RARITY_OF,
                         skin_extra, wheel_boost)
 from database import bump_counter, col, counter_get, game_settings, try_cooldown
 from service_cores import grant_cores, spend_cores
+from data_elite import ELITE_ITEM_IDS
 from data_world import day_id
 from service_economy import inv_add
 from service_extras import pick_item
@@ -108,6 +109,11 @@ async def spin(uid: int, wid: str, owner_id: int):
         return "bad", None
     if not can_spin(wid, uid, owner_id):
         return "locked", None
+    need = min_level(wid)
+    if need:
+        ch0 = await get_char(uid)
+        if int((ch0 or {}).get("level", 1)) < need:
+            return "lowlvl", None
     if await try_cooldown(f"wheel2:cd:{uid}", 2):
         return "wait", None
 
@@ -157,9 +163,11 @@ async def spin(uid: int, wid: str, owner_id: int):
         coins = int((12000 + lvl * 250) * cr)
         item = pick_item("relic", [4])
 
+    if wid in ELITE_WHEELS:
+        coins = int(coins * ELITE_COIN_MULT)
     if rarity in ("Mythic", "Legacy") and random.random() < (0.30 if rarity == "Mythic" else 0.60):
         from data_mythic import MYTHIC_ITEM_IDS  # themed treasure: one of the ten red items (potion, charm, egg, relic...)
-        item = random.choice(MYTHIC_ITEM_IDS)
+        item = random.choice(ELITE_ITEM_IDS if wid in ELITE_WHEELS else MYTHIC_ITEM_IDS)  # elite: its own new mythic items
     if wid == "w_armor" and ch and rarity in ("Rare", "Epic", "Legendary", "Mythic", "Legacy"):
         # the armour wheel really pays armour: a random piece of the player's own race armour, colour by the spin
         from service_racegear import random_armour

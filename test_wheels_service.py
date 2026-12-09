@@ -280,5 +280,34 @@ class SoulCoreEconomy(unittest.IsolatedAsyncioTestCase):
 
 _KEEP.update(_isolate.end(_STATE))  # restore the shared cache; setUpModule puts this file's own modules back
 
+class EliteSpin(unittest.IsolatedAsyncioTestCase):
+    """Dec 9: the elite wheel needs level 150 and pays ELITE_COIN_MULT x the normal coins."""
+
+    def setUp(self):
+        FAKE_STATE["collections"].clear()
+        FAKE_STATE["counters"].clear()
+        FAKE_STATE["settings"].clear()
+
+    async def test_below_level_150_is_refused_and_costs_nothing(self):
+        await sc.grant_cores(5, 1000, "test")
+        with mock.patch.object(sw, "get_char", new=mock.AsyncMock(return_value={"level": 149})):
+            status, res = await sw.spin(5, "w_elite", OWNER)
+        self.assertEqual(status, "lowlvl")
+        self.assertIsNone(res)
+
+    async def test_level_150_pays_more_coins_than_a_normal_wheel(self):
+        await sc.grant_cores(5, 1000, "test")
+        coins = mock.AsyncMock()
+        with mock.patch.object(sw, "get_char", new=mock.AsyncMock(return_value={"level": 150})), \
+             mock.patch.object(sw, "add_coins", new=coins), \
+             mock.patch.object(sw, "resolve_rarity", new=mock.Mock(return_value="Common")):
+            status, res = await sw.spin(5, "w_elite", OWNER)
+        self.assertEqual(status, "ok")
+        expected = int((80 + 150 * 10) * 1.0 * sw.ELITE_COIN_MULT)
+        self.assertEqual(res["coins"], expected)
+        coins.assert_awaited_once()
+        self.assertEqual(coins.await_args.args[1], expected)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -449,6 +449,10 @@ from data_mythic import MYTHIC_ITEM_IDS, MYTHIC_ITEMS  # noqa: E402
 ITEMS += MYTHIC_ITEMS
 for _x in MYTHIC_ITEMS:
     ALL[_x["_id"]] = _x
+from data_elite import ELITE_ITEM_IDS, ELITE_ITEMS  # noqa: E402  (Elite wheel: six Mythic items; never in a random pool)
+ITEMS += ELITE_ITEMS
+for _x in ELITE_ITEMS:
+    ALL[_x["_id"]] = _x
 from data_abyss import RAID_ITEMS  # noqa: E402  (Abyss Raid: quest items + very high level relics; never in a random pool)
 ITEMS += RAID_ITEMS
 for _x in RAID_ITEMS:
