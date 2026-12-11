@@ -69,3 +69,76 @@ async def spin(uid, wid, owner_id):
 
 
 SW.spin = HW.spin = spin
+
+
+# ---- elite wheels cost coins, not Soul Cores; relic prizes say what they do ----
+import contextvars
+
+COIN_PER_CORE = 2000  # price = old core price x this; keep it well above the average coin prize
+_cost, _cores, _out, _lines, _tiered = SW.spin_cost, SW.spend_cores, HW.Out, HW._reward_lines, SW.spin
+_last = contextvars.ContextVar("elite_wheel", default=None)
+
+
+def coin_cost(wid, n):
+    return _cost(wid, n) * (COIN_PER_CORE if wid in W.ELITE_WHEELS else 1)
+
+
+async def pay(uid, cost, reason):
+    if reason.split(":")[-1] in W.ELITE_WHEELS:
+        from service_player import add_coins
+        return await add_coins(uid, -cost, reason)  # conditional debit: fails when coins are short
+    return await _cores(uid, cost, reason)
+
+
+async def spin_flag(uid, wid, owner_id):
+    _last.set(wid)
+    return await _tiered(uid, wid, owner_id)
+
+
+def _swap(text, rows):
+    for row in rows:
+        for i, (label, act, arg) in enumerate(row):
+            if arg not in W.ELITE_WHEELS or act not in ("whw", "whs", "whx"):
+                continue
+            if act == "whw" and "🔮" in label:  # category list
+                base = W.WHEELS[arg]["base_cost"]
+                label = label.replace(f"{base}🔮", f"{base * COIN_PER_CORE:,}🪙")
+            elif act == "whs":
+                label = label.replace("🔮", "🪙")
+                text = text.replace("</b> 🔮", "</b> 🪙").replace("\n🔮 -", "\n🪙 -")
+            row[i] = (label, act, arg)
+    return text, rows
+
+
+def Out(*a, **kw):
+    wid = _last.get()
+    if kw.get("alert") and wid in W.ELITE_WHEELS:
+        al = kw["alert"].replace("🔮 هسته‌ی روح کافی نداری.", "🪙 سکه‌ی کافی نداری.")
+        al = al.replace("🔮 Not enough Soul Cores.", "🪙 Not enough coins.")
+        lv = W.ELITE_MIN_LEVEL.get(wid, 150)
+        kw["alert"] = al.replace("۱۵۰", str(lv)).replace("150", str(lv))
+    if len(a) == 2:
+        a = _swap(*a)
+    return _out(*a, **kw)
+
+
+_deliver = HW._deliver_result
+
+
+async def deliver(ctx, text, rows):
+    return await _deliver(ctx, *_swap(text, rows))
+
+
+def reward_lines(ctx, res):
+    out = _lines(ctx, res)
+    x = DI.ALL.get(res.get("item") or "") or {}
+    desc = x.get("desc_fa" if ctx.lang == "fa" else "desc_en")
+    if desc:
+        out += f"\n   ℹ️ {HW.esc(desc)}"
+    if x.get("category") == "relic":
+        out += "\n   " + HW.T(ctx, "(یادگار است، اسکین نیست)", "(a relic, not a skin)")
+    return out
+
+
+SW.spin_cost, SW.spend_cores = coin_cost, pay
+HW.spin, HW.Out, HW._deliver_result, HW._reward_lines = spin_flag, Out, deliver, reward_lines
