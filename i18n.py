@@ -1,6 +1,7 @@
 """Translations with English fallback, number formatting and HTML escaping."""
 import html
 
+import kit_patch  # noqa: F401  (Katen Bankai fix)
 import locale_drops
 import locale_en
 import locale_bleachfx
