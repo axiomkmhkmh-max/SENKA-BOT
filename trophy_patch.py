@@ -11,6 +11,7 @@ import art_patch
 import data_battlerank as BD
 import data_crafting as DC
 import service_battlerank as SB
+from config import settings
 from database import col
 from service_log import log_event
 
@@ -56,7 +57,7 @@ def apply(f, trophies):
 
 async def _safe_award():
     try:
-        await award_season()
+        await season_maintenance()
     except Exception:
         logging.getLogger("senka.trophy").exception("season trophies failed")
 
@@ -119,13 +120,47 @@ async def award_season(now=None):
         raise
 
 
+PURGE_BLADES = ("hyorinmaru",)  # owner-only blades: every other account loses them (the owner list lives in znp_lock)
+
+
+async def purge_locked_blades():
+    """Take owner-only blades away from everyone but the owner: out of the owned list, and out of the equipped slot."""
+    n = 0
+    for b in PURGE_BLADES:
+        others = {"user_id": {"$ne": settings.owner_id}}
+        r1 = await col("characters").update_many({**others, "zanpakuto.owned": b}, {"$pull": {"zanpakuto.owned": b}})
+        r2 = await col("characters").update_many({**others, "zanpakuto.blade_id": b}, {"$unset": {"zanpakuto.blade_id": ""}})
+        n += int(getattr(r1, "modified_count", 0)) + int(getattr(r2, "modified_count", 0))
+    if n:
+        logging.getLogger("senka.trophy").info("owner-only blades taken from %s accounts", n)
+    return n
+
+
+async def reset_duels_once(now=None):
+    """Season 1 only, and only after its trophies were handed out: everyone back to 1000 rating and a clean duel record."""
+    if SB.season_of(now or time.time()) != 1:
+        return 0
+    claim = await col("migrations").update_one({"_id": "duel_reset_0"}, {"$setOnInsert": {"at": int(time.time())}}, upsert=True)
+    if not getattr(claim, "upserted_id", None):
+        return 0
+    r = await col("characters").update_many({}, {"$set": {"rating": 1000, "pvp_w": 0, "pvp_l": 0}})
+    return int(getattr(r, "modified_count", 0))
+
+
+async def season_maintenance(now=None):
+    won = await award_season(now)       # first: the duel board is read before it is reset
+    await reset_duels_once(now)
+    await purge_locked_blades()
+    return won
+
+
 _crown = SB.crown_due
 
 
 async def crown_due(now=None):
     res = await _crown(now)
     try:
-        await award_season(now)
+        await season_maintenance(now)
     except Exception:
         logging.getLogger("senka.trophy").exception("season trophies failed")
     return res
