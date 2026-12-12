@@ -96,18 +96,26 @@ async def spin_flag(uid, wid, owner_id):
 
 
 def _swap(text, rows):
-    for row in rows:
-        for i, (label, act, arg) in enumerate(row):
-            if arg not in W.ELITE_WHEELS or act not in ("whw", "whs", "whx"):
-                continue
-            if act == "whw" and "🔮" in label:  # category list
-                base = W.WHEELS[arg]["base_cost"]
-                label = label.replace(f"{base}🔮", f"{base * COIN_PER_CORE:,}🪙")
-            elif act == "whs":
-                label = label.replace("🔮", "🪙")
-                text = text.replace("</b> 🔮", "</b> 🪙").replace("\n🔮 -", "\n🪙 -")
-            row[i] = (label, act, arg)
-    return text, rows
+    """Cosmetic coin labels for elite wheels. Never raises: a menu must open even if a row has an odd shape."""
+    try:
+        out = []
+        for row in rows:
+            new_row = []
+            for btn in row:
+                if isinstance(btn, tuple) and len(btn) == 3 and btn[2] in W.ELITE_WHEELS and btn[1] in ("whw", "whs", "whx"):
+                    label, act, arg = btn
+                    if act == "whw" and "🔮" in label:  # category list
+                        base = W.WHEELS[arg]["base_cost"]
+                        label = label.replace(f"{base}🔮", f"{base * COIN_PER_CORE:,}🪙")
+                    elif act == "whs":
+                        label = label.replace("🔮", "🪙")
+                        text = text.replace("</b> 🔮", "</b> 🪙").replace("\n🔮 -", "\n🪙 -")
+                    btn = (label, act, arg)
+                new_row.append(btn)
+            out.append(new_row if isinstance(row, list) else type(row)(new_row))
+        return text, out
+    except Exception:
+        return text, rows
 
 
 def Out(*a, **kw):
