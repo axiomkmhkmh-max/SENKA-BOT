@@ -3,6 +3,7 @@ Rules live in data_skins (pure) and service_skins (DB). This module only draws."
 import wheel_patch  # noqa: F401  (level 300 / 400 / 500 wheels and gear)
 import art_patch  # noqa: F401  (artifact grades)
 import trophy_patch  # noqa: F401  (season trophies)
+import trophy_ui  # noqa: F401  (season trophies: 🏆 page, bag rows, winner message)
 from data_skins import RARITIES, RARITY_FA, RARITY_ICON, SKINS, bonus_text, skin_by_id
 from i18n import esc
 from service_skins import equip_skin, owned_and_equipped, unequip_skin
