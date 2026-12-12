@@ -5,11 +5,18 @@ import logging
 import sys
 import time
 
+from datetime import datetime, timezone
+
 import art_patch
+import data_battlerank as BD
 import data_crafting as DC
 import service_battlerank as SB
 from database import col
 from service_log import log_event
+
+# End season 1 now: the old epoch (Nov 15) would end it on Dec 15. With Nov 12 it ended at 00:00 UTC on Dec 12 and season 2
+# runs Dec 12 - Jan 11. Everything (season_of, season_end, rank carry-over, Kenpachi's crowning) reads this one constant.
+BD.EPOCH = int(datetime(2026, 11, 12, tzinfo=timezone.utc).timestamp())
 
 SCALE = {1: 1.0, 2: 0.7, 3: 0.5}
 TROPHY = {
