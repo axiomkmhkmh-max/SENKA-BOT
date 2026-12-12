@@ -133,6 +133,11 @@ async def main():
     log_config_warnings()
     await connect_db()
     await seed()
+    try:
+        import dec12_patch
+        dec12_patch.install()  # Dec 12: ranked-duel HP and PvE HP (tune in dec12_patch.py); must run before the handlers are imported
+    except Exception:
+        log.exception("dec12 hooks failed; the bot runs with the old numbers")
     from service_respec import rebase_race_stats_once, rebase_race_stats_v3_once
     try:
         log.info("race rebase: %s character(s) moved", await rebase_race_stats_once())
