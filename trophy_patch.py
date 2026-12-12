@@ -1,6 +1,7 @@
 """Season trophies: three permanent relics (Battle Rank, Duels, Richest). The place at season's end (1st / 2nd / 3rd) sets their power.
 Stored on the character as trophies = {"battle": place, "duel": place, "rich": place}; the best place ever won is kept.
 Awarded once per season from the same scheduler call that crowns Kenpachi. Imported by handlers_skins."""
+import asyncio
 import logging
 import sys
 import time
@@ -12,6 +13,7 @@ import data_battlerank as BD
 import data_crafting as DC
 import service_battlerank as SB
 from config import settings
+from i18n import esc, fnum
 from database import col
 from service_log import log_event
 
@@ -71,6 +73,7 @@ _started = []
 async def build_player(ch, name=None):
     if not _started:  # first fight after a deploy: hand out the ended season's trophies (once per season, see award_season)
         _started.append(1)
+        _install_tick()
         import asyncio
         asyncio.ensure_future(_safe_award())
     f = await _build(ch, name)
@@ -154,10 +157,126 @@ async def season_maintenance(now=None):
     return won
 
 
+
+# ---------------------------------------------------------------- announcements
+MEDAL = {1: "🥇", 2: "🥈", 3: "🥉"}
+CAT_FA = {"battle": "رنک نبرد", "duel": "رنکینگ دوئل", "rich": "پولدارترین‌ها"}
+CAT_EN = {"battle": "Battle Rank", "duel": "Duels", "rich": "Richest"}
+ABILITY = {  # key -> (fa, en); {} is the value
+    "pierce": ("نفوذ {}٪ از دفاع حریف", "{}% defence pierce"), "opener": ("ضربه‌ی اول {}٪ قوی‌تر", "first hit {}% stronger"),
+    "echo": ("پژواک دمیج {}٪", "{}% damage echo"), "dodge": ("{}٪ شانس جاخالی", "{}% dodge"),
+    "stun_p": ("{}٪ شانس گیج‌کردن حریف", "{}% chance to stun"), "thorns": ("{}٪ بازتاب ضربه", "{}% damage reflected"),
+    "mitigate": ("{}٪ کاهش دمیج دریافتی", "{}% less damage taken"), "lifesteal": ("{}٪ دزدی جان", "{}% life steal"),
+    "turn_heal": ("ترمیم {}٪ جان در هر نوبت", "heal {}% HP each turn"), "open_shield": ("سپر {}٪ جان در شروع نبرد", "{}% HP shield at the start")}
+
+
+def describe(cat, place, lang="fa"):
+    """What the trophy does for this place, in plain words (the numbers are the real ones, scaled by the place)."""
+    t, k, fa = TROPHY[cat], SCALE[int(place)], lang == "fa"
+    p = lambda v: fnum(round(v * k * 100), lang)
+    out = []
+    for key, v in t.get("mult", {}).items():
+        out.append((f"+{p(v)}٪ " + ("دمیج" if key == "dmg" else "دفاع")) if fa else f"+{p(v)}% {'damage' if key == 'dmg' else 'defence'}")
+    if t.get("flat", {}).get("crit"):
+        out.append(f"+{p(t['flat']['crit'])}٪ " + ("شانس کریت" if fa else "crit chance"))
+    if t.get("hp"):
+        out.append(f"+{p(t['hp'])}٪ " + ("جان" if fa else "max HP"))
+    for key, v in t["ex"].items():
+        if key == "low_hp":
+            out.append(f"تا +{p(v[1])}٪ دمیج وقتی جانت کمه" if fa else f"up to +{p(v[1])}% damage when your HP is low")
+        else:
+            out.append(ABILITY[key][0 if fa else 1].format(p(v)))
+    if t.get("revive") and int(place) <= 2:
+        hp = fnum(50 if int(place) == 1 else 35, lang)
+        out.append(f"یک بار احیا با {hp}٪ جان" if fa else f"one revive at {hp}% HP")
+    for key, v in (t.get("bonus") or {}).items():
+        nm = {"coin": ("سکه", "coins"), "xp": ("XP", "XP"), "drop": ("دراپ", "drops")}[key]
+        out.append(f"+{p(v)}٪ " + nm[0 if fa else 1])
+    return "\n".join("• " + x for x in out)
+
+
+def winner_dm(cat, place, season, lang):
+    t = TROPHY[cat]
+    if lang == "fa":
+        return (f"🏆 <b>تبریک! تو {MEDAL[int(place)]} {PLAY_FA[int(place)]} {CAT_FA[cat]} فصل {fnum(season, 'fa')} شدی!</b>\n\n"
+                f"{t['icon']} «{t['fa']}» برای همیشه مال توست.\nقدرتش به‌صورت خودکار توی همه‌ی مبارزه‌هات، روی آرتیفکتت اضافه، فعاله:\n"
+                f"{describe(cat, place, 'fa')}\n\nهر فصل بهترین جایگاهت نگه داشته می‌شه؛ اگه جایگاه بهتری بگیری، قدرتش بیشتر می‌شه.")
+    return (f"🏆 <b>Congratulations! You placed {MEDAL[int(place)]} #{int(place)} in {CAT_EN[cat]} for season {season}!</b>\n\n"
+            f"{t['icon']} {t['en']} is yours forever.\nIts power is always on in your fights, on top of your artifact:\n"
+            f"{describe(cat, place, 'en')}\n\nYour best place each season is kept; a better place makes it stronger.")
+
+
+PLAY_FA = {1: "نفر اول", 2: "نفر دوم", 3: "نفر سوم"}
+
+
+def board_text(winners, season, lang):
+    rows = {}
+    for cat, place, _uid, name in sorted(winners, key=lambda w: (list(TROPHY).index(w[0]), w[1])):
+        rows.setdefault(cat, []).append(f"{MEDAL[int(place)]} {esc(name) or '—'}")
+    head = (f"🏆 <b>برندگان فصل {fnum(season, 'fa')}</b>\n" if lang == "fa" else f"🏆 <b>Season {season} winners</b>\n")
+    body = "\n\n".join(f"{TROPHY[c]['icon']} <b>{TROPHY[c]['fa' if lang == 'fa' else 'en']}</b> ({CAT_FA[c] if lang == 'fa' else CAT_EN[c]})\n" + "\n".join(r) for c, r in rows.items())
+    tail = ("\n\nجایزه‌ها دائمی‌ان و قدرتشون با جایگاه فرق می‌کنه. فصل بعدی نوبت شماست! 🔥" if lang == "fa"
+            else "\n\nThe trophies are permanent and their power depends on the place. Next season it is your turn! 🔥")
+    return head + "\n" + body + tail
+
+
+async def announce_trophies(bot):
+    """Once per season: a private message to every winner (what they got, what it does) and the winners' list to all players."""
+    from aiogram.exceptions import TelegramAPIError, TelegramForbiddenError
+    async for d in col("migrations").find({"_id": {"$regex": "^trophy_"}, "winners.0": {"$exists": True}, "announced": {"$ne": True}}):
+        r = await col("migrations").update_one({"_id": d["_id"], "announced": {"$ne": True}}, {"$set": {"announced": True}})
+        if not r.modified_count:
+            continue
+        season = int(d["_id"].split("_")[1]) + 1
+        winners = []
+        for cat, place, uid, name in d["winners"]:
+            ch = await col("characters").find_one({"user_id": uid}, {"name": 1}) or {}
+            winners.append((cat, place, uid, ch.get("name") or name))
+        langs = {u["telegram_id"]: (u.get("lang") or "fa") async for u in col("users").find({}, {"telegram_id": 1, "lang": 1})}
+
+        async def send(uid, text):
+            try:
+                await bot.send_message(uid, text)
+            except (TelegramAPIError, TelegramForbiddenError):
+                pass
+        for cat, place, uid, _n in winners:
+            await send(uid, winner_dm(cat, place, season, langs.get(uid, "fa")))
+            await asyncio.sleep(0.05)
+        for uid, lang in langs.items():  # everyone (about 20 messages a second, in the background)
+            await send(uid, board_text(winners, season, "fa" if lang == "fa" else "en"))
+            await asyncio.sleep(0.05)
+
+
+async def _announce_safe(bot):
+    try:
+        await announce_trophies(bot)
+    except Exception:
+        logging.getLogger("senka.trophy").exception("trophy announcement failed")
+
+
+
+
+def _install_tick():
+    """The scheduler hands `bot` to tick(); wrap tick so the announcement can use it. Safe to call any time."""
+    try:
+        import scheduler
+    except Exception:
+        return
+    if getattr(scheduler.tick, "_trophy", False):
+        return
+    _tick = scheduler.tick
+
+    async def tick(bot):
+        await _tick(bot)
+        asyncio.ensure_future(_announce_safe(bot))  # background: sending to every player takes a while
+    tick._trophy = True
+    scheduler.tick = tick
+
 _crown = SB.crown_due
 
 
 async def crown_due(now=None):
+    _install_tick()
     res = await _crown(now)
     try:
         await season_maintenance(now)
