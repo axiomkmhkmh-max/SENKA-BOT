@@ -486,7 +486,7 @@ async def c_arts(e: Env):
     await e.say("\n".join(lines))
 
 
-@acmd("give_art", 80, "/give_art <id|@user|reply> <artifact name or id>", "دادن آرتیفکت (مثلاً کیوکا سویگتسو)", "Give a Soul Artifact")
+@acmd("give_art", 60, "/give_art <id|@user|reply> <artifact name or id>", "دادن آرتیفکت (مثلاً کیوکا سویگتسو)", "Give a Soul Artifact")
 async def c_give_art(e: Env):
     tid = await target(e)
     if tid is None:
@@ -509,7 +509,7 @@ async def c_give_art(e: Env):
     await e.say(f"✅ {esc(_aname(aid, e.lang))} → " + await _name(tid) + extra)
 
 
-@acmd("take_art", 80, "/take_art <id|@user|reply>", "گرفتن آرتیفکت (به جهان برمی‌گردد)", "Take a player's artifact (returns to the world)")
+@acmd("take_art", 60, "/take_art <id|@user|reply>", "گرفتن آرتیفکت (به جهان برمی‌گردد)", "Take a player's artifact (returns to the world)")
 async def c_take_art(e: Env):
     tid = await target(e)
     if tid is None:
@@ -526,7 +526,7 @@ async def c_take_art(e: Env):
     await e.say(f"➖ {esc(_aname(aid, e.lang)) if aid in ART_BY_ID else aid} ← " + await _name(tid))
 
 
-@acmd("free_art", 80, "/free_art <artifact name or id>", "آزاد کردن آرتیفکت به جهان", "Send an artifact back to the world")
+@acmd("free_art", 60, "/free_art <artifact name or id>", "آزاد کردن آرتیفکت به جهان", "Send an artifact back to the world")
 async def c_free_art(e: Env):
     aid = await _pick_art(e, e.raw)
     if not aid:
@@ -572,7 +572,7 @@ async def c_clear_hogyoku_yes(e: Env):
                     f"✅ The Hōgyoku was taken from everyone.\n🔮 Orb: {res['flags']} flag(s) cleared\n🧩 Shards: {len(res['shards'])} holder(s)\n⚔️ Open duels closed: {res['duels']}"))
 
 
-@acmd("give_hogyoku", 80, "/give_hogyoku <id|@user|reply>", "دادن هوگیوکو", "Give the Hōgyoku")
+@acmd("give_hogyoku", 60, "/give_hogyoku <id|@user|reply>", "دادن هوگیوکو", "Give the Hōgyoku")
 async def c_give_hogyoku(e: Env):
     tid = await target(e)
     if tid is None:
@@ -949,16 +949,16 @@ async def gifts_panel(ctx, arg):
         out = await _user_card(ctx, tid)
         out.alert = _T(ctx, "انجام شد ✅", "Done ✅")
         return out
-    if op == "pa" and lvl >= 80:
+    if op == "pa" and lvl >= 60:
         items = [(f"{a['icon']} {a['name_fa' if ctx.lang == 'fa' else 'name_en']}"[:30], "adg", f"ga.{tid}.{i}") for i, a in enumerate(ARTIFACTS)]
         rows = chunk(items, 2) + [nav(ctx, ("adp", str(tid)))]
         return Out(head(ctx, "ttl_adm") + _T(ctx, "کدام آرتیفکت داده شود؟", "Which artifact?"), rows)
-    if op == "ga" and lvl >= 80 and len(parts) == 2 and parts[1].isdigit() and int(parts[1]) < len(ARTIFACTS):
+    if op == "ga" and lvl >= 60 and len(parts) == 2 and parts[1].isdigit() and int(parts[1]) < len(ARTIFACTS):
         a = ARTIFACTS[int(parts[1])]
         return Out(head(ctx, "ttl_adm") + _T(ctx, f"{a['icon']} «{esc(a['name_fa'])}» به <code>{tid}</code> داده شود؟\n(اگر کسی دارد، از او گرفته می‌شود؛ آرتیفکت فعلی گیرنده آزاد می‌شود.)",
                                               f"Give {a['icon']} {esc(a['name_en'])} to <code>{tid}</code>?\n(If someone holds it, it is taken from them; the receiver's current artifact is freed.)"),
                    [[(_T(ctx, "✅ بله", "✅ Yes"), "adg", f"gy.{tid}.{parts[1]}"), (_T(ctx, "❌ نه", "❌ No"), "adp", str(tid))]])
-    if op == "gy" and lvl >= 80 and len(parts) == 2 and parts[1].isdigit() and int(parts[1]) < len(ARTIFACTS):
+    if op == "gy" and lvl >= 60 and len(parts) == 2 and parts[1].isdigit() and int(parts[1]) < len(ARTIFACTS):
         aid = ARTIFACTS[int(parts[1])]["_id"]
         st, prev = await artifact_give(aid, tid, replace=True)
         if st == "ok":
@@ -969,10 +969,10 @@ async def gifts_panel(ctx, arg):
         out = await _user_card(ctx, tid)
         out.alert = _T(ctx, "انجام شد ✅", "Done ✅") if st in ("ok", "already") else _T(ctx, "ناموفق: ", "Failed: ") + st
         return out
-    if op == "hq" and lvl >= 80:
+    if op == "hq" and lvl >= 60:
         return Out(head(ctx, "ttl_adm") + _T(ctx, f"🔮 هوگیوکو به <code>{tid}</code> داده شود؟", f"🔮 Give the Hōgyoku to <code>{tid}</code>?"),
                    [[(_T(ctx, "✅ بله", "✅ Yes"), "adg", f"hy.{tid}"), (_T(ctx, "❌ نه", "❌ No"), "adp", str(tid))]])
-    if op == "hy" and lvl >= 80:
+    if op == "hy" and lvl >= 60:
         st, old = await hogyoku_give(tid)
         if st == "ok":
             await alog(ctx.uid, "give_hogyoku", tid, {"from": old}, None, "panel")
