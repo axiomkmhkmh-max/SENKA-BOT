@@ -10,8 +10,9 @@ What it does
     bigger pool means the cap is bigger in raw numbers and a strong build is no longer clipped by it. Heals, shields, DoT and
     regen are measured on the old pool (engine._hb divides by fighter['hpk']), so they stay the same in raw numbers.
   * Wild enemies, dungeon foes and bosses built by service_combat.make_enemy get PVE_HP_K x HP. Their damage is untouched.
-  * Part 2 (revive chance, Gotei and Division missions, Level Dungeon, craft info) is dec12b_patch.py and part 3 (lite dungeon keys)
-    is dec12c_patch.py; both are installed at the end.
+  * Part 2 (revive chance, Gotei and Division missions, Level Dungeon, craft info) is dec12b_patch.py, the Dec 13 content pack
+    (new dungeons, items, events) is dec13_patch.py and part 3 (lite dungeon keys) is dec12c_patch.py; all are installed at the end.
+    The order matters: the content pack comes before the lite keys, so its dungeons get lite keys too.
 
 Tune DUEL_HP_K and PVE_HP_K below. One knob each.
 """
@@ -87,7 +88,7 @@ def install() -> bool:
     SC.make_enemy = make_enemy
     _installed = True
     log.info("dec12 hooks installed: ranked duel HP x%s, PvE HP x%s", DUEL_HP_K, PVE_HP_K)
-    for modname in ("dec12b_patch", "dec12c_patch"):  # parts 2 and 3: each piece is isolated, one failure keeps only that piece on the old behaviour
+    for modname in ("dec12b_patch", "dec13_patch", "dec12c_patch"):  # each piece is isolated, one failure keeps only that piece on the old behaviour
         try:
             __import__(modname).install()
         except Exception:
