@@ -7,6 +7,9 @@
     piece in the catalogue, and the Ice relic artifact when the admin holds no other artifact) and the weaker Rangiku Matsumoto and
     Urahara sets, then sends a private message to the admin and the owner. A marker in `migrations` makes it one-time; if the admin
     has no character yet the marker is not written and the next start tries again.
+  * _move_toshiro_to_owner(bot): one-time fix (marker dec14_toshiro_to_owner_v2). The first gift put every item on the admin; the Toshiro
+    (Hitsugaya) items were meant for the owner. After the first gift is done, the next start takes those items off the admin and gives them
+    to the owner; Rangiku and Urahara stay with the admin.
 
 Who gets the gift: ADMIN_GIFT_ID / OWNER_NOTIFY_ID below (override with the env vars DEC14_ADMIN_ID / DEC14_OWNER_ID).
 """
@@ -20,6 +23,7 @@ log = logging.getLogger("senka.dec14")
 ADMIN_GIFT_ID = int(os.getenv("DEC14_ADMIN_ID", "8268866362"))
 OWNER_NOTIFY_ID = int(os.getenv("DEC14_OWNER_ID", "8766176697"))
 MARKER = "dec14_admin_gifts_v1"
+MARKER_FIX = "dec14_toshiro_to_owner_v2"
 _TOSHIRO_NAME = re.compile(r"hitsugaya|hy[oō]rinmaru|t[oō]sh[iī]r[oō]", re.I)
 _TOSHIRO_CATS = ("accessory", "relic", "charm", "potion", "cosmetic", "book", "armor")
 
@@ -194,6 +198,61 @@ def _split(text: str, limit: int = 3800) -> list:
     return out
 
 
+async def _move_toshiro_to_owner(bot) -> dict:
+    """One-time fix: the Toshiro (Hitsugaya) items go from the admin to the owner; Rangiku and Urahara stay with the admin.
+    Runs only after the first gift is done, once (marker MARKER_FIX). Always returns a dict with done/skipped so callers keep working."""
+    skipped = {"done": True, "skipped": True}
+    try:
+        from database import col
+        from service_economy import inv_add, inv_remove
+        from service_player import get_char
+
+        first = await col("migrations").find_one({"_id": MARKER})
+        if not first or first.get("state") != "done":
+            return skipped
+        if await col("migrations").find_one({"_id": MARKER_FIX}):
+            return skipped
+        if not await get_char(OWNER_NOTIFY_ID):
+            log.warning("dec14: owner %s has no character yet; the Toshiro items wait for the next start", OWNER_NOTIFY_ID)
+            return skipped
+        # claim first so two instances starting together never move the items twice
+        claim = await col("migrations").update_one({"_id": MARKER_FIX}, {"$setOnInsert": {"state": "running", "at": int(time.time())}}, upsert=True)
+        if not claim.upserted_id:
+            return skipped
+        try:
+            plan = gift_plan()
+            ids = list(dict.fromkeys([i for _, rows in plan["toshiro"] for i in rows] + plan["old_toshiro"]))
+            not_taken = []
+            for iid in ids:
+                if not await inv_remove(ADMIN_GIFT_ID, iid, 1):
+                    not_taken.append(iid)  # the admin no longer has it (sold, equipped, ...): the owner still gets it
+                await inv_add(OWNER_NOTIFY_ID, iid, 1, force=True, keep=True)
+            tos = "\n\n".join(f"❄️ <b>{name}</b>\n{_lines(rows)}" for name, rows in plan["toshiro"])
+            old = f"\n\n🧊 <b>آیتم‌های قدیمیِ هیتسوگایا</b>\n{_lines(plan['old_toshiro'])}" if plan["old_toshiro"] else ""
+            miss = f"\n\n⚠️ این آیتم‌ها در کوله‌ی ادمین پیدا نشد و فقط به تو داده شد:\n{_lines(not_taken)}" if not_taken else ""
+            owner_msg = (f"🎁 <b>آیتم‌های توشیرو برای تو!</b>\n\n{len(ids)} آیتم به کوله‌ات اضافه شد "
+                         f"و از ادمین (<code>{ADMIN_GIFT_ID}</code>) گرفته شد:\n\n{tos}{old}{miss}\n\nاز بخش کوله‌پشتی استفاده‌شان کن.")
+            admin_msg = (f"🔧 <b>اصلاح هدیه</b>\n\nآیتم‌های توشیرو (هیتسوگایا) از کوله‌ات برداشته شد و به مالک رسید.\n"
+                         f"ست رانگیکو ماتسوموتو و ست کیسوکه اوراهارا همچنان مال توست.")
+            sent_owner = await _send(bot, OWNER_NOTIFY_ID, owner_msg)
+            sent_admin = await _send(bot, ADMIN_GIFT_ID, admin_msg)
+            await col("migrations").update_one({"_id": MARKER_FIX}, {"$set": {"state": "done", "items": len(ids), "not_taken": len(not_taken),
+                                                                              "sent_owner": sent_owner, "sent_admin": sent_admin, "done_at": int(time.time())}})
+            try:
+                from service_log import log_event
+                log_event("admin", ADMIN_GIFT_ID, f"اصلاح هدیه: {len(ids)} آیتم توشیرو از ادمین به مالک منتقل شد")
+            except Exception:
+                pass
+            return {"done": True, "skipped": True, "moved": len(ids), "not_taken": len(not_taken)}
+        except Exception:
+            log.exception("dec14: Toshiro fix failed; it will retry on next start")
+            await col("migrations").delete_one({"_id": MARKER_FIX, "state": "running"})
+            return skipped
+    except Exception:
+        log.exception("dec14: Toshiro fix could not run")
+        return skipped
+
+
 async def grant_gifts(bot) -> dict:
     """One-time gift to the admin + a private message to the admin and the owner. Safe to call on every start."""
     from database import col
@@ -201,7 +260,7 @@ async def grant_gifts(bot) -> dict:
     from service_player import get_char
 
     if await col("migrations").find_one({"_id": MARKER}):
-        return {"done": True, "skipped": True}
+        return await _move_toshiro_to_owner(bot)
     ch = await get_char(ADMIN_GIFT_ID)
     if not ch:
         log.warning("dec14: admin %s has no character yet; the gift waits for the next start", ADMIN_GIFT_ID)
