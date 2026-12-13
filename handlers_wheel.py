@@ -1,4 +1,4 @@
-"""Gotei wheels (گردونه‌ها): category list (`whl`), one wheel page (`whw`), odds (`whx`), spin (`whs`).
+"""Gotei wheels (گردونه‌ها): category list (`whl`), one wheel page (`whw`), odds (`whx`), spin (`whs`), ten spins (`wsx`).
 
 Rules live in data_wheels (pure) and service_wheels (DB). This module only draws.
 The prize is decided by service_wheels BEFORE the animation starts, so a failed frame edit
@@ -11,7 +11,7 @@ import random
 from aiogram.exceptions import TelegramBadRequest, TelegramRetryAfter
 
 from config import settings
-from data_wheels import CATEGORIES, RARITY_ICON, can_spin, min_level, odds_table, wheel_by_id, wheels_in
+from data_wheels import CATEGORIES, RARITY_ICON, can_spin, min_level, odds_table, spin_cost, wheel_by_id, wheels_in
 from fmt import nm
 from i18n import esc, fnum
 from service_wheels import spin, wallet, wheel_info
@@ -22,6 +22,7 @@ log = logging.getLogger("senka.wheel")
 FRAME_DELAYS = (0.35, 0.4, 0.5, 0.65)  # pause after each animation frame; the wheel slows down
 GROUP_FRAME_DELAYS = (0.9, 1.1)  # groups have a much stricter edit limit: fewer, slower frames
 ICONS = list(RARITY_ICON.values())
+MULTI = 10  # spins in one tap of the multi-spin button
 
 
 def T(ctx, fa, en):
@@ -47,6 +48,18 @@ def _name(ctx, w: dict) -> str:
 def _cat_name(ctx, cat: str) -> str:
     fa, en, _ = CATEGORIES[cat]
     return fa if ctx.lang == "fa" else en
+
+
+def _spin_error(ctx, status: str) -> str:
+    msgs = {
+        "off": T(ctx, "⏸ گردونه‌ها موقتاً خاموش‌اند.", "⏸ Wheels are temporarily off."),
+        "bad": T(ctx, "⚠️ گردونه پیدا نشد.", "⚠️ Wheel not found."),
+        "locked": T(ctx, "🔒 این گردونه فقط برای مالک است.", "🔒 This wheel is owner-only."),
+        "wait": T(ctx, "⏳ یک لحظه صبر کن.", "⏳ One moment."),
+        "funds": T(ctx, "🔮 هسته‌ی روح کافی نداری.", "🔮 Not enough Soul Cores."),
+        "lowlvl": T(ctx, "🔒 این گردونه از سطح ۱۵۰ به بالا باز می‌شه.", "🔒 This wheel opens at level 150."),
+    }
+    return msgs.get(status, T(ctx, "⚠️ نشد. دوباره تلاش کن.", "⚠️ Failed. Try again."))
 
 
 # ---------------------------------------------------------------------------------------------
@@ -87,6 +100,14 @@ async def wheels_category(ctx, arg):
     return Out(_title(_cat_name(ctx, arg)) + T(ctx, "یک گردونه را انتخاب کن:", "Pick a wheel:"), rows)
 
 
+def _multi_label(ctx, wid: str, info: dict) -> str:
+    """Button text of the multi-spin: the free daily spins come first, the rest is priced by the tiers (a skin discount may lower it)."""
+    costs = [spin_cost(wid, int(info["done"]) + i + 1) for i in range(MULTI)]
+    total = sum(costs[int(info["free_left"]):])
+    tag = T(ctx, "🎁 رایگان", "🎁 Free") if total <= 0 else f"≈{fnum(total, ctx.lang)} 🔮"
+    return f"🎡 {T(ctx, f'{MULTI} چرخش', f'{MULTI} spins')} ({tag})"
+
+
 @action("whw")
 async def wheel_page(ctx, arg):
     w = wheel_by_id(arg)
@@ -115,6 +136,7 @@ async def wheel_page(ctx, arg):
     if not locked:
         tag = T(ctx, "🎁 رایگان", "🎁 Free") if info["free_left"] else f"{fnum(info['next_cost'], L)} 🔮"
         rows.append([(f"🎡 {T(ctx, 'چرخش', 'Spin')} ({tag})", "whs", arg)])
+        rows.append([(_multi_label(ctx, arg, info), "wsx", arg)])
     rows.append([(T(ctx, "📊 جدول شانس", "📊 Odds"), "whx", arg)])
     rows.append(nav(ctx, ("whc", w["cat"])))
     return Out(_title() + "\n".join(lines), rows)
@@ -237,15 +259,7 @@ def _safe_reward_lines(ctx, res: dict) -> str:
 async def wheel_spin_cb(ctx, arg):
     status, res = await spin(ctx.uid, arg, settings.owner_id)
     if status != "ok":
-        msgs = {
-            "off": T(ctx, "⏸ گردونه‌ها موقتاً خاموش‌اند.", "⏸ Wheels are temporarily off."),
-            "bad": T(ctx, "⚠️ گردونه پیدا نشد.", "⚠️ Wheel not found."),
-            "locked": T(ctx, "🔒 این گردونه فقط برای مالک است.", "🔒 This wheel is owner-only."),
-            "wait": T(ctx, "⏳ یک لحظه صبر کن.", "⏳ One moment."),
-            "funds": T(ctx, "🔮 هسته‌ی روح کافی نداری.", "🔮 Not enough Soul Cores."),
-            "lowlvl": T(ctx, "🔒 این گردونه از سطح ۱۵۰ به بالا باز می‌شه.", "🔒 This wheel opens at level 150."),
-        }
-        return Out(alert=msgs.get(status, T(ctx, "⚠️ نشد. دوباره تلاش کن.", "⚠️ Failed. Try again.")))
+        return Out(alert=_spin_error(ctx, status))
 
     # the result is already paid and granted: from here on it is only drawing
     w = wheel_by_id(arg)
@@ -274,9 +288,108 @@ async def wheel_spin_cb(ctx, arg):
             + f"\n\n🔮 {T(ctx, 'هسته‌ی روح باقی‌مانده', 'Soul Cores left')}: <b>{fnum(res['cores_left'], L)}</b>")
     rows = []
     if can_spin(arg, ctx.uid, settings.owner_id):
-        rows.append([(f"🎡 {T(ctx, 'دوباره', 'Again')}", "whs", arg)])
+        rows.append([(f"🎡 {T(ctx, 'دوباره', 'Again')}", "whs", arg), (f"🎡 ×{MULTI}", "wsx", arg)])
     rows.append(nav(ctx, ("whw", arg)))
     if ctx.cb is not None and ctx.message is not None:
         await _deliver_result(ctx, text, rows)
         return Out()  # already on screen; an empty Out only acknowledges the callback
+    return Out(text, rows)
+
+
+def _multi_summary(ctx, w: dict, results: list, stop: str) -> str:
+    """One message for a whole multi-spin: a line per spin, then the totals. Every spin is already paid and granted."""
+    L = ctx.lang
+    lines = []
+    coins = xp = cores = spent = free_n = 0
+    items: dict = {}
+    not_in_bag = 0
+    extras = []
+    for i, r in enumerate(results, 1):
+        nm_ = esc(r["fa"] if L == "fa" else r["en"])
+        lines.append(f"{i}. {r['rarity_icon']} {r['icon']} {nm_}" + (" 🎁" if r["free"] else ""))
+        coins += int(r["coins"] or 0)
+        xp += int(r["xp"] or 0)
+        cores += int(r["cores_won"] or 0)
+        spent += int(r["cost"] or 0)
+        free_n += 1 if r["free"] else 0
+        if r["item"]:
+            items[r["item"]] = items.get(r["item"], 0) + 1
+            if not r.get("in_bag"):
+                not_in_bag += 1
+        b = r.get("bonus")
+        try:
+            if b and b["kind"] == "skin":
+                from data_skins import skin_by_id
+                sk = skin_by_id(b["skin"])
+                sname = sk["fa"] if L == "fa" else sk["en"]
+                extras.append(f"🎭 {sk['icon']} <b>{esc(sname)}</b> " + ("✅" if b["status"] == "new" else f"🔁 +{fnum(b['coins'], L)} 🪙"))
+            elif b and b["kind"] == "katana":
+                extras.append(T(ctx, "🗡️ <b>کاتانا ارتقا گرفت!</b>", "🗡️ <b>Katana boost!</b>"))
+            elif b and b["kind"] == "katana_relic":
+                extras.append("🗡️ " + nm(b["item"], L))
+        except Exception:
+            log.exception("wheel multi bonus line failed")
+    tot = []
+    if coins:
+        tot.append(f"🪙 +{fnum(coins, L)}")
+    if xp:
+        tot.append(f"✨ +{fnum(xp, L)} XP")
+    if cores:
+        tot.append(f"🔮 +{cores} {T(ctx, 'هسته‌ی روح', 'Soul Core')}")
+    for iid, n in items.items():
+        tot.append(f"🎁 {nm(iid, L)}" + (f" ×{n}" if n > 1 else ""))
+    if not_in_bag:
+        tot.append(T(ctx, "⚠️ بعضی جایزه‌ها به کوله نرسید؛ به ادمین خبر بده", "⚠️ some prizes did not reach the bag; tell an admin"))
+    big = any(r["rarity"] in ("Legendary", "Mythic", "Legacy") for r in results)
+    out = [_title() + f"{w['icon']} <b>{esc(_name(ctx, w))}</b> · ×{fnum(len(results), L)}",
+           f"🔮 -{fnum(spent, L)}" + (f" · 🎁 ×{fnum(free_n, L)} {T(ctx, 'رایگان', 'free')}" if free_n else ""), SEP]
+    out += lines
+    out += [SEP] + (tot or ["—"]) + extras
+    if big:
+        out.append(f"\n✨ {T(ctx, 'جایزه‌ی بزرگ!', 'Big win!')}")
+    if stop:
+        out.append("\n" + stop)
+    out.append(f"\n🔮 {T(ctx, 'هسته‌ی روح باقی‌مانده', 'Soul Cores left')}: <b>{fnum(results[-1]['cores_left'], L)}</b>")
+    return "\n".join(out)
+
+
+@action("wsx")
+async def wheel_spin_multi_cb(ctx, arg):
+    """Ten normal spins in a row: same price tiers, free daily spins first, pity per spin. Only the first spin takes the 2 s tap
+    cooldown, so a double tap cannot start two batches; it stops at the first failure (usually not enough Soul Cores)."""
+    w = wheel_by_id(arg)
+    if w is None:
+        return Out(alert=T(ctx, "⚠️ گردونه پیدا نشد.", "⚠️ Wheel not found."))
+    results, status = [], "ok"
+    for i in range(MULTI):
+        status, res = await spin(ctx.uid, arg, settings.owner_id, cooldown=(i == 0))
+        if status != "ok":
+            break
+        results.append(res)
+    if not results:
+        return Out(alert=_spin_error(ctx, status))
+    stop = ""
+    if len(results) < MULTI:
+        stop = T(ctx, f"⏹ بعد از {fnum(len(results), ctx.lang)} چرخش متوقف شد: ", f"⏹ Stopped after {fnum(len(results), ctx.lang)} spins: ") + _spin_error(ctx, status)
+    if ctx.cb is not None and ctx.message is not None:
+        try:
+            await ctx.cb.answer()
+        except Exception:
+            pass
+        head = f"⚔️ <b>𝖲𝖤𝖭𝖪𝖠</b> | <b>{esc(_name(ctx, w))}</b>\n{SEP}\n"
+        frame = " ".join(random.choice(ICONS) for _ in range(5))
+        await _show(ctx, head + T(ctx, "🎡 در حال چرخش...", "🎡 Spinning...") + f"\n\n{frame}")
+        await asyncio.sleep(0.5)
+    try:
+        text = _multi_summary(ctx, w, results, stop)
+    except Exception:
+        log.exception("wheel multi summary failed")
+        text = _title() + T(ctx, f"🎡 {len(results)} چرخش انجام شد و جایزه‌ها به حسابت اضافه شد.", f"🎡 {len(results)} spins done; the prizes are on your account.")
+    rows = []
+    if can_spin(arg, ctx.uid, settings.owner_id):
+        rows.append([(f"🎡 ×{MULTI}", "wsx", arg), (f"🎡 {T(ctx, 'یکی', 'One')}", "whs", arg)])
+    rows.append(nav(ctx, ("whw", arg)))
+    if ctx.cb is not None and ctx.message is not None:
+        await _deliver_result(ctx, text, rows)
+        return Out()
     return Out(text, rows)

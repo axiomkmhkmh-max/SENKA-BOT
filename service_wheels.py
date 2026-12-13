@@ -100,8 +100,9 @@ async def wheel_info(uid: int, wid: str) -> dict:
     }
 
 
-async def spin(uid: int, wid: str, owner_id: int):
-    """Returns (status, result). status: ok | off | bad | locked | wait | funds."""
+async def spin(uid: int, wid: str, owner_id: int, cooldown: bool = True):
+    """Returns (status, result). status: ok | off | bad | locked | wait | funds.
+    cooldown=False skips the 2 second tap cooldown: only the 10-spin button uses it, for spins 2 to 10 (the first one still takes it)."""
     st = await game_settings()
     if not st["wheel2_enabled"]:
         return "off", None
@@ -114,7 +115,7 @@ async def spin(uid: int, wid: str, owner_id: int):
         ch0 = await get_char(uid)
         if int((ch0 or {}).get("level", 1)) < need:
             return "lowlvl", None
-    if await try_cooldown(f"wheel2:cd:{uid}", 2):
+    if cooldown and await try_cooldown(f"wheel2:cd:{uid}", 2):
         return "wait", None
 
     # 1) count this spin atomically; the count is what sets the price tier
