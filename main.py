@@ -184,6 +184,11 @@ async def main():
     import service_abilities
     ab_task = asyncio.create_task(service_abilities.notify(bot, stop))  # "the ability panel is open" notice (Nov 21)
     try:
+        import dec14_patch
+        gift_task = asyncio.create_task(dec14_patch.grant_gifts(bot))  # Dec 14: one-time Hitsugaya / Rangiku / Urahara sets for the admin + notice to admin and owner
+    except Exception:
+        log.exception("dec14 gift task could not start")
+    try:
         # Telegram sometimes answers 502 Bad Gateway for a few seconds; retry instead of crashing the whole container
         for attempt in range(1, 7):
             try:

@@ -88,7 +88,7 @@ def install() -> bool:
     SC.make_enemy = make_enemy
     _installed = True
     log.info("dec12 hooks installed: ranked duel HP x%s, PvE HP x%s", DUEL_HP_K, PVE_HP_K)
-    for modname in ("dec12b_patch", "dec13_patch", "dec12c_patch"):  # each piece is isolated, one failure keeps only that piece on the old behaviour
+    for modname in ("dec12b_patch", "dec13_patch", "dec14_patch", "dec12c_patch"):  # each piece is isolated, one failure keeps only that piece on the old behaviour
         try:
             __import__(modname).install()
         except Exception:
