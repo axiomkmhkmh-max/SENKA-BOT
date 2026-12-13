@@ -109,6 +109,8 @@ def _install_pager():
         def __setitem__(self, code, fn):
             if code == "dgn" and not getattr(fn, "_dec15", False):
                 fn = _paged(fn)
+            from dungeon_fix import wrap  # stuck-dungeon recovery on 'ba' and 'dgs'
+            fn = wrap(code, fn)
             super().__setitem__(code, fn)
 
     old = ui.REGISTRY
