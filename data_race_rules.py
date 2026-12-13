@@ -3,6 +3,7 @@
 Only player-facing restrictions live here. Wild enemies keep their own behaviour (they are built elsewhere).
 Keys are engine action codes; a missing key means every race may use it.
 """
+from data_bleachfx import RACE_KILLER
 
 SHINIGAMI_LIKE = ("shinigami", "visored")
 
@@ -58,13 +59,36 @@ RACE_CONTEXT_DMG = {  # Dec 3: pvp column re-tuned again with balance_sim (it ha
 }
 
 
+# ---- Anime ranking (PvP only): a power factor per race plus race-vs-race counters ----------------------------
+# Design values, not yet verified with balance_sim. PvE keeps the Dec 13 tuning above.
+RACE_RANK_POWER = {"visored": 1.06, "shinigami": 1.05, "quincy": 1.05, "arrancar": 1.03,
+                   "fullbringer": 1.00, "hollow": 0.98, "human": 0.96}
+
+# attacker -> {defender: damage multiplier}. In PvP this replaces data_bleachfx.RACE_KILLER (no double stacking).
+RACE_COUNTERS = {
+    "quincy": {"hollow": 1.12, "arrancar": 1.10, "shinigami": 1.06},
+    "hollow": {"quincy": 1.12, "human": 1.08, "fullbringer": 1.08, "shinigami": 1.05, "visored": 1.08},
+    "arrancar": {"quincy": 1.10},
+    "shinigami": {"hollow": 1.10, "arrancar": 1.06},
+    "fullbringer": {"shinigami": 1.14, "visored": 1.10, "quincy": 1.06},
+    "human": {"quincy": 1.05, "hollow": 1.12, "arrancar": 1.10, "visored": 1.08},
+}
+
+
+class _Context(str):
+    """A fight context that also remembers the defender's race (used by the PvP counters)."""
+    foe_race = None
+
+
 FIGHT_CONTEXTS = ("hollow", "boss", "pve", "world_boss")
 
 
 def fight_context(state: dict, dfn: dict):
     """Which fight type this hit belongs to: 'pvp', 'hollow', 'boss', 'pve' (wild), 'world_boss', or None."""
     if state.get("pvp"):
-        return "pvp"
+        ctx = _Context("pvp")
+        ctx.foe_race = dfn.get("race")
+        return ctx
     foe = dfn.get("foe")
     return foe if foe in FIGHT_CONTEXTS else None
 
@@ -73,7 +97,16 @@ def ctx_dmg_mult(att_race, context) -> float:
     """Fight-type damage multiplier for an attacker race (1.0 when there is no context or no entry)."""
     if context is None:
         return 1.0
-    return float(RACE_CONTEXT_DMG.get(att_race, {}).get(context, 1.0))
+    mult = float(RACE_CONTEXT_DMG.get(att_race, {}).get(context, 1.0))
+    if context != "pvp":
+        return mult
+    mult *= RACE_RANK_POWER.get(att_race, 1.0)
+    foe_race = getattr(context, "foe_race", None)
+    if foe_race:
+        # engine multiplies RACE_KILLER separately, so divide it out here
+        killer = RACE_KILLER.get(att_race, {}).get(foe_race, 1.0)
+        mult *= RACE_COUNTERS.get(att_race, {}).get(foe_race, 1.0) / killer
+    return mult
 
 
 # ---- General skills: one shared list any race can equip (profile switch). Race is a bonus, not a gate. ----------
