@@ -132,6 +132,14 @@ async def main():
     from service_joingate import log_config_warnings
     log_config_warnings()
     await connect_db()
+    import service_admin_gift
+    try:
+        import data_mega_pack
+        data_mega_pack.install()  # 30 dungeons, 40 events, 150 items; must run before the handlers are imported
+        service_admin_gift.register_items()
+        service_admin_gift.allow_admin_blade()
+    except Exception:
+        log.exception("mega pack failed to load")
     await seed()
     try:
         import dec12_patch
@@ -167,6 +175,7 @@ async def main():
     from handlers_miniapp import router as miniapp_router  # /app: opens the Mini App (must come before the text router)
     import handlers_final_judgment  # noqa: F401  (The Final Judgment solo gauntlet)  (/groups: links of the groups the bot is in + join/leave tracking)
     import scheduler
+    service_admin_gift.protect_from_purge()
     dp = Dispatcher()
     dp.include_router(admin_cmd_router)
     dp.include_router(miniapp_router)
@@ -183,6 +192,7 @@ async def main():
     rs_task = asyncio.create_task(notify_respec(bot, stop))  # "your stat points came back" notice
     import service_abilities
     ab_task = asyncio.create_task(service_abilities.notify(bot, stop))  # "the ability panel is open" notice (Nov 21)
+    gift_task = asyncio.create_task(service_admin_gift.run(bot, stop))  # one-time admin gift + messages
     try:
         # Telegram sometimes answers 502 Bad Gateway for a few seconds; retry instead of crashing the whole container
         for attempt in range(1, 7):
@@ -202,7 +212,7 @@ async def main():
         await dp.start_polling(bot, allowed_updates=["message", "callback_query", "my_chat_member"], handle_signals=True)
     finally:
         stop.set()
-        await asyncio.gather(task, log_task, notify_task, rw_task, rs_task, ab_task, return_exceptions=True)
+        await asyncio.gather(task, log_task, notify_task, rw_task, rs_task, ab_task, gift_task, return_exceptions=True)
         await bot.session.close()
         await runner.cleanup()
         await close_db()
