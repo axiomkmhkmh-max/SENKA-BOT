@@ -36,6 +36,7 @@ async def tick(bot):
         await tournament_tick(bot)
     except Exception:
         log.exception("tournament tick failed")
+    _bg_task(dec16_patch.art_tick(bot))  # a Soul Artifact in every group every 6 hours
     await settle_listings()
     await expire_bounties()
     await art_settle()
@@ -191,3 +192,12 @@ async def run(bot, stop: asyncio.Event):
             await asyncio.wait_for(stop.wait(), timeout=15)
         except asyncio.TimeoutError:
             pass
+
+
+# Dec 16 fixes (forge / temper / item panels, 6h artifact): installed once every handler above is imported
+import dec16_patch  # noqa: E402
+
+try:
+    dec16_patch.install()
+except Exception:
+    log.exception("dec16 fixes failed; the bot runs without them")
