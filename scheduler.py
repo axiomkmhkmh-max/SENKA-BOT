@@ -136,12 +136,15 @@ async def tick(bot):
     except Exception:
         log.exception("viral systems tick failed")
     # ---- casino jackpot (hourly draw) and bank daily tick (every 10 minutes, batches) ----
+    # try_cooldown returns 0 when it just armed the cooldown and the remaining seconds while it is still running, so
+    # `not await try_cooldown(...)` means "it is time". (Dec 14 audit: both lines used to read `if await ...`, which ran the
+    # jackpot draw and the bank tick on every 15 second tick instead of hourly / every 10 minutes.)
     try:
-        if await try_cooldown("casino_jackpot", 3600):
+        if not await try_cooldown("casino_jackpot", 3600):
             win = await service_casino.jackpot_draw()
             if win:
                 log.info("jackpot won by %s for %s", win["uid"], win["prize"])
-        if await try_cooldown("bank_tick", 600):
+        if not await try_cooldown("bank_tick", 600):
             await service_bank.tick_all()
         await handlers_hunt.group_tick(bot)
     except Exception:

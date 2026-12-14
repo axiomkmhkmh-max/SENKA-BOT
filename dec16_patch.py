@@ -195,6 +195,9 @@ def _wrap_stay(orig):
 
 # ---- a Soul Artifact in every group, every 6 hours -----------------------------------------------
 async def art_tick(bot):
+    """Runs from the scheduler (every 5 minutes through its own cooldown). Dec 14 audit: it now logs one line per run that had
+    due groups (how many groups, how many were due, how many got an artifact, how many found none free), so a silent run is visible
+    in the Railway log. The usual silent cause is `no_free_artifact`: every artifact copy is held or already on another drop."""
     try:
         from database import col, game_settings, try_cooldown
         from handlers_drops import send_drop
@@ -206,26 +209,37 @@ async def art_tick(bot):
         st = await game_settings()
         period = int(float(st.get("drop_art_pity_hours", 6)) * 3600)
         if not st["drop_enabled"] or period <= 0:
+            log.info("6h artifact tick skipped: drop_enabled=%s period=%s", st.get("drop_enabled"), period)
             return
-        for g in await broadcast_groups(1000):
+        groups = await broadcast_groups(1000)
+        due = made = none_free = send_failed = 0
+        for g in groups:
             cid = g["chat_id"]
             gd = await group_doc(cid)
             if gd.get("drops_off") or time.time() - gd.get("last_art_drop", 0) < period:
                 continue
+            due += 1
             if await try_cooldown(f"artforce:{cid}", 900):
                 continue
             doc = await drop_create(cid, kind="art")
             if not doc:  # every artifact copy is taken right now
+                none_free += 1
                 continue
             doc["end_at"] = doc["created_at"] + ART_TTL
             await col("drops").update_one({"_id": doc["_id"]}, {"$set": {"end_at": doc["end_at"]}})
-            await send_drop(bot, cid, doc)
+            if await send_drop(bot, cid, doc):
+                made += 1
+            else:
+                send_failed += 1
             await bulk_slot()
+        if due or not groups:
+            log.info("6h artifact tick: groups=%s due=%s posted=%s no_free_artifact=%s send_failed=%s", len(groups), due, made, none_free, send_failed)
     except Exception:
         log.exception("6h artifact tick failed")
 
 
 def install():
+    """Every replacement is installed on its own, so one missing registry code can no longer switch the whole pack off."""
     global _installed
     if _installed:
         return
@@ -233,11 +247,21 @@ def install():
     import handlers_world  # noqa: F401
     import ui
     reg = ui.REGISTRY
-    reg["frg"] = _wrap_forge(reg["frg"])
-    reg["crv"] = temper_view
-    reg["crt"] = temper_do
-    reg["iv"] = _wrap_view(reg["iv"])
+    done, failed = [], []
+
+    def put(code, fn=None, wrap=None):
+        try:
+            reg[code] = wrap(reg[code]) if wrap else fn
+            done.append(code)
+        except Exception:
+            failed.append(code)
+            log.exception("dec16: could not install %s", code)
+
+    put("frg", wrap=_wrap_forge)
+    put("crv", fn=temper_view)
+    put("crt", fn=temper_do)
+    put("iv", wrap=_wrap_view)
     for code in ("us", "eq", "sl"):
-        reg[code] = _wrap_stay(reg[code])
+        put(code, wrap=_wrap_stay)
     _installed = True
-    log.info("dec16 fixes installed")
+    log.info("dec16 fixes installed: %s%s", ",".join(done), (" | FAILED: " + ",".join(failed)) if failed else "")
