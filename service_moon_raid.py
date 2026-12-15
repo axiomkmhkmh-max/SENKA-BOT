@@ -165,7 +165,10 @@ async def act(uid: int, kind: str, rng=random):
         return ("cd", fresh or doc, {"wait": 1}) if fresh else ("gone", doc, {})
     info = {"dmg": dmg, "retal": retal, "cap": cap, "mine": mine + dmg, "live": live}
     if after["hp"] <= 0:
-        killed = await col("moon_raids").find_one_and_update({"_id": doc["_id"], "status": "active"}, {"$set": {"status": "dead", "dead_at": now, "killer": uid}},
+        # announced=True while the payout runs: a raid is created with announced=False, so without this the scheduler tick could
+        # pick the dead raid up before settle() has written the rows and announce it with nobody paid. settle() sets it back to False.
+        killed = await col("moon_raids").find_one_and_update({"_id": doc["_id"], "status": "active"},
+                                                             {"$set": {"status": "dead", "dead_at": now, "killer": uid, "announced": True}},
                                                              return_document=ReturnDocument.AFTER)
         if killed:
             info["settled"] = await settle(killed)
