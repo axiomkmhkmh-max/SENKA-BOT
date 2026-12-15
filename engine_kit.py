@@ -1,14 +1,15 @@
-"""Kit blades (Dec 8): Ryūjin Jakka / Zanka no Tachi (Yamamoto) and Katen Kyōkotsu (Kyōraku).
+"""Kit blades (Dec 8): Ryūjin Jakka / Zanka no Tachi (Yamamoto), Katen Kyōkotsu (Kyōraku) and, since Dec 15, Zangetsu (Ichigo).
 
-Each of these two blades has three phases with their own buttons:
+Each of these blades has phases with their own buttons:
   base    - the normal powers          (before Shikai)
   shikai  - the Shikai powers          (the in-fight 🗡 Shikai button: 4 actions, then a 3 turn cooldown)
   bankai  - the Bankai powers          (the 👑 release: once per fight)
+  horn    - Zangetsu only: Horn of Salvation, opened from inside the Bankai (2 actions)
 `refresh(f)` rewrites the fighter's button slots (bt / b2 / b3 / b4 / b5 / bu) for the current phase, so the normal engine
 rules (can(), cost, cooldown, the combat keyboard) keep working. `cast` resolves a slot of a kit blade.
 Every number below is the number of the design text (percent / 100); change KIT_POWER to scale all damage at once.
 """
-BLADES = ("zanka_no_tachi", "katen_kyokotsu")
+BLADES = ("zanka_no_tachi", "katen_kyokotsu", "zangetsu")
 SLOTS = ("bt", "b2", "b3", "b4", "b5", "bu")
 KIT_POWER = 1.0          # global damage scale of every kit ability (1.0 = the numbers of the design text)
 SHIKAI_T = 5             # 4 actions after the release turn (the counter ticks at the start of each own turn)
@@ -16,6 +17,17 @@ SHIKAI_CD = 8            # counted from the release: 4 turns of shikai + 3 turns
 BANKAI_SEAL = 3          # turns without special skills after a Bankai ends
 YAMAMOTO_BANKAI_TURNS = 3   # left=3: the release turn + 2 actions
 BANKAI_POWER = 1.25      # Yamamoto's Bankai passive: +25% power of the Bankai skills
+
+# ---- Zangetsu (Ichigo), Dec 15: normal / Shikai / Tensa Zangetsu (Bankai) / Horn of Salvation (inside the Bankai) ----
+ZG_POWER = 1.2           # extra damage scale of every Zangetsu power (owner request: "make Tensa Zangetsu strong"); 1.0 = the plain design text
+ZG_BANKAI_TURNS = 4      # left=4: the release turn + 3 actions (the design text says the Bankai lasts 3 turns)
+ZG_HORN_TURNS = 3        # set on the turn the form opens; it ticks at the start of each own turn, so the form covers the next 2 actions
+ZG_PASSIVE = {           # "The Power of All": attack / speed / damage reduction by phase. They replace each other, never stack
+    "base": {"dmg": 0.10, "hoho": 0.10},
+    "shikai": {"dmg": 0.15, "hoho": 0.15},
+    "bankai": {"dmg": 0.25, "hoho": 0.25, "red": 0.15},
+    "horn": {"dmg": 0.35, "hoho": 0.30, "red": 0.20},
+}
 
 # ---- Katen Kyōkotsu: the four acts of the Bankai. The first two entries are the LATE START (the nerf): the stage is being set. ----
 KT_WINDUP = 2
@@ -78,6 +90,54 @@ _KT_SHIKAI = {
 }
 COLOURS = (("قرمز", "red"), ("آبی", "blue"), ("زرد", "yellow"), ("سبز", "green"), ("بنفش", "purple"))
 
+# ---- Zangetsu / Tensa Zangetsu (Ichigo Kurosaki). Percentages are the design text's; ZG_POWER scales every blow on top. ----
+_ZG_BASE = {
+    "bt": _bt("گتسوگا تنشو", "Getsuga Tenshō", 0.08, 2, "زانگتسو", "Zangetsu", mult=1.8),
+    "b2": _sp("فلش‌استپ", "Flash Step", 0.08, 3, bf_self=[{"hoho": 0.25, "dodge": 0.15, "t": 2}],
+              txt=("⚡ ایچیگو با فلش‌استپ ناپدید شد: ۲۵٪ سرعت و ۱۵٪ شانس جاخالی بیشتر برای ۲ نوبت.",
+                   "⚡ Ichigo vanishes in a Flash Step: +25% speed and +15% dodge for 2 turns.")),
+    "b3": _sp("ضربه‌ی هلال ماه", "Crescent Moon Strike", 0.10, 2, mult=2.0, crit=0.20),
+    "b4": _sp("فشار روحی", "Spiritual Pressure", 0.10, 3, bf_self=[{"dmg": 0.20, "t": 2}], bf_foe=[{"def": -0.15, "t": 2}],
+              txt=("🌑 فشار روحی ایچیگو میدان رو لرزوند: ۲۰٪ حمله‌ی بیشتر برای تو و ۱۵٪ دفاع کمتر برای حریف (۲ نوبت).",
+                   "🌑 Ichigo's spiritual pressure shakes the field: +20% attack for you and -15% foe defence for 2 turns.")),
+}
+_ZG_SHIKAI = {
+    "bt": _bt("گتسوگا تنشو", "Getsuga Tenshō", 0.10, 2, "زانگتسو", "Zangetsu", mult=2.8),
+    "b2": _sp("گتسوگای تقویت‌شده", "Enhanced Getsuga", 0.12, 3, mult=3.3, pierce=0.20),
+    "b3": _sp("نبرد پرسرعت", "High-Speed Combat", 0.10, 3, bf_self=[{"hoho": 0.35, "dmg": 0.20, "t": 2}],
+              txt=("💨 ایچیگو سریع‌تر از چشم حریفه: ۳۵٪ سرعت و ۲۰٪ حمله‌ی بیشتر (۲ نوبت).",
+                   "💨 Ichigo moves faster than the eye can follow: +35% speed and +20% attack for 2 turns.")),
+    "b4": _sp("ضدگتسوگا", "Getsuga Counter", 0.12, 4, bf_self=[{"red": 0.35, "t": 2}], reflect=0.70,
+              txt=("🔰 ایچیگو ضربه‌ی بعدی حریف رو منحرف می‌کنه: ۳۵٪ آسیب دفع میشه و موج انرژی به خود حریف برمی‌گرده!",
+                   "🔰 Ichigo turns the next blow aside: 35% less damage, and a wave of energy is thrown back at the foe!")),
+}
+_ZG_BANKAI = {
+    "bt": _bt("گتسوگا تنشوی حقیقی", "True Getsuga Tenshō", 0.12, 2, "تنسا زانگتسو", "Tensa Zangetsu", mult=4.2, pierce=0.25),
+    "b2": _sp("گتسوگا جوجیشو", "Getsuga Jūjishō", 0.14, 2, mult=4.8),
+    "b3": _sp("قدرت هالو-شینیگامی", "Hollow-Shinigami Power", 0.12, 3, bf_self=[{"dmg": 0.35, "hoho": 0.25, "t": 2}],
+              txt=("🌗 قدرت هالو و شینیگامی یکی شد: ۳۵٪ حمله و ۲۵٪ سرعت بیشتر (۲ نوبت).",
+                   "🌗 Hollow and Shinigami power as one: +35% attack and +25% speed for 2 turns.")),
+    "b4": _sp("زنگتسو اورردرایو", "Zangetsu Overdrive", 0.16, 2, mult=4.5, crit=0.30),
+    "b5": _sp("فرم شاخ رستگاری", "Horn of Salvation", 0.20, 99, mult=3.0, horn=True,
+              txt=("🔱 «همه رو محافظت می‌کنم.» فرم شاخ رستگاری باز شد؛ تا ۲ نوبت قدرت هالو و بانکای با هم!",
+                   "🔱 «I will protect everyone.» The Horn of Salvation opens: Hollow and Bankai power together for 2 turns!")),
+}
+_ZG_HORN = {
+    "bt": _bt("گران ری گتسوگا تنشو", "Gran Rey Getsuga Tenshō", 0.14, 2, "تنسا زانگتسو", "Tensa Zangetsu", mult=5.5),
+    "b2": _sp("سرو گتسوگا", "Cero Getsuga", 0.16, 2, mult=5.0, pierce=0.30),
+    "b3": _sp("غریزه‌ی هالو", "Hollow Instinct", 0.12, 3, bf_self=[{"hoho": 0.45, "dmg": 0.35, "t": 2}],
+              txt=("🐺 غریزه‌ی هالو بیدار شد: ۴۵٪ سرعت و ۳۵٪ حمله‌ی بیشتر (۲ نوبت).",
+                   "🐺 The Hollow's instinct awakens: +45% speed and +35% attack for 2 turns.")),
+    "b4": _sp("ضربه‌ی شاخ رستگاری", "Horn of Salvation Strike", 0.18, 2, mult=6.0, crit=0.35),
+}
+_ZG_FINAL = _sp("ترو زنگتسو: گتسوگای نهایی", "True Zangetsu: Final Getsuga", 0.30, 99, mult=6.5, pierce=0.40,
+                bf_foe=[{"dmg": -0.30, "t": 2}], once=True, id="zg_final",
+                txt=("🌑 ایچیگو تمام قدرتش رو تو یه گتسوگای آخر جمع کرد: حمله‌ی حریف ۳۰٪ کم میشه (۲ نوبت)!",
+                     "🌑 Ichigo pours everything into one final Getsuga: the foe's attack drops 30% for 2 turns!"))
+_ZG_BANKAI["bu"] = _ZG_FINAL
+_ZG_HORN["bu"] = _ZG_FINAL
+_ZG_PHASES = {"base": _ZG_BASE, "shikai": _ZG_SHIKAI, "bankai": _ZG_BANKAI, "horn": _ZG_HORN}
+
 
 ICONS = {  # (blade, phase, slot) -> button icon
     ("zanka_no_tachi", "shikai", "b3"): "🏯", ("zanka_no_tachi", "shikai", "b4"): "🌋", ("zanka_no_tachi", "shikai", "b5"): "🔥",
@@ -86,6 +146,11 @@ ICONS = {  # (blade, phase, slot) -> button icon
     ("katen_kyokotsu", "base", "b2"): "👣", ("katen_kyokotsu", "base", "b3"): "🎲", ("katen_kyokotsu", "base", "b4"): "⚡",
     ("katen_kyokotsu", "shikai", "b2"): "🎨", ("katen_kyokotsu", "shikai", "b3"): "🎎", ("katen_kyokotsu", "shikai", "b4"): "🏔",
 }
+for _ph, _icons in {"base": {"b2": "⚡", "b3": "🌙", "b4": "💠"}, "shikai": {"b2": "🖤", "b3": "💨", "b4": "🔰"},
+                    "bankai": {"b2": "✖️", "b3": "🌗", "b4": "⚫", "b5": "🔱", "bu": "🌑"},
+                    "horn": {"b2": "💀", "b3": "🐺", "b4": "🔱", "bu": "🌑"}}.items():
+    for _slot, _ic in _icons.items():
+        ICONS[("zangetsu", _ph, _slot)] = _ic
 
 
 def _scaled(spec, k):
@@ -103,12 +168,17 @@ def specs_for(blade, phase, used=()):
             src = _YAM_BANKAI
         else:
             src = {"bt": "orig", "b2": "orig", **(_YAM_SHIKAI if phase == "shikai" else {})}
+    elif blade == "zangetsu":
+        src = _ZG_PHASES.get(phase, _ZG_BASE)
     else:
         if phase == "bankai":
             src = {}
         else:
             src = _KT_SHIKAI if phase == "shikai" else _KT_BASE
-    k = 1.20 if (blade == "katen_kyokotsu" and phase == "shikai") else 1.0   # Theatrical Master in Shikai: +20% skill power
+    if blade == "zangetsu":
+        k = ZG_POWER
+    else:
+        k = 1.20 if (blade == "katen_kyokotsu" and phase == "shikai") else 1.0   # Theatrical Master in Shikai: +20% skill power
     for slot, sp in src.items():
         if sp == "orig":
             out[slot] = "orig"
@@ -132,6 +202,8 @@ def is_kit(f) -> bool:
 
 def phase(f) -> str:
     if f["form"]["on"] == 2:
+        if (f.get("kit") or {}).get("id") == "zangetsu" and int(_E()._x(f).get("horn", 0)) > 0:
+            return "horn"   # Horn of Salvation: opened from inside the Bankai
         return "bankai"
     return "shikai" if int(_E()._x(f).get("sh_t", 0)) > 0 else "base"
 
@@ -159,6 +231,9 @@ def refresh(f):
         if v == "orig":
             v = k["bt0"] if slot == "bt" else k["b20"]
         f[slot] = v
+    if k["id"] == "zangetsu":   # "The Power of All": the passive of the current phase replaces the previous one
+        _drop_bf(f, "kit_pass")
+        E.add_bf(f, {**ZG_PASSIVE[ph], "t": 999}, "z", "kit_pass")   # owner "z": nobody's turn ticks it down
     if k.get("ph") != ph:
         k["ph"] = ph
         for key in ("tcd", "b2_cd", "b3_cd", "b4_cd", "b5_cd", "bu_cd"):
@@ -192,8 +267,10 @@ def on_shikai(state, side, ev):
     if f["kit"]["id"] == "zanka_no_tachi":   # +25% fire attacks, -20% damage taken, 15% to burn the foe with every attack
         E.add_bf(f, {"dmg": 0.25, "red": 0.20, "burn_p": 0.15, "t": SHIKAI_T}, side, "kit_shikai")
     refresh(f)
-    text(ev, f["name"], "🎭 شیکای: قدرت‌های جدید باز شد!" if f["kit"]["id"] == "katen_kyokotsu" else "🔥 شیکای: قدرت‌های آتشین باز شد!",
-         "🎭 Shikai: new powers open!" if f["kit"]["id"] == "katen_kyokotsu" else "🔥 Shikai: the fire powers open!")
+    msgs = {"katen_kyokotsu": ("🎭 شیکای: قدرت‌های جدید باز شد!", "🎭 Shikai: new powers open!"),
+            "zangetsu": ("⚫ شیکای: زانگتسو آزاد شد؛ قدرت‌های جدید باز شد!", "⚫ Shikai: Zangetsu is released; new powers open!")}
+    fa, en = msgs.get(f["kit"]["id"], ("🔥 شیکای: قدرت‌های آتشین باز شد!", "🔥 Shikai: the fire powers open!"))
+    text(ev, f["name"], fa, en)
 
 
 def _drop_bf(f, tag):
@@ -212,6 +289,9 @@ def on_bankai(state, side, ev):
     if f["kit"]["id"] == "zanka_no_tachi":
         f["form"].update(mult=1.0, left=YAMAMOTO_BANKAI_TURNS)
         E.add_bf(f, {"dmg": 0.40, "red": 0.40, "thorns": 0.20, "t": YAMAMOTO_BANKAI_TURNS}, side, "kit_bankai")  # +40% attack, -40% taken, burns close attackers
+    elif f["kit"]["id"] == "zangetsu":
+        x["horn"] = 0
+        f["form"].update(mult=1.0, left=ZG_BANKAI_TURNS)
     else:
         f["form"].update(mult=1.0, left=len(KT_SCRIPT) + 1)
         text(ev, f["name"], "🎭 پرده‌ی تئاتر داره بالا می‌ره... نمایش با دو نوبت تأخیر شروع میشه!",
@@ -225,6 +305,11 @@ def on_bankai_end(state, side, ev):
     x = E._x(f)
     x["kt_share"] = 0
     _drop_bf(f, "kit_bankai")
+    if f["kit"]["id"] == "zangetsu":   # no seal for Ichigo: Tensa Zangetsu is once per fight anyway
+        x["horn"] = 0
+        refresh(f)
+        text(ev, f["name"], "🌑 بانکای تموم شد؛ ایچیگو به حالت عادی برگشت.", "🌑 The Bankai ends; Ichigo returns to his normal state.")
+        return
     E.add_bf(f, {"seal": True, "t": BANKAI_SEAL}, side, "kit_seal")   # no special skills for 3 turns
     refresh(f)
     text(ev, f["name"], "🥀 بانکای تموم شد؛ تا ۳ نوبت مهارت ویژه ممکن نیست.", "🥀 The Bankai ends; no special skills for 3 turns.")
@@ -247,6 +332,11 @@ def turn_start(state, side, rng, ev):
             x["sk"] = 0
             refresh(f)
             text(ev, f["name"], "🔚 شیکای تموم شد.", "🔚 Shikai has ended.")
+    if int(x.get("horn", 0)) > 0:   # Horn of Salvation timer (Zangetsu only)
+        x["horn"] -= 1
+        if x["horn"] <= 0:
+            refresh(f)
+            text(ev, f["name"], "🔚 فرم شاخ رستگاری تموم شد.", "🔚 The Horn of Salvation has ended.")
     if f["kit"]["id"] == "katen_kyokotsu" and f["form"]["on"] == 2:
         _katen_script(state, side, rng, ev)
 
@@ -332,9 +422,14 @@ def cast(state, side, action, rng, ev):
     if f["hp"] > 0:
         for b in spec.get("bf_self", ()):
             E.add_bf(f, dict(b), side)
+        if spec.get("reflect"):   # Getsuga Counter: the next blow that lands is partly thrown back (engine._apply reads x["refl"])
+            x["refl"] = float(spec["reflect"])
     if spec.get("txt"):
         text(ev, f["name"], spec["txt"][0], spec["txt"][1], foe["name"])
     if spec.get("once"):
+        refresh(f)
+    if spec.get("horn"):   # Horn of Salvation: the Bankai powers turn into the horn powers for the next 2 actions
+        x["horn"] = ZG_HORN_TURNS
         refresh(f)
 
 
@@ -380,7 +475,7 @@ def share(state, att, dfn, dmg, ev):
 
 # ---------------------------------------------------------------- text for the blade panel
 def describe(blade, fa: bool):
-    """Panel lines (HTML) for the three phases of a kit blade."""
+    """Panel lines (HTML) for the phases of a kit blade."""
     def pct(v):
         return f"{int(round(v * 100))}٪" if fa else f"{int(round(v * 100))}%"
 
@@ -406,9 +501,11 @@ def describe(blade, fa: bool):
 
     head = {"base": ("⚪ حالت عادی", "⚪ Normal"), "shikai": (f"🗡 شیکای ({SHIKAI_T - 1} نوبت، {SHIKAI_CD - SHIKAI_T} نوبت کول‌داون)",
                                                       f"🗡 Shikai ({SHIKAI_T - 1} turns, {SHIKAI_CD - SHIKAI_T} turn cooldown)"),
-            "bankai": ("💥 بانکای (فقط یک بار در مبارزه)", "💥 Bankai (once per fight)")}
+            "bankai": ("💥 بانکای (فقط یک بار در مبارزه)", "💥 Bankai (once per fight)"),
+            "horn": ("🔱 فرم شاخ رستگاری (۲ نوبت، فقط داخل بانکای)", "🔱 Horn of Salvation (2 turns, only inside the Bankai)")}
     out = []
-    for ph in ("base", "shikai", "bankai"):
+    phases = ("base", "shikai", "bankai") + (("horn",) if blade == "zangetsu" else ())
+    for ph in phases:
         sp = specs_for(blade, ph)
         items = [v for v in sp.values() if isinstance(v, dict)]
         if blade == "zanka_no_tachi" and ph != "bankai":
@@ -433,5 +530,10 @@ def describe(blade, fa: bool):
             out.append("🎭 " + ("پسیو: ۲۰٪ قدرت مهارت بیشتر · ۱۵٪ جاخالی · ۱۵٪ آسیب کمتر" if fa else "Passive: +20% skill power · 15% dodge · 15% less damage"))
         if blade == "katen_kyokotsu" and ph == "base":
             out.append("🎭 " + ("پسیو: ۱۰٪ جاخالی · ۱۰٪ ضدحمله" if fa else "Passive: 10% dodge · 10% counter"))
+        if blade == "zangetsu":
+            p = ZG_PASSIVE[ph]
+            parts_fa = [f"+{pct(p['dmg'])} حمله", f"+{pct(p['hoho'])} سرعت"] + ([f"{pct(p['red'])} آسیب کمتر"] if p.get("red") else [])
+            parts_en = [f"+{pct(p['dmg'])} attack", f"+{pct(p['hoho'])} speed"] + ([f"{pct(p['red'])} less damage taken"] if p.get("red") else [])
+            out.append("🌑 " + (("پسیو «قدرتِ همه»: " + " · ".join(parts_fa)) if fa else ("Passive «The Power of All»: " + " · ".join(parts_en))))
         out += [line(v) for v in items]
     return out
