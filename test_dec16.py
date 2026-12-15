@@ -17,7 +17,8 @@ class Dec16Pure(unittest.TestCase):
         P._last_back.clear()
 
     def test_missing_alert_lists_and_fits_a_telegram_popup(self):
-        self.assertEqual(P._missing_alert(ctx("en"), ["Coins x5", "Stone x1"]), "Missing: Coins x5, Stone x1")
+        # the separator is the Arabic comma in both languages (dec16_patch._missing_alert)
+        self.assertEqual(P._missing_alert(ctx("en"), ["Coins x5", "Stone x1"]), "Missing: Coins x5، Stone x1")
         fa = P._missing_alert(ctx("fa"), ["a", "b"])
         self.assertTrue(fa.startswith("کم داری: "))
         long = P._missing_alert(ctx("en"), ["x" * 100] * 5)
