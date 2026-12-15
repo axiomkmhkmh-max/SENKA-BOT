@@ -36,7 +36,7 @@ class Dec21(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.snap = {
-            "cap": E.HADO_DUEL_CAP_K, "duel": dict(E.DUEL), "deal": E._deal, "st": E.start_turn, "inst": P._installed,
+            "cap": E.HADO_DUEL_CAP_K, "duel": dict(E.DUEL), "deal": E._deal, "apply": E._apply, "st": E.start_turn, "inst": P._installed,
             "tables": {n: copy.deepcopy(getattr(Z, n)) for n in _TABLES},
         }
         P._installed = False
@@ -45,8 +45,8 @@ class Dec21(unittest.TestCase):
     @classmethod
     def tearDownClass(cls):
         s = cls.snap
-        P._rebind(E._deal, s["deal"]); P._rebind(E.start_turn, s["st"])
-        E._deal, E.start_turn = s["deal"], s["st"]
+        P._rebind(E._deal, s["deal"]); P._rebind(E._apply, s["apply"]); P._rebind(E.start_turn, s["st"])
+        E._deal, E._apply, E.start_turn = s["deal"], s["apply"], s["st"]
         E.HADO_DUEL_CAP_K = s["cap"]
         E.DUEL.clear(); E.DUEL.update(s["duel"])
         for n, v in s["tables"].items():
@@ -60,6 +60,17 @@ class Dec21(unittest.TestCase):
         self.assertLess(E.DUEL["hado_hi"], 3.2)
         self.assertLess(E.DUEL["hado_lo"], 1.4)
         self.assertGreaterEqual(E.DUEL["bankai_hit_cap"], 0.65)
+
+    def test_hado_blow_capped_at_share_of_target_hp_in_duels_only(self):
+        seen = []
+        w = P._wrap_apply(lambda state, side, dmg, crit, rng, ev, kind, procs: seen.append(dmg))
+        duel = {"duel": True, "a": {"max_hp": 1}, "b": {"max_hp": 1_000_000}}
+        w(duel, "a", 900_000, False, None, [], "hado", False)
+        w(duel, "a", 10_000, False, None, [], "hado", False)      # below the cap: untouched
+        w(duel, "a", 900_000, False, None, [], "bt", False)       # not a Hadō: untouched
+        w({"duel": False, "a": {"max_hp": 1}, "b": {"max_hp": 1_000_000}}, "a", 900_000, False, None, [], "hado", False)  # not a duel
+        self.assertEqual(seen, [int(1_000_000 * P.HADO_DUEL_HP_SHARE), 10_000, 900_000, 900_000])
+        self.assertEqual(P.HADO_DUEL_HP_SHARE, 0.08)
 
     # ---- blade abilities follow Reiatsu
     def test_blade_blow_grows_with_reiatsu(self):
@@ -86,6 +97,7 @@ class Dec21(unittest.TestCase):
         w({"a": {"blade": "katen_kyokotsu"}}, "a", 1.0, None, [], "atk")
         w({"a": {"blade": "zangetsu"}}, "a", 1.0, None, [], "bt")
         self.assertAlmostEqual(seen[0][0], P.KATEN_DAMAGE_K)
+        self.assertGreaterEqual(P.KATEN_DAMAGE_K, 5.5)
         self.assertEqual(seen[1][0], 1.0)
         self.assertEqual(seen[2][0], 1.0)
         self.assertIsNotNone(seen[2][2])
@@ -147,6 +159,14 @@ class Dec21(unittest.TestCase):
             del sys.modules[m.__name__]
         self.assertEqual(fake["m_prof"], P.LABEL_FA)
         self.assertEqual(fake_en["m_prof"], P.LABEL_EN)
+
+    def test_label_fixed_in_the_merged_i18n_tables(self):
+        import i18n
+        for lang in ("fa", "en"):
+            self.assertNotIn(i18n.LOCALES[lang]["m_prof"], P._OLD_LABELS)
+        i18n.LOCALES["fa"]["m_prof"] = P._OLD_LABELS[0]     # simulate a table that was merged before install()
+        P._fix_label()
+        self.assertEqual(i18n.LOCALES["fa"]["m_prof"], P.LABEL_FA)
 
     def test_install_is_idempotent(self):
         self.assertFalse(P.install())
