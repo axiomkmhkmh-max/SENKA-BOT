@@ -75,3 +75,5 @@ def on_bankai(state, side, ev):
 
 
 K.specs_for, K.cast, K._katen_script, K.on_bankai = specs_for, cast, _script, on_bankai
+
+import kit_benihime  # noqa: E402,F401  (Benihime kit: wraps the functions above)
