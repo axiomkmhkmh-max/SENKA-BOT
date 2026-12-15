@@ -1,20 +1,25 @@
 """Dec 14: owner balance requests (duel Hadō, Zanpakutō damage follows Reiatsu, Katen, Benihime, Zangetsu, menu label).
 
 One hook module, installed last by dec12_patch.install(). Nothing in a core file is edited: engine knobs are set, data tables are
-adjusted in place, and two engine functions are wrapped. Every number is a knob at the top of this file.
+adjusted in place, and three engine functions are wrapped. Every number is a knob at the top of this file.
 
 What it does
   1. Duel Hadō. A Hadō may no longer pass the normal duel blow cap (HADO_DUEL_CAP_K 1.5 -> 1.0) and the "worth lo..hi plain blows"
-     band is lower (hado_lo 1.4 -> 0.9, hado_hi 3.2 -> 1.8). A caster with big Kidō was dealing millions in a duel. Outside duels: unchanged.
+     band is lower (hado_lo 1.4 -> 0.9, hado_hi 3.2 -> 1.8). A caster with big Kidō was dealing millions in a duel.
+     Dec 15: that was still not enough (the cap follows the x5 duel HP pool), so every Hadō blow in a duel is now ALSO capped at
+     HADO_DUEL_HP_SHARE (8%) of the target's max HP, whatever the caster's Kidō. Outside duels: unchanged.
   2. Blade abilities follow REIATSU. A blade technique / second ability / extra ability (engine kind "bt") used the race's own
      stat (Shinigami: Kidō, 70%). So Reiatsu did nothing for a Zanpakutō and Kidō did. Now they use 30% Zanjutsu + 70% Reiatsu
      (BLADE_MIX), the same share as before, only the stat changed. The finishers (kind "tech") already used Zanjutsu + Reiatsu.
-  3. Katen Kyōkotsu hits harder: every "bt" blow of the blade (technique, abilities, Bankai acts, Daruma) x KATEN_DAMAGE_K.
+  3. Katen Kyōkotsu hits harder: every "bt" blow of the blade (technique, abilities, Bankai acts, Daruma) x KATEN_DAMAGE_K
+     (Dec 15: 2.2 -> 5.5, owner request "very heavy").
   4. Benihime: stronger technique, Bankai technique, finisher and extra abilities, and her Bankai heals BENIHIME_BANKAI_REGEN of the
      HP pool at the start of each of her turns (the "Master of Reconstruction" passive of the design text; Dec 15 owner request: raised 5% -> 8%).
-  5. Zangetsu is a Mythic blade: better Shikai / Bankai bonus and style, a stronger technique, Bankai technique and finisher.
+  5. Zangetsu is a Mythic blade: better Shikai / Bankai bonus and style, a stronger technique, Bankai technique and finisher
+     (Dec 15: numbers raised again; the "fate" comeback is in kit_zangetsu_mythic.py).
   6. Zanka no Tachi's Bankai may take up to ZAN_BANKAI_HIT_CAP of the target's HP in one duel blow (was 0.50).
-  7. The main-menu button said "Shinigami Record" for every race. It now says "My Record".
+  7. The main-menu button said "Shinigami Record" for every race. It now says "My Record". (Dec 15: the first fix only patched the
+     locale modules; the merged tables in i18n.LOCALES that the bot really reads were never touched, so players still saw the old label.)
   8. Dec 15: kyoka_patch.install() (Aizen's design text: Shikai length, passive, Master of Illusions).
 
 NOT done here (needs the owner's answer first): Hadō "percent" wording, Shinji's Bankai text (cut off).
@@ -27,9 +32,10 @@ log = logging.getLogger("senka.dec21")
 # ---- knobs --------------------------------------------------------------------------------------------------------------
 DUEL_HADO_CAP_K = 1.0            # engine.HADO_DUEL_CAP_K (was 1.5)
 DUEL_HADO_LO, DUEL_HADO_HI = 0.9, 1.8   # data_misc.DUEL hado_lo / hado_hi (were 1.4 / 3.2)
+HADO_DUEL_HP_SHARE = 0.08        # Dec 15: one Hadō blow in a duel never takes more than this share of the target's max HP
 ZAN_BANKAI_HIT_CAP = 0.65        # data_misc.DUEL bankai_hit_cap (was 0.50); only Zanka no Tachi's Bankai uses it
 BLADE_MIX = {"zanjutsu": 0.30, "reiatsu": 0.70}   # stat part of every blade "bt" blow (ability share 70% as before)
-KATEN_DAMAGE_K = 2.2
+KATEN_DAMAGE_K = 5.5
 BENIHIME_BANKAI_REGEN = 0.08     # share of the (old-scale) HP pool per own turn while Benihime's Bankai is open (design text 5%, owner asked for more)
 LABEL_FA, LABEL_EN = "👤 پرونده‌ی من", "👤 My Record"
 _OLD_LABELS = ("👤 پرونده‌ی شینیگامی", "👤 Shinigami Record")
@@ -47,6 +53,11 @@ def blade_src(att: dict, kw: dict, args: tuple):
     return {"mix": dict(BLADE_MIX), "lvl": E.ABILITY_LEVEL_W}
 
 
+def hado_cap(target_max_hp) -> int:
+    """The most one Hadō blow may take from a target in a duel."""
+    return max(1, int(float(target_max_hp) * HADO_DUEL_HP_SHARE))
+
+
 def _wrap_deal(orig):
     def _deal(state, side, power, rng, ev, kind="atk", *a, **kw):
         if kind == "bt":
@@ -59,6 +70,17 @@ def _wrap_deal(orig):
         return orig(state, side, power, rng, ev, kind, *a, **kw)
     _deal.__wrapped__ = orig
     return _deal
+
+
+def _wrap_apply(orig):
+    """engine._apply(state, side, dmg, crit, rng, ev, kind, procs): cap a Hadō blow in a duel at HADO_DUEL_HP_SHARE of the target."""
+    def _apply(state, side, dmg, crit, rng, ev, kind, procs, *a, **kw):
+        if kind == "hado" and state.get("duel"):
+            dfn = state["b" if side == "a" else "a"]
+            dmg = min(int(dmg), hado_cap(dfn.get("max_hp", 1)))
+        return orig(state, side, dmg, crit, rng, ev, kind, procs, *a, **kw)
+    _apply.__wrapped__ = orig
+    return _apply
 
 
 def _wrap_start_turn(orig, E):
@@ -102,15 +124,16 @@ def _tune_duel(E):
 
 
 def _tune_blades(Z):
-    # Zangetsu: Mythic, a real kit. The technique is "twin" (two cuts), so the numbers are per cut.
+    # Zangetsu: Mythic, a real kit ("the blade that changes fate": Dec 15 numbers raised again).
+    # The technique is "twin" (two cuts), so the numbers are per cut.
     Z.BLADE_TIER["zangetsu"] = 5
-    Z.BLADE_STAGES["zangetsu"].update(shikai_bonus=0.12, bankai_bonus=0.28)
-    Z.BLADE_STYLE["zangetsu"] = {"dmg": 1.15, "crit": 0.05}
-    Z.BLADE_TECH_OVERRIDE["zangetsu"] = {"mult": 2.2, "cd": 2}
-    Z.BANKAI_TECH_OVERRIDE["zangetsu"] = {"mult": 3.0, "fx": ["bleed", "weaken"]}
-    Z.BLADE_ULT["zangetsu"] = {"fa": "گتسوگا تنشو", "en": "Getsuga Tenshō", "mult": 9.0, "pierce": 0.45, "buff": (2, 1.35), "cd": 5,
-                               "bk": {"fa": "تنسا زانگتسو: گتسوگا حقیقی", "en": "Tensa Zangetsu: True Getsuga", "mult": 12.5,
-                                      "pierce": 0.55, "buff": (3, 1.55), "cost": 0.28}}
+    Z.BLADE_STAGES["zangetsu"].update(shikai_bonus=0.15, bankai_bonus=0.35)
+    Z.BLADE_STYLE["zangetsu"] = {"dmg": 1.25, "crit": 0.08}
+    Z.BLADE_TECH_OVERRIDE["zangetsu"] = {"mult": 2.8, "cd": 2}
+    Z.BANKAI_TECH_OVERRIDE["zangetsu"] = {"mult": 4.0, "fx": ["bleed", "weaken"]}
+    Z.BLADE_ULT["zangetsu"] = {"fa": "گتسوگا تنشو", "en": "Getsuga Tenshō", "mult": 12.0, "pierce": 0.50, "buff": (2, 1.45), "cd": 5,
+                               "bk": {"fa": "تنسا زانگتسو: گتسوگا حقیقی", "en": "Tensa Zangetsu: True Getsuga", "mult": 16.5,
+                                      "pierce": 0.60, "buff": (3, 1.70), "cost": 0.28}}
     # Benihime: harder hitting, tactical (barrier + mend + control), Bankai heals every turn (see _wrap_start_turn)
     Z.BLADE_TECH_OVERRIDE["benihime"].update(mult=4.2, pierce=0.50, bk_mult=1.5)
     Z.BLADE_ULT["benihime"].update(mult=4.2)
@@ -120,7 +143,8 @@ def _tune_blades(Z):
 
 
 def _fix_label():
-    """Replace the hard-coded 'Shinigami Record' menu label in every locale table that holds it."""
+    """Replace the hard-coded 'Shinigami Record' menu label in every locale table that holds it.
+    Returns the number of tables fixed among the module-level ones (the merged i18n.LOCALES tables are fixed too, not counted)."""
     n = 0
     for mod in list(sys.modules.values()):
         try:
@@ -131,6 +155,13 @@ def _fix_label():
             if isinstance(v, dict) and v.get("m_prof") in _OLD_LABELS:
                 v["m_prof"] = LABEL_FA if v["m_prof"] == _OLD_LABELS[0] else LABEL_EN
                 n += 1
+    try:   # the bot reads i18n.LOCALES: a merged COPY of the locale tables, which the loop above never reaches
+        import i18n
+        for table in i18n.LOCALES.values():
+            if isinstance(table, dict) and table.get("m_prof") in _OLD_LABELS:
+                table["m_prof"] = LABEL_FA if table["m_prof"] == _OLD_LABELS[0] else LABEL_EN
+    except Exception:
+        log.exception("dec21 could not fix i18n.LOCALES labels")
     return n
 
 
@@ -146,6 +177,10 @@ def install() -> bool:
     new_deal = _wrap_deal(orig_deal)
     _rebind(orig_deal, new_deal)
     E._deal = new_deal
+    orig_apply = E._apply
+    new_apply = _wrap_apply(orig_apply)
+    _rebind(orig_apply, new_apply)
+    E._apply = new_apply
     orig_st = E.start_turn
     new_st = _wrap_start_turn(orig_st, E)
     _rebind(orig_st, new_st)
