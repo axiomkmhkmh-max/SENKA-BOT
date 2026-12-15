@@ -1,19 +1,29 @@
 """Benihime (Urahara) as a kit blade: normal / Shikai / Bankai powers, numbers of the design text.
 
 Imported at the end of kit_patch.py; wraps engine_kit the same way kit_patch does.
-The 5% per turn Bankai regen is NOT here: dec21_patch already does it (BENIHIME_BANKAI_REGEN).
+The per-turn Bankai regen is NOT here: dec21_patch does it (BENIHIME_BANKAI_REGEN).
 Costs and cooldowns are not in the design text; tune them here.
+
+Dec 15 owner request: "Bankai = dog-strong HP regen and high damage, but tactical". The Bankai numbers below are therefore
+HIGHER than the design text (marked "boost"). The price is tactical: every strong Bankai skill has a real cooldown and a real
+Reiatsu cost, the Bankai lasts only 4 own turns and is once per fight, so the player has to choose between healing, hitting
+and the finisher. Set BANKAI_BOOST = False to get the plain design-text numbers back.
 """
 import engine_kit as K
 
 BLADE = "benihime"
 BANKAI_TURNS = 4          # release turn + 3 actions
 SHIKAI_SKILL = 1.15       # Shikai passive: +15% skill power
+BANKAI_BOOST = True       # owner request: stronger Bankai regen / damage (tactical: bigger cooldowns and costs)
 _sp, _bt = K._sp, K._bt
 
 
 def _txt(fa, en):
     return {"txt": (fa, en)}
+
+
+def _b(boost, plain):
+    return boost if BANKAI_BOOST else plain
 
 
 BASE = {
@@ -33,15 +43,19 @@ SHIKAI = {
     "b4": _sp("هیاسوبی جوزوتسوناگی", "Hiasobi, Juzutsunagi", 0.14, 3, mult=2.8),
 }
 BANKAI = {
-    "bt": _bt("بازسازی سرخ", "Crimson Restructuring", 0.12, 2, "کانون‌بیراکی بنی‌هیمه آراتامه", "Kannonbiraki Benihime Aratame",
-              mult=3.0, bf_foe=[{"def": -0.25, "t": 2}]),
-    "b2": _sp("بازسازی", "Reconstruction", 0.15, 3, heal=0.35,
-              **_txt("🧵 بدن دوباره دوخته شد: ۳۵٪ HP برگشت.", "🧵 The body is restitched: 35% HP restored.")),
-    "b3": _sp("اصلاح بدن", "Body Modification", 0.12, 3, bf_self=[{"dmg": 0.30, "def": 0.25, "t": 2}],
+    # boost: 300% -> 380% damage, -25% -> -30% foe defence; cost and cooldown go up with it
+    "bt": _bt("بازسازی سرخ", "Crimson Restructuring", _b(0.14, 0.12), _b(3, 2), "کانون‌بیراکی بنی‌هیمه آراتامه",
+              "Kannonbiraki Benihime Aratame", mult=_b(3.8, 3.0), bf_foe=[{"def": _b(-0.30, -0.25), "t": 2}]),
+    # boost: 35% -> 50% HP; usable once every 4 turns (the Bankai itself is only 4 turns long: one mend, chosen well)
+    "b2": _sp("بازسازی", "Reconstruction", _b(0.18, 0.15), _b(4, 3), heal=_b(0.50, 0.35),
+              **_txt("🧵 بدن دوباره دوخته شد: ۵۰٪ HP برگشت." if BANKAI_BOOST else "🧵 بدن دوباره دوخته شد: ۳۵٪ HP برگشت.",
+                     "🧵 The body is restitched: 50% HP restored." if BANKAI_BOOST else "🧵 The body is restitched: 35% HP restored.")),
+    "b3": _sp("اصلاح بدن", "Body Modification", 0.12, _b(4, 3), bf_self=[{"dmg": 0.30, "def": 0.25, "t": 2}],
               **_txt("💪 +۳۰٪ حمله و +۲۵٪ دفاع (۲ نوبت).", "💪 +30% attack and +25% defence (2 turns).")),
     "b4": _sp("بازسازی فضا", "Spatial Reconstruction", 0.12, 3, shield_cut=0.50,
               **_txt("🌀 نصف سپر دشمن از بین رفت.", "🌀 Half of the foe's shield is unmade.")),
-    "bu": _sp("بازسازی مطلق", "Absolute Reconstruction", 0.30, 99, mult=4.5, pierce=0.30, heal=0.25,
+    # boost: 450% -> 550% damage, 30% -> 35% pierce, 25% -> 35% HP
+    "bu": _sp("بازسازی مطلق", "Absolute Reconstruction", 0.30, 99, mult=_b(5.5, 4.5), pierce=_b(0.35, 0.30), heal=_b(0.35, 0.25),
               bf_foe=[{"def": -0.35, "t": 2}], once=True, id="bh_final"),
 }
 PHASES = {"base": BASE, "shikai": SHIKAI, "bankai": BANKAI}
@@ -137,10 +151,15 @@ def describe(blade, fa):
     if blade != BLADE:
         return _describe(blade, fa)
     i = 0 if fa else 1
+    try:
+        import dec21_patch
+        regen = int(round(dec21_patch.BENIHIME_BANKAI_REGEN * 100))
+    except Exception:
+        regen = 5
     heads = {"base": ("⚪ حالت عادی (۱۰٪ جاخالی، ۱۰٪ ضدحمله)", "⚪ Normal (10% dodge, 10% counter)"),
              "shikai": ("🗡 شیکای (+۱۵٪ قدرت مهارت، ۱۵٪ آسیب کمتر)", "🗡 Shikai (+15% skill power, 15% less damage)"),
-             "bankai": ("💥 بانکای (یک بار؛ +۲۰٪ حمله، ۲۰٪ آسیب کمتر، ۵٪ HP در هر نوبت)",
-                        "💥 Bankai (once; +20% attack, 20% less damage, 5% HP per turn)")}
+             "bankai": (f"💥 بانکای (یک بار؛ +۲۰٪ حمله، ۲۰٪ آسیب کمتر، {regen}٪ HP در هر نوبت)",
+                        f"💥 Bankai (once; +20% attack, 20% less damage, {regen}% HP per turn)")}
     out = []
     for ph, head in heads.items():
         out.append(f"<b>{head[i]}</b>")
@@ -153,6 +172,8 @@ def describe(blade, fa):
             if sp.get("txt"):
                 parts.append(sp["txt"][i])
             parts.append(("هزینه " if fa else "cost ") + f"{round(sp['cost'] * 100)}%")
+            if sp["cd"] < 99:
+                parts.append((f"کول‌داون {sp['cd']}" if fa else f"cooldown {sp['cd']}"))
             out.append(f"{sp.get('ic', '🗡')} <b>{sp['fa' if fa else 'en']}</b> — " + " · ".join(parts))
     return out
 

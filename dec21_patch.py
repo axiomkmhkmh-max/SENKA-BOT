@@ -11,7 +11,7 @@ What it does
      (BLADE_MIX), the same share as before, only the stat changed. The finishers (kind "tech") already used Zanjutsu + Reiatsu.
   3. Katen Kyōkotsu hits harder: every "bt" blow of the blade (technique, abilities, Bankai acts, Daruma) x KATEN_DAMAGE_K.
   4. Benihime: stronger technique, Bankai technique, finisher and extra abilities, and her Bankai heals BENIHIME_BANKAI_REGEN of the
-     HP pool at the start of each of her turns (the "Master of Reconstruction" passive of the design text).
+     HP pool at the start of each of her turns (the "Master of Reconstruction" passive of the design text; Dec 15 owner request: raised 5% -> 8%).
   5. Zangetsu is a Mythic blade: better Shikai / Bankai bonus and style, a stronger technique, Bankai technique and finisher.
   6. Zanka no Tachi's Bankai may take up to ZAN_BANKAI_HIT_CAP of the target's HP in one duel blow (was 0.50).
   7. The main-menu button said "Shinigami Record" for every race. It now says "My Record".
@@ -30,7 +30,7 @@ DUEL_HADO_LO, DUEL_HADO_HI = 0.9, 1.8   # data_misc.DUEL hado_lo / hado_hi (were
 ZAN_BANKAI_HIT_CAP = 0.65        # data_misc.DUEL bankai_hit_cap (was 0.50); only Zanka no Tachi's Bankai uses it
 BLADE_MIX = {"zanjutsu": 0.30, "reiatsu": 0.70}   # stat part of every blade "bt" blow (ability share 70% as before)
 KATEN_DAMAGE_K = 2.2
-BENIHIME_BANKAI_REGEN = 0.05     # share of the (old-scale) HP pool per own turn while Benihime's Bankai is open
+BENIHIME_BANKAI_REGEN = 0.08     # share of the (old-scale) HP pool per own turn while Benihime's Bankai is open (design text 5%, owner asked for more)
 LABEL_FA, LABEL_EN = "👤 پرونده‌ی من", "👤 My Record"
 _OLD_LABELS = ("👤 پرونده‌ی شینیگامی", "👤 Shinigami Record")
 _installed = False
