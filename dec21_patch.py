@@ -15,8 +15,9 @@ What it does
   5. Zangetsu is a Mythic blade: better Shikai / Bankai bonus and style, a stronger technique, Bankai technique and finisher.
   6. Zanka no Tachi's Bankai may take up to ZAN_BANKAI_HIT_CAP of the target's HP in one duel blow (was 0.50).
   7. The main-menu button said "Shinigami Record" for every race. It now says "My Record".
+  8. Dec 15: kyoka_patch.install() (Aizen's design text: Shikai length, passive, Master of Illusions).
 
-NOT done here (needs the owner's answer first): the Broken Moon raid fix, Hadō "percent" wording, Shinji's Bankai text (cut off).
+NOT done here (needs the owner's answer first): Hadō "percent" wording, Shinji's Bankai text (cut off).
 """
 import logging
 import sys
@@ -149,6 +150,11 @@ def install() -> bool:
     new_st = _wrap_start_turn(orig_st, E)
     _rebind(orig_st, new_st)
     E.start_turn = new_st
+    try:   # Dec 15: Aizen / Kyōka Suigetsu (installed after the wrappers above, so it wraps them)
+        import kyoka_patch
+        kyoka_patch.install()
+    except Exception:
+        log.exception("kyoka patch failed")
     labels = _fix_label()
     _installed = True
     log.info("dec21 installed (menu labels fixed: %s)", labels)
