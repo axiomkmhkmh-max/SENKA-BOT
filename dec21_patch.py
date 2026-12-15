@@ -5,7 +5,8 @@ adjusted in place, and two engine functions are wrapped. Every number is a knob 
 
 What it does
   1. Duel Hadō. A Hadō may no longer pass the normal duel blow cap (HADO_DUEL_CAP_K 1.5 -> 1.0) and the "worth lo..hi plain blows"
-     band is lower (hado_lo 1.4 -> 0.9, hado_hi 3.2 -> 1.8). A caster with big Kidō was dealing millions in a duel. Outside duels: unchanged.
+     band is lower (hado_lo 1.4 -> 0.9 -> 0.6, hado_hi 3.2 -> 1.8 -> 1.2; Dec 15: the owner still dealt 5M with a Hadō in a duel).
+     Outside duels: unchanged.
   2. Blade abilities follow REIATSU. A blade technique / second ability / extra ability (engine kind "bt") used the race's own
      stat (Shinigami: Kidō, 70%). So Reiatsu did nothing for a Zanpakutō and Kidō did. Now they use 30% Zanjutsu + 70% Reiatsu
      (BLADE_MIX), the same share as before, only the stat changed. The finishers (kind "tech") already used Zanjutsu + Reiatsu.
@@ -15,9 +16,8 @@ What it does
   5. Zangetsu is a Mythic blade: better Shikai / Bankai bonus and style, a stronger technique, Bankai technique and finisher.
   6. Zanka no Tachi's Bankai may take up to ZAN_BANKAI_HIT_CAP of the target's HP in one duel blow (was 0.50).
   7. The main-menu button said "Shinigami Record" for every race. It now says "My Record".
-  8. Dec 15: kyoka_patch.install() (Aizen's design text: Shikai length, passive, Master of Illusions).
-
-NOT done here (needs the owner's answer first): Hadō "percent" wording, Shinji's Bankai text (cut off).
+  8. Dec 15: kyoka_patch.install() (Aizen's design text: Shikai length, passive, Master of Illusions) and kit_sakanade.install()
+     (the Bankai powers of Shinji that the design text left out).
 """
 import logging
 import sys
@@ -26,7 +26,7 @@ log = logging.getLogger("senka.dec21")
 
 # ---- knobs --------------------------------------------------------------------------------------------------------------
 DUEL_HADO_CAP_K = 1.0            # engine.HADO_DUEL_CAP_K (was 1.5)
-DUEL_HADO_LO, DUEL_HADO_HI = 0.9, 1.8   # data_misc.DUEL hado_lo / hado_hi (were 1.4 / 3.2)
+DUEL_HADO_LO, DUEL_HADO_HI = 0.6, 1.2   # data_misc.DUEL hado_lo / hado_hi (were 1.4 / 3.2, then 0.9 / 1.8)
 ZAN_BANKAI_HIT_CAP = 0.65        # data_misc.DUEL bankai_hit_cap (was 0.50); only Zanka no Tachi's Bankai uses it
 BLADE_MIX = {"zanjutsu": 0.30, "reiatsu": 0.70}   # stat part of every blade "bt" blow (ability share 70% as before)
 KATEN_DAMAGE_K = 2.2
@@ -155,6 +155,11 @@ def install() -> bool:
         kyoka_patch.install()
     except Exception:
         log.exception("kyoka patch failed")
+    try:   # Dec 15: Shinji's Bankai powers
+        import kit_sakanade
+        kit_sakanade.install()
+    except Exception:
+        log.exception("sakanade patch failed")
     labels = _fix_label()
     _installed = True
     log.info("dec21 installed (menu labels fixed: %s)", labels)
