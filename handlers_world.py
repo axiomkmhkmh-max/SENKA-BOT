@@ -28,6 +28,7 @@ from service_player import get_char
 from service_world import active_boss, broadcast_groups, group_doc
 from service_worldcore import chronicle_text, get_world, mods_for
 from service_worldstate import event_block_reason, event_contribute_key, event_key_status, season_top, territory_board, territory_owners
+from service_territory_war import active_siege, start_siege
 from ui import INPUTS, Out, action, chunk, head, input_handler, make_button, markup, nav
 from service_pace import bulk_slot
 
@@ -184,7 +185,48 @@ async def territory_panel(ctx, arg):
     for lid in LOCATIONS:
         o = owners.get(lid)
         lines.append(f"{'📍' if lid == ch['location'] else '▫️'} {loc_name(lid, L)}: " + (f"🏴 {esc(o['owner_fa' if L == 'fa' else 'owner_en'])}" if o else "—"))
-    return Out("\n".join(lines), [[(ctx.t("m_gld"), "gld", "")], nav(ctx, ("wrd", ""))])
+    rows = []
+    siege = await active_siege(ch["location"])
+    if siege:
+        left = max(0, int(siege["end_at"] - time.time()))
+        side = "attack" if ch.get("guild_id") == siege["attacker"] else "defend" if ch.get("guild_id") == siege["defender"] else None
+        lines += ["", "⚔️ <b>" + ("محاصره‌ی فعال" if L == "fa" else "Active siege") + "</b>",
+                  (f"{esc(siege['attacker_name_fa' if L == 'fa' else 'attacker_name_en'])}  {siege['score']['attack']} — "
+                   f"{siege['score']['defend']}  {esc(siege['defender_name_fa' if L == 'fa' else 'defender_name_en'])}"),
+                  (f"زمان باقی‌مانده: {left // 3600}ساعت و {left % 3600 // 60}دقیقه" if L == "fa" else
+                   f"Time left: {left // 3600}h {left % 3600 // 60}m")]
+        if side:
+            lines.append("فعالیت‌های نبردی در این منطقه برای سمت گیلدت امتیاز می‌آورد." if L == "fa" else
+                         "Combat activity in this region scores points for your guild.")
+    elif owner and owner.get("owner") and ch.get("guild_id") and ch.get("guild_role") in ("leader", "officer") and owner["owner"] != ch["guild_id"]:
+        rows.append([("⚔️ آغاز محاصره" if L == "fa" else "⚔️ Start siege", "tws", "")])
+    rows += [[(ctx.t("m_gld"), "gld", "")], nav(ctx, ("wrd", ""))]
+    return Out("\n".join(lines), rows)
+
+
+@action("tws")
+async def territory_siege_start(ctx, arg):
+    ch = await get_char(ctx.uid)
+    if not ch:
+        return Out(ctx.t("not_registered"), [nav(ctx)])
+    status, data = await start_siege(ctx.uid, ch["location"])
+    messages = {
+        "character": ("کاراکتر پیدا نشد.", "Character not found."),
+        "guild": ("ابتدا عضو یک گیلد شو.", "Join a guild first."),
+        "role": ("فقط رهبر یا افسر گیلد می‌تواند محاصره را آغاز کند.", "Only a guild leader or officer can start a siege."),
+        "unclaimed": ("این قلمرو هنوز مالک ندارد؛ از رقابت هفتگی استفاده کن.", "This territory is unclaimed; use the weekly territory contest."),
+        "own": ("گیلد خودت مالک این قلمرو است.", "Your guild already owns this territory."),
+        "small": ("گیلد برای محاصره حداقل به سه عضو نیاز دارد.", "A guild needs at least three members to start a siege."),
+        "active": ("در این منطقه محاصره‌ی فعالی در جریان است.", "A siege is already active here."),
+        "busy": ("آغاز محاصره ممکن نشد؛ دوباره تلاش کن.", "The siege could not be started; try again."),
+    }
+    if status != "ok":
+        out = await territory_panel(ctx, "")
+        out.alert = messages.get(status, messages["busy"])[0 if ctx.lang == "fa" else 1]
+        return out
+    out = await territory_panel(ctx, "")
+    out.alert = "محاصره‌ی سه‌ساعته آغاز شد. فعالیت‌های جنگی در این منطقه امتیاز می‌آورند." if ctx.lang == "fa" else "The three-hour siege has begun. Combat activity in this region now scores for your side."
+    return out
 
 
 # ---- here: crowd, aid, traces -------------------------------------------------------------------------------------------------------
