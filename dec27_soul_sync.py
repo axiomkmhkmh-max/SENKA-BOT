@@ -51,7 +51,7 @@ def install():
     async def pvp_settle(doc):
         result = await original_pvp_settle(doc)
         try:
-            if result and result.get("winner") and result.get("note") not in ("pair_cap", "new_account"):
+            if result and result.get("winner") and result.get("note") not in ("pair_cap", "new_account", "tournament"):
                 await award_for_action(int(result["winner"]), "pvp_win")
         except Exception:
             log.exception("Soul Sync PvP progress failed")
