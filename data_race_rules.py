@@ -46,15 +46,16 @@ def race_allows(race, action):
 # releases make players win far more often there than before the rework).
 # Dec 13: hollow/boss/pve adjusted by hand because players only picked Shinigami (Fullbringer +25%, Quincy +15%,
 # Arrancar +10%, Shinigami -10%). Not yet verified with balance_sim.
+# Dec 19: PvP column re-tuned with balance_sim (it had drifted again: Shinigami 71%, Visored 72%, Hollow 31%, Arrancar 35%). Now every race 46-55% in 5x110 duels (python balance_sim.py).
 RACE_CONTEXT_DMG = {  # Dec 3: pvp column re-tuned again with balance_sim (it had drifted: Visored 86%, Shinigami 77%, Hollow/Human 30%). Nov 26: pvp column re-tuned with balance_sim after the Hadō cooldown and the Resolve/Konpaku removal (every race 41-52% in 5x120 duels)
     # Nov 21 retune (Hakuda HP x6, all HP x1.5, damage x2 except a boss's own, ability families): balance_sim 20/40/80
-    "shinigami": {"pvp": 1.75, "hollow": 1.065, "boss": 1.065, "pve": 1.065, "world_boss": 1.063},
-    "quincy": {"pvp": 1.314, "hollow": 0.957, "boss": 0.945, "pve": 0.958, "world_boss": 0.927},
-    "hollow": {"pvp": 0.857, "hollow": 1.586, "boss": 1.586, "pve": 1.586, "world_boss": 1.173},
-    "arrancar": {"pvp": 1.72, "hollow": 1.159, "boss": 1.166, "pve": 1.211, "world_boss": 1.073},
-    "fullbringer": {"pvp": 1.005, "hollow": 0.79, "boss": 0.79, "pve": 0.79, "world_boss": 0.878},
-    "human": {"pvp": 1.4, "hollow": 1.1, "boss": 1.25, "pve": 1.212, "world_boss": 1.026},
-    "visored": {"pvp": 1.38, "hollow": 1.056, "boss": 1.056, "pve": 1.056, "world_boss": 0.961},
+    "shinigami": {"pvp": 1.28, "hollow": 1.065, "boss": 1.065, "pve": 1.065, "world_boss": 1.063},
+    "quincy": {"pvp": 1.39, "hollow": 0.957, "boss": 0.945, "pve": 0.958, "world_boss": 0.927},
+    "hollow": {"pvp": 1.06, "hollow": 1.586, "boss": 1.586, "pve": 1.586, "world_boss": 1.173},
+    "arrancar": {"pvp": 2.03, "hollow": 1.159, "boss": 1.166, "pve": 1.211, "world_boss": 1.073},
+    "fullbringer": {"pvp": 0.99, "hollow": 0.79, "boss": 0.79, "pve": 0.79, "world_boss": 0.878},
+    "human": {"pvp": 1.52, "hollow": 1.1, "boss": 1.25, "pve": 1.212, "world_boss": 1.026},
+    "visored": {"pvp": 1.04, "hollow": 1.056, "boss": 1.056, "pve": 1.056, "world_boss": 0.961},
 }
 
 

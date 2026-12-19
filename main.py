@@ -146,6 +146,12 @@ async def main():
         log.exception("race rebase failed; it will retry on next start")
     from service_migrate_rework import run_all as rework_migrations
     await rework_migrations()  # evolution titles, race weapons, race armour (each runs once)
+    try:  # Dec 19: the Shinigami crowd is spread over the other races once; the owner and the admin stay as they are
+        from service_respec import split_shinigami_once
+        import dec14_patch
+        log.info("shinigami split: %s", await split_shinigami_once((settings.owner_id, dec14_patch.ADMIN_GIFT_ID)))
+    except Exception:
+        log.exception("shinigami split failed; it will retry on next start")
     runner = await health_server()
     bot = Bot(settings.bot_token, default=DefaultBotProperties(parse_mode=ParseMode.HTML, link_preview_is_disabled=True))
     webapi.BOT = bot
@@ -179,6 +185,8 @@ async def main():
     notify_task = asyncio.create_task(service_notify.run(bot, stop))
     import service_raceweapon
     rw_task = asyncio.create_task(service_raceweapon.notify_pending(bot, stop))  # "choose your race weapon" notice
+    from service_respec import notify_split
+    split_task = asyncio.create_task(notify_split(bot, stop))  # "your race changed" notice (Dec 19)
     from service_migrate_rework import notify_respec
     rs_task = asyncio.create_task(notify_respec(bot, stop))  # "your stat points came back" notice
     import service_abilities
@@ -207,7 +215,7 @@ async def main():
         await dp.start_polling(bot, allowed_updates=["message", "callback_query", "my_chat_member"], handle_signals=True)
     finally:
         stop.set()
-        await asyncio.gather(task, log_task, notify_task, rw_task, rs_task, ab_task, return_exceptions=True)
+        await asyncio.gather(task, log_task, notify_task, rw_task, split_task, rs_task, ab_task, return_exceptions=True)
         await bot.session.close()
         await runner.cleanup()
         await close_db()
