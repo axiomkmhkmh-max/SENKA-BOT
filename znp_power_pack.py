@@ -32,7 +32,7 @@ BOND_PVP_LOSS = 1
 BANKAI_K = 2.0             # Bankai powers x this. 1.0 = off
 DUEL_HADO_CAP_K = 1.5      # engine.HADO_DUEL_CAP_K (dec21 had 1.0, the original was 1.5)
 DUEL_HADO_LO, DUEL_HADO_HI = 1.4, 4.0   # data_misc.DUEL hado_lo / hado_hi (dec21: 0.9 / 1.8, original 1.4 / 3.2)
-HADO_DUEL_HP_SHARE = 0.08  # keep the per-blow cap from Dec 21; this pack raises the multiplier and band
+HADO_DUEL_HP_SHARE = 0.25  # final runtime cap; Dec 21 baseline remains 8% in its own module
 _NO_BOND_MODES = ("hog", "final_judgment", "xmas", "tower", "war")
 
 NOZARASHI = {
@@ -170,8 +170,9 @@ def _wrap_combat(SC):
 def _tune_hado(E):
     E.HADO_DUEL_CAP_K = DUEL_HADO_CAP_K
     E.DUEL["hado_lo"], E.DUEL["hado_hi"] = DUEL_HADO_LO, DUEL_HADO_HI
-    # Keep dec21_patch's public 8% baseline stable. This pack raises the multiplier and
-    # damage band without mutating another module's tested baseline constant.
+    # Keep dec21_patch's public 8% baseline stable; expose the final runtime cap on engine
+    # so the later wrapper can raise it without rewriting the baseline constant.
+    E.HADO_DUEL_HP_SHARE = HADO_DUEL_HP_SHARE
 
 
 # ---- Bankai x2 -------------------------------------------------------------------------------------------------------------
