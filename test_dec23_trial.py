@@ -21,26 +21,32 @@ def ctx(lang="fa"):
 
 
 class Dec23Trial(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        O.install()  # register original blades before checking the complete roster
+
     def setUp(self):
         self.saved = (P.TRIAL_ALL_BLADES, P._load, P.trial_panel)
 
     def tearDown(self):
         P.TRIAL_ALL_BLADES, P._load, P.trial_panel = self.saved
 
-    def test_only_the_original_blades_by_default(self):
-        self.assertEqual(P.trial_blades(), set(IDS))
-        self.assertEqual(P.trial_blades(), set(O.blade_ids()))
-        self.assertNotIn("zangetsu", P.trial_blades())
-
-    def test_all_blades_knob(self):
-        P.TRIAL_ALL_BLADES = True
+    def test_every_registered_blade_requires_approval_by_default(self):
+        import data_zanpakuto as Z
+        self.assertTrue(P.TRIAL_ALL_BLADES)
+        self.assertEqual(P.trial_blades(), set(Z.BLADE_STAGES))
+        self.assertTrue(set(IDS).issubset(P.trial_blades()))
         self.assertIn("zangetsu", P.trial_blades())
-        self.assertIn("zanka_no_tachi", P.trial_blades())
+
+    def test_original_only_mode_remains_available_as_a_safety_switch(self):
+        P.TRIAL_ALL_BLADES = False
+        self.assertEqual(P.trial_blades(), set(IDS))
 
     def test_trial_needed_truth_table(self):
         self.assertFalse(P.trial_needed({}))
         self.assertFalse(P.trial_needed(None))
-        self.assertFalse(P.trial_needed({"blade_id": "zangetsu"}))                                  # an old blade: no trial
+        self.assertFalse(P.trial_needed({"blade_id": "zangetsu"}))                                  # no Shikai: spirit has not appeared yet
+        self.assertTrue(P.trial_needed({"blade_id": "zangetsu", "shikai": True}))                  # every registered blade, not won
         self.assertTrue(P.trial_needed({"blade_id": "kagutsuchi", "shikai": True}))                # original blade, not won
         self.assertFalse(P.trial_needed({"blade_id": "kagutsuchi", "trial": {"kagutsuchi": True}}))  # won: kept for good
         self.assertTrue(P.trial_needed({"blade_id": "kagutsuchi", "trial": {"ikazuchi": True}}))   # the approval is per blade
@@ -48,6 +54,8 @@ class Dec23Trial(unittest.TestCase):
 
     def test_trial_needed_follows_the_all_blades_knob(self):
         z = {"blade_id": "zangetsu", "shikai": True}
+        self.assertTrue(P.trial_needed(z))
+        P.TRIAL_ALL_BLADES = False
         self.assertFalse(P.trial_needed(z))
         P.TRIAL_ALL_BLADES = True
         self.assertTrue(P.trial_needed(z))
@@ -110,7 +118,7 @@ class Dec23Trial(unittest.TestCase):
             return "released"
 
         async def load(uid):
-            return {"user_id": uid}, {"blade_id": "zangetsu", "shikai": True}
+            return {"user_id": uid}, {"blade_id": "not_a_registered_blade", "shikai": True}
 
         P._load = load
         self.assertEqual(asyncio.run(P._wrap_release(orig)(ctx(), "2")), "released")
@@ -145,13 +153,23 @@ class Dec23Trial(unittest.TestCase):
 
         for z in ({"blade_id": "ikazuchi"},                                                        # Shikai not open
                   {"blade_id": "ikazuchi", "shikai": True, "trial": {"ikazuchi": True}},         # already approved
-                  {"blade_id": "ikazuchi", "shikai": True, "bankai": True},                      # Bankai already open
-                  {"blade_id": "zangetsu", "shikai": True}):                                    # old blade
+                  {"blade_id": "ikazuchi", "shikai": True, "bankai": True}):                    # Bankai already open
             async def load(uid, z=z):
                 return {"user_id": uid}, z
             P._load = load
             out = asyncio.run(P._wrap_panel(orig)(ctx(), ""))
             self.assertEqual(sum(1 for r in out.rows for b in r if b[1] == "d23t"), 0, z)
+
+    def test_panel_offers_trial_for_previously_uncovered_blades(self):
+        async def orig(c, arg):
+            return SimpleNamespace(rows=[[("Back", "nav", "")]])
+
+        async def load(uid):
+            return {"user_id": uid}, {"blade_id": "zangetsu", "shikai": True}
+
+        P._load = load
+        out = asyncio.run(P._wrap_panel(orig)(ctx(), ""))
+        self.assertEqual([r[0][1] for r in out.rows], ["d23t", "nav"])
 
     def test_panel_wrapper_tolerates_a_panel_without_rows(self):
         async def orig(c, arg):
