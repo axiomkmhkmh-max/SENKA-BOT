@@ -140,6 +140,7 @@ class Katen(unittest.TestCase):
         st, a, b, rng = mk("katen_kyokotsu", foe_hp=3_000_000)
         E._x(a)["gauge"] = 100
         E.do_action(st, "gx", rng)
+        self.assertEqual(E._x(a).get("kt_active"), 1, f"kit={a.get('kit')} form={a.get('form')} x={E._x(a)}")
         self.assertTrue(K.is_kit(a), repr(a.get("kit")))
         self.assertEqual(a["form"]["on"], 2)
         self.assertGreater(b["hp"], 0, f"foe hp={b['hp']}")
