@@ -245,7 +245,7 @@ async def on_text(message: Message):
     # Telegram may route /command@BotUsername through the generic text handler
     # when the mention does not match the runtime bot username. Normalize it
     # here so slash commands behave exactly like their unmentioned form.
-    match = re.match(r"^\\s*/([a-zA-Z0-9_]+)(?:@[a-zA-Z0-9_]+)?(?:\\s+(.*))?$", text)
+    match = re.match(r"^\s*/([a-zA-Z0-9_]+)(?:@[a-zA-Z0-9_]+)?(?:\s+(.*))?$", text)
     if match:
         intent = COMMANDS.get(match.group(1).lower())
         if intent:
