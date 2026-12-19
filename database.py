@@ -96,6 +96,7 @@ async def ensure_indexes():
         "hunter_stats": [([("claims", DESCENDING), ("earned", DESCENDING)], {})],
         "hunter_weekly": [([("week", ASCENDING), ("claims", DESCENDING), ("earned", DESCENDING)], {})],
         "hunter_contracts": [([("uid", ASCENDING), ("day", ASCENDING), ("status", ASCENDING)], {})],
+        "hunter_contracts": [([("expire_at", ASCENDING)], {"expireAfterSeconds": 0})],
         "org_season_scores": [([("season", ASCENDING), ("points", DESCENDING)], {})],
         "org_season_awards": [([("season", ASCENDING), ("rank", ASCENDING)], {})],
         "hall_records": [([("category", ASCENDING), ("value", DESCENDING)], {}),
