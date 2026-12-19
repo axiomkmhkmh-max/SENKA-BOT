@@ -51,3 +51,9 @@ EXTRA_TYPES = {
            m=0.8, steal_re=0.20, debuff={"dmg": -0.10, "t": 2}),
     ],
 }
+
+# Dec 26, batch 5: counterplay moves (Shunpo: Behind, Snare Mine ...) - every one has a clear answer, see data_abilities_pack2.
+from data_abilities_pack2 import COUNTER_TYPES  # noqa: E402
+for _fid, _lst in COUNTER_TYPES.items():
+    _have = {t["id"] for t in EXTRA_TYPES.get(_fid, [])}
+    EXTRA_TYPES.setdefault(_fid, []).extend(t for t in _lst if t["id"] not in _have)
