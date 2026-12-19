@@ -869,17 +869,10 @@ def _range_move(state, side, action):
 
 
 def can(f, action, state=None):
-    # Kit blades own their slot availability. Resolve these before the generic ability-family
-    # gate so a Shinigami's ability map cannot hide Zangetsu/Katen's phase-specific buttons.
-    if KIT.is_kit(f) and action in KIT.SLOTS:
-        if f["kit"].get("id") == "katen_kyokotsu" and f["form"].get("on") == 2:
-            return False  # Katen Bankai acts are scripted; manual slots cannot skip/reorder them.
-        spec = f.get(action)
-        if not spec:
-            return False
-        x = _x(f)
-        cd_key = "tcd" if action == "bt" else action + "_cd"
-        return int(x.get(cd_key, 0)) <= 0 and f["re"] >= f["max_re"] * float(spec.get("cost", 0))
+    # Katen's Bankai is a timed, server-scripted four-act sequence. No manual slot
+    # may be pressed during it; other blades retain their normal engine availability rules.
+    if KIT.is_kit(f) and f["kit"].get("id") == "katen_kyokotsu" and f["form"].get("on") == 2 and action in KIT.SLOTS:
+        return False
     ban = f.get("fmt_ban")
     if ban and str(action).split(":")[0] in ban:  # Tactical Duel Rules: the format forbids this action
         return False
@@ -2074,10 +2067,6 @@ def _ai_core(state, side, rng):
 def new_state(a, b, rng, pvp=False, duel_rules=None):
     """duel_rules (default: same as pvp) switches on the duel balance rules (DUEL in data_misc). A bracket tournament with the
     standard kit passes pvp=True, duel_rules=False: Konpaku lives, but the plain damage rules."""
-    # Every kit blade must initialize from its identity, including Katen when the legacy
-    # generic blade slots are empty. This also covers non-service callers and test/simulator fighters.
-    KIT.init_fighter(a)
-    KIT.init_fighter(b)
     duel = bool(pvp) if duel_rules is None else bool(duel_rules)
     if pvp:
         a["kd_any"] = b["kd_any"] = True
