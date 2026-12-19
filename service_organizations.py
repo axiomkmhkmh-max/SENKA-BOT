@@ -25,6 +25,9 @@ async def contribute(gid: str, points: int, source: str = "activity") -> dict:
         return {}
     wk = week_id()
     await col("guilds").update_one(
+        {"_id": gid, "kind": "clan", "org_week": {"$ne": wk}},
+        {"$set": {"org_week": wk, "org_week_points": 0}})
+    await col("guilds").update_one(
         {"_id": gid, "kind": "clan"},
         {"$inc": {"org_xp": points, "org_total_xp": points, "org_week_points": points},
          "$set": {"org_week": wk, "org_last_source": source}})
@@ -72,3 +75,21 @@ async def org_profile(gid: str) -> dict:
     g["org_level"] = org_level(xp)
     g["org_next_xp"] = org_next_xp(g["org_level"])
     return g
+
+
+
+async def archive_week(week: str) -> list:
+    """Snapshot the three leading player-founded organizations before weekly points roll over."""
+    rows = await col("guilds").find({"kind": "clan", "org_week": str(week)}).sort(
+        [("org_week_points", -1), ("org_level", -1), ("members", -1)]).limit(3).to_list(3)
+    if rows:
+        from service_hall import add_record
+        for rank, g in enumerate(rows, 1):
+            await add_record("organization", str(week), int(g.get("leader") or 0),
+                             g.get("name_fa") or g.get("name_en") or str(g["_id"]),
+                             int(g.get("org_week_points", 0)),
+                             f"Organization Week {week} · Rank {rank}",
+                             f"Organization Week {week} · Rank {rank}",
+                             {"guild_id": g["_id"], "members": int(g.get("members", 0)),
+                              "org_level": int(g.get("org_level", 1))}, rank=rank)
+    return rows
