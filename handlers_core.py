@@ -241,7 +241,16 @@ async def on_command(message: Message, command: CommandObject):
 
 @router.message(F.text)
 async def on_text(message: Message):
-    await handle_text(message, message.text or "")
+    text = message.text or ""
+    # Telegram may route /command@BotUsername through the generic text handler
+    # when the mention does not match the runtime bot username. Normalize it
+    # here so slash commands behave exactly like their unmentioned form.
+    match = re.match(r"^\\s*/([a-zA-Z0-9_]+)(?:@[a-zA-Z0-9_]+)?(?:\\s+(.*))?$", text)
+    if match:
+        intent = COMMANDS.get(match.group(1).lower())
+        if intent:
+            text = word_for(intent)
+    await handle_text(message, text)
 
 
 _admin_menu_done: set = set()
