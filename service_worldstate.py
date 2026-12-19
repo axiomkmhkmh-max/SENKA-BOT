@@ -148,6 +148,11 @@ async def territory_score(ch: dict, loc: str, pts: int, st: dict):
         {"_id": f"{week_id()}:{loc}"},
         {"$inc": {f"scores.{gid}": pts}, "$setOnInsert": {"expire_at": datetime.now(timezone.utc) + timedelta(days=60), "week": week_id(), "loc": loc}},
         upsert=True)
+    try:
+        from service_organizations import contribute
+        await contribute(gid, pts * 2, "territory")
+    except Exception:
+        log.exception("organization territory contribution failed for %s", gid)
 
 
 async def territory_income(uid: int, loc: str, coins: int, xp: int = 0):
@@ -200,6 +205,11 @@ async def _territory_rollover():
     claim = await col("world_state").update_one({"_id": WS_ID, "terr_week": old}, {"$set": {"terr_week": wk}})
     if not claim.modified_count:
         return []
+    try:
+        from service_organizations import archive_week
+        await archive_week(old)
+    except Exception:
+        log.exception("organization weekly archive failed for %s", old)
     st = await game_settings()
     changes = []
     for loc in {d["loc"] async for d in col("territory_scores").find({"week": old}, {"loc": 1})}:
@@ -405,6 +415,16 @@ async def _season_rollover():
     sid = cur["id"]
     top = await season_top(sid, 10)
     pvp_top = await col("characters").find({}, {"user_id": 1, "name": 1, "rating": 1}).sort("rating", -1).limit(3).to_list(3)
+    try:
+        from service_hall import add_record
+        for rank, row in enumerate(top[:3], 1):
+            await add_record("season", f"{sid}", row["user_id"], row.get("name") or str(row["user_id"]),
+                             int(row.get("pts", 0)), f"Season {sid} · Rank {rank}", f"Season {sid} · Rank {rank}", rank=rank)
+        for rank, row in enumerate(pvp_top[:3], 1):
+            await add_record("pvp", f"{sid}", row["user_id"], row.get("name") or str(row["user_id"]),
+                             int(row.get("rating", 0)), f"PvP Season {sid} · Rank {rank}", f"PvP Season {sid} · Rank {rank}", rank=rank)
+    except Exception:
+        log.exception("Hall of Fame season records failed for %s", sid)
     dm = []
     shares = (1.0, 0.6, 0.4)
     prize_r = ("Legendary", "Epic", "Rare")
