@@ -326,7 +326,23 @@ async def bounty_hunter_board(ctx, arg):
         rank = __import__("service_hunters").hunter_rank(h.get("claims", 0))
         title = rank["fa" if ctx.lang == "fa" else "en"]
         lines.append(f"{i}. <b>{esc(h.get('name', '?'))}</b> · {title} · {fnum(h.get('claims', 0), ctx.lang)} · {fnum(h.get('earned', 0), ctx.lang)} 🪙")
-    return Out("\n".join(lines), [nav(ctx, ("bty", ""))])
+    return Out("\n".join(lines), [
+        [("📅 " + ("رتبه‌بندی هفتگی" if ctx.lang == "fa" else "Weekly ranking"), "btw", "")],
+        nav(ctx, ("bty", ""))])
+
+
+@action("btw")
+async def bounty_hunter_weekly(ctx, arg):
+    from service_hunters import top_hunters
+    rows = await top_hunters(15, weekly=True)
+    lines = [head(ctx, "ttl_bty") + ("رتبه‌بندی هفتگی شکارچیان" if ctx.lang == "fa" else "Weekly Hunter Ranking")]
+    if not rows:
+        lines.append(ctx.t("hunter_none"))
+    for i, h in enumerate(rows, 1):
+        lines.append(f"{i}. <b>{esc(h.get('name', '?'))}</b> · {fnum(h.get('claims', 0), ctx.lang)} · {fnum(h.get('earned', 0), ctx.lang)} 🪙")
+    return Out("\n".join(lines), [
+        [("🏆 " + ("رتبه‌بندی کل" if ctx.lang == "fa" else "All-time ranking"), "bth", "")],
+        nav(ctx, ("bty", ""))])
 
 
 @action("btn")
