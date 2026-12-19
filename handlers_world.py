@@ -216,7 +216,10 @@ async def territory_siege_start(ctx, arg):
         "role": ("فقط رهبر یا افسر گیلد می‌تواند محاصره را آغاز کند.", "Only a guild leader or officer can start a siege."),
         "unclaimed": ("این قلمرو هنوز مالک ندارد؛ از رقابت هفتگی استفاده کن.", "This territory is unclaimed; use the weekly territory contest."),
         "own": ("گیلد خودت مالک این قلمرو است.", "Your guild already owns this territory."),
-        "small": ("گیلد برای محاصره حداقل به سه عضو نیاز دارد.", "A guild needs at least three members to start a siege."),
+        "small": ("گیلد برای محاصره حداقل به تعداد اعضای تعیین‌شده نیاز دارد.", "Your guild does not meet the minimum member requirement."),
+        "disabled": ("جنگ قلمروها فعلاً غیرفعال است.", "Territory warfare is currently disabled."),
+        "level": ("سطح تو برای آغاز محاصره کافی نیست.", "Your level is too low to start a siege."),
+        "young": ("حساب تو هنوز شرایط سنی شرکت در محاصره را ندارد.", "Your account is too new to start a siege."),
         "active": ("در این منطقه محاصره‌ی فعالی در جریان است.", "A siege is already active here."),
         "busy": ("آغاز محاصره ممکن نشد؛ دوباره تلاش کن.", "The siege could not be started; try again."),
     }
