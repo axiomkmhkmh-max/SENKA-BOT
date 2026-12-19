@@ -31,7 +31,11 @@ async def contribute(gid: str, points: int, source: str = "activity") -> dict:
         {"_id": gid, "kind": "clan"},
         {"$inc": {"org_xp": points, "org_total_xp": points, "org_week_points": points},
          "$set": {"org_week": wk, "org_last_source": source}})
-    fresh = await col("guilds").find_one({"_id": gid}, {"org_xp": 1, "org_level": 1, "org_week_points": 1})
+    fresh = await col("guilds").find_one({"_id": gid}, {"org_xp": 1, "org_level": 1, "org_week_points": 1,
+                                                        "name_fa": 1, "name_en": 1})
+    from service_competitive import record_org_season_points
+    await record_org_season_points(gid, points, (fresh or {}).get("name_fa", ""),
+                                   (fresh or {}).get("name_en", ""))
     xp = int((fresh or {}).get("org_xp", 0))
     level = org_level(xp)
     await col("guilds").update_one({"_id": gid}, {"$set": {"org_level": level}})
