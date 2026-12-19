@@ -222,7 +222,7 @@ COMMANDS = {"home": "home", "profile": "profile", "explore": "explore", "battle"
             "pvptop": "pvptop", "leveltop": "leveltop", "consumables": "consumables", "mygear": "mygear",
             "aworld": "admin_world", "ausers": "admin_users", "asettings": "admin_settings", "announce": "admin_announce",
             "alog": "admin_log", "aadmins": "admin_admins",
-            "catalog": "catalog", "wishforge": "wish", "relic": "gear", "evolution": "evolution", "news": "chronicle", "land": "territory", "wanted": "bounty", "tournament": "tour", "hof": "hof"}
+            "catalog": "catalog", "wishforge": "wish", "relic": "gear", "evolution": "evolution", "news": "chronicle", "land": "territory", "wanted": "bounty", "tournament": "tour", "hof": "hof", "rival": "rival", "org": "gld", "organization": "gld"}
 
 from data_races import LOCATIONS as _LOCS  # noqa: E402
 COMMANDS.update({"go_" + k: "go_" + k for k in _LOCS})  # /go_rukongai, /go_hueco_mundo ... (hidden from the menu)
