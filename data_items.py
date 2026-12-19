@@ -479,6 +479,6 @@ for _w in DIVINE_WEAPONS:
     _w["stats"] = {"dmg": round(_w["attack"] / 10000, 3)}
 DIVINE_BY_ID.update({x["_id"]: x for x in DIVINE_WEAPONS})
 DIVINE_BY_CATEGORY["weapon"] = DIVINE_WEAPONS
-DIVINE_ITEMS.extend(DIVINE_WEAPONS)
 ITEMS += DIVINE_ITEMS
 ALL.update(DIVINE_BY_ID)
+ALL.update({x["_id"]: x for x in DIVINE_WEAPONS})
