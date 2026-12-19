@@ -25,7 +25,7 @@ import time
 log = logging.getLogger("senka.dec23trial")
 
 # ---- knobs ----------------------------------------------------------------------------------------------------------------
-TRIAL_ALL_BLADES = False     # True: every blade needs the spirit's approval. False: only the original blades (dec23_originals)
+TRIAL_ALL_BLADES = True      # Every registered Zanpakuto needs its spirit's approval before Bankai; existing Bankai stays grandfathered.
 TRIAL_SPIRIT_DMG = 1.30      # the spirit's damage multiplier (the Inner World duel uses 1.10)
 TRIAL_SPIRIT_HP = 1.25       # the spirit's HP multiplier (1.0 = same pool as the player)
 TRIAL_CD = 6 * 3600          # seconds to wait after a lost trial (per blade)
@@ -58,7 +58,7 @@ def trial_needed(z: dict) -> bool:
     """True when this Zanpakutō state (characters.zanpakuto) holds a blade that asks for approval that has not been given yet."""
     z = z or {}
     bid = z.get("blade_id")
-    if not bid or z.get("bankai") or bid not in trial_blades():
+    if not bid or not z.get("shikai") or z.get("bankai") or bid not in trial_blades():
         return False
     return not trial_passed(z, bid)
 
