@@ -255,7 +255,6 @@ async def sg_panel(ctx, arg):
         return Out(alert=_T(ctx, "اهداف فصل فعلاً خاموشه.", "Season goals are switched off."))
     k = float(st.get("sg_k", 1.0))
     doc = await col("season_goals").find_one({"_id": f"{sid}:{ctx.uid}"})
-    rep = await col("reputation").find_one({"_id": int(ctx.uid)}) or {}
     done = set((doc or {}).get("done") or [])
     days = max(0, (end - int(time.time())) // 86400) if end else 0
     lines = [_T(ctx, f"🏆 <b>اهداف فصل {fnum(sid, L)}</b>  <i>({fnum(days, L)} روز مانده)</i>",
@@ -270,24 +269,40 @@ async def sg_panel(ctx, arg):
     else:
         lines.append(_T(ctx, "🎁 هر هدف به محض پر شدن خودش سکه و آوازه می‌دهد؛ چهارتایش = عنوان فصل + یک دراپ.",
                         "🎁 Each goal pays coins and reputation the moment it fills; all four = the season title + a drop."))
+    rows = []
+    rows.append([(_T(ctx, "🎖 پنل آوازه", "🎖 Reputation panel"), "s6p", "")])
+    rows.append(nav(ctx, ("xf", "")))
+    return Out("\n".join(lines), rows)
+
+
+async def rep_panel(ctx, arg):
+    from database import col
+    from i18n import fnum
+    from ui import Out, nav
+    L = ctx.lang
+    rep = await col("reputation").find_one({"_id": int(ctx.uid)}) or {}
     pts = int(rep.get("pts", 0))
     tier = tier_of(pts)
     nxt = next_tier_need(pts)
+    lines = [_T(ctx, f"🎖 <b>آوازهٔ تو</b>", f"🎖 <b>Your reputation</b>")]
+    lines.append(_T(ctx, f"امتیاز: <b>{fnum(pts, L)}</b> · درجه: <b>{TIER_NAMES[tier][0]}</b>",
+                    f"Points: <b>{pts}</b> · Rank: <b>{TIER_NAMES[tier][1]}</b>"))
+    lines.append(_T(ctx, f"درجهٔ بعدی: {fnum(nxt, L)} آوازه", f"Next rank: {nxt} reputation") if nxt else _T(ctx, "به بالاترین درجه رسیده‌ای.", "You have reached the highest rank."))
     lines.append("")
-    lines.append(_T(ctx, f"🎖 <b>آوازه:</b> {fnum(pts, L)} · درجه: <b>{TIER_NAMES[tier][0]}</b>"
-                         + (f" · درجهٔ بعد در {fnum(nxt, L)}" if nxt else " · بالاترین درجه"),
-                    f"🎖 <b>Reputation:</b> {pts} · tier: <b>{TIER_NAMES[tier][1]}</b>" + (f" · next at {nxt}" if nxt else " · top tier")))
+    for idx, need in enumerate(REP_TIERS, 1):
+        status = "✅" if idx in {int(x) for x in (rep.get("claimed") or [])} else ("🎁" if pts >= need else "▫️")
+        lines.append(f"{status} {TIER_NAMES[idx][0] if L == 'fa' else TIER_NAMES[idx][1]} — {fnum(need, L)}")
     if rep.get("titles"):
+        lines.append("")
         lines.append(_T(ctx, "👑 عنوان‌ها: ", "👑 Titles: ") + " · ".join(_T(ctx, f"قهرمان فصل {fnum(s, L)}", f"Season {s} Champion") for s in sorted(rep["titles"])))
     if rep.get("mentor_coins"):
-        lines.append(_T(ctx, f"🧑‍🏫 جایزه‌های مربی‌گری تا الان: {fnum(rep['mentor_coins'], L)} 🪙",
-                        f"🧑‍🏫 Mentoring rewards so far: {rep['mentor_coins']} 🪙"))
+        lines.append(_T(ctx, f"🧑‍🏫 مجموع پاداش مربی‌گری: {fnum(rep['mentor_coins'], L)} سکه",
+                        f"🧑‍🏫 Total mentoring rewards: {rep['mentor_coins']} coins"))
     rows = []
     if claimable_tiers(pts, rep.get("claimed")):
-        rows.append([(_T(ctx, "🎖 دریافت جایزهٔ آوازه", "🎖 Claim reputation reward"), "s6r", "")])
-    rows.append([(_T(ctx, "👥 هدف هفتگی گروه", "👥 Group weekly goal"), "s6g", "")])
-    rows.append(nav(ctx, ("xf", "")))
-    return Out("\n".join(lines), rows)
+        rows.append([(_T(ctx, "🎁 دریافت جوایز آماده", "🎁 Claim available rewards"), "s6r", "")])
+    rows.append(nav(ctx, ("s6l", "")))
+    return Out("\\n".join(lines), rows)
 
 
 async def rep_claim(ctx, arg):
@@ -569,11 +584,11 @@ async def _late_install():
         await asyncio.sleep(2.0)
         import ui
         reg = ui.REGISTRY
-        reg["s6l"], reg["s6r"], reg["s6g"], reg["s6c"] = sg_panel, rep_claim, gg_panel, gg_claim
+        reg["s6l"], reg["s6p"], reg["s6r"], reg["s6g"], reg["s6c"] = sg_panel, rep_panel, rep_claim, gg_panel, gg_claim
         if "xf" in reg:
             reg["xf"] = _wrap_hub(reg["xf"])
         for code, fn in list(reg.items()):
-            if not getattr(fn, "__dec26f__", False) and code not in ("s6l", "s6r", "s6g", "s6c"):
+            if not getattr(fn, "__dec26f__", False) and code not in ("s6l", "s6p", "s6r", "s6g", "s6c"):
                 reg[code] = _track(fn)
         log.info("dec26f: season goals, reputation and group goal panels installed")
     except Exception:
