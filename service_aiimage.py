@@ -71,7 +71,7 @@ _STATIC_GROUPS = [
     # Exploration and world activities
     ("battle", "A dramatic wide battlefield in the spirit world, a lone Soul Reaper and distant enemy silhouettes facing off across broken stone ground, towering Japanese fortress architecture and drifting spiritual mist, cinematic high-detail MMORPG environment concept art, no text, no numbers, no interface", ["bt", "bsk", "bsa"]),
     ("world_boss_arena", "A colossal world-boss arena beyond the gates of Soul Society, shattered stone causeways, immense ancient pillars and a vast circular battlefield under a storm-lit sky, tiny distant warrior silhouettes for scale, cinematic high-detail MMORPG environment concept art, no text, no numbers, no player details, no interface", ["wb_arena"]),
-    ("moon_raid", "A gigantic fractured moon hanging above an ancient Japanese shrine and a wide ruined raid battlefield, monumental celestial creature silhouette emerging through clouds, cinematic high-detail MMORPG environment concept art, no text, no numbers, no interface", ["mra", "mri", "mrb"]),
+    ("moon_raid", "A gigantic fractured moon hanging above an ancient Japanese shrine and a wide ruined raid battlefield, monumental celestial creature silhouette emerging through clouds, cinematic high-detail MMORPG environment concept art, no text, no numbers, no interface", ["mra", "mri", "mrb", "mnr"]),
     ("hollow_raid", "A ruined fortress courtyard swallowed by a dimensional storm, several towering Hollow silhouettes looming beyond the broken gates, cinematic high-detail MMORPG environment concept art, no text, no numbers, no interface", ["hra", "hrb", "hrp"]),
     ("pvp", "A vast Japanese dueling arena with two distant swordsmen facing each other across a polished stone circle, quiet spectators and tall neutral banners, cinematic high-detail MMORPG environment concept art, no text, no numbers, no interface", ["duel", "dua", "dud", "pa", "gdu"]),
     ("expedition", "A long expedition road crossing a vast spirit-world valley toward a distant ruined shrine, a small travelling party seen from behind, cinematic high-detail MMORPG environment concept art, no text, no numbers, no interface", ["expd", "expc"]),
@@ -82,7 +82,7 @@ _STATIC_GROUPS = [
     ("dungeon", "The entrance to a colossal underground dungeon beneath a ruined shrine, ancient stone stairs descending into blue-gray mist, cinematic high-detail MMORPG environment concept art, no runic writing, no interface", ["dgn"]),
     ("quest", "An imposing mission chamber inside a Soul Reaper barracks, a large wooden assignment board, maps and sealed scrolls arranged under lantern light, cinematic high-detail MMORPG environment concept art, no readable writing", ["qst", "qc", "avl", "avs", "rsh", "rr1"]),
     ("achievements", "A ceremonial hall lined with stone monuments and empty honor plaques, shafts of daylight illuminating a central display platform, cinematic high-detail MMORPG environment concept art, no text or numbers", ["lbs", "lbg"]),
-    ("bounty", "A shadowy bounty office with a large pinned silhouette sketch board, sealed papers and a single lantern, cinematic high-detail MMORPG environment concept art, no readable text or numbers", ["bty", "btn", "btp"]),
+    ("bounty", "A shadowy bounty office with a large pinned silhouette sketch board, sealed papers and a single lantern, cinematic high-detail MMORPG environment concept art, no readable text or numbers", ["bty", "btn", "btp", "wnt"]),
     ("daily", "A graceful hell butterfly carrying a small sealed gift over quiet tiled rooftops at dawn, distant spirit-world towers, cinematic high-detail MMORPG environment concept art, no text", ["dly", "prs"]),
     ("rank", "A monumental tournament arena with a central victory platform, empty spectator tiers and tall neutral banners, cinematic high-detail MMORPG environment concept art, natural daylight, no writing or numbers", ["rnk", "brk", "brl"]),
     ("soulrush", "Several Soul Reapers flash-stepping across layered rooftops above a sprawling spirit city, motion suggested through wind and trailing cloth, cinematic high-detail MMORPG environment concept art, no text", ["rce"]),
@@ -134,6 +134,14 @@ _STATIC_GROUPS = [
     # Seasonal progression
     ("season_goals", "A vast Soul Society tournament arena at twilight, a lone black-robed swordsman standing before a monumental stone scoreboard carved with blank panels, distant pagodas and drifting mist, cinematic high-detail MMORPG environment concept art, natural cold blue-gray light with restrained warm lantern highlights, no writing or numbers", ["s6l"]),
     ("renown", "A majestic Japanese spirit-world hall of honor, monumental stone steps leading to an elevated throne and a radiant silver laurel crest, tall banners and drifting clouds, cinematic high-detail MMORPG environment concept art, natural colors, no writing, no numbers, no interface", ["s6p"]),
+    ("catalog", "A vast Soul Society archive gallery displaying sealed scrolls, illustrated weapon records and carefully arranged artifact specimens in glass cases, refined Japanese architecture, crisp Bleach manga-inspired anime key art, no readable writing, no text, no interface", ["cat"]),
+    ("espada_board", "The grand throne chamber of Las Noches, ten imposing Espada silhouettes arranged along a long white stone hall beneath immense arches, stark moonlight and restrained spiritual pressure, Bleach anime and manga visual language, no text, no numbers, no interface", ["esp"]),
+    ("trade_hub", "A discreet exchange hall in the Rukongai district, two Soul Reapers meeting across a low wooden counter with sealed parcels and a katana case, atmospheric Japanese architecture, Bleach anime visual language, no readable writing, no text, no interface", ["trdhub"]),
+    ("wheel", "A mysterious Urahara-style underground chamber with a large ornate wooden fortune wheel on a raised platform, paper charms and lantern-lit shelves, Bleach anime and manga visual language, no text, no numbers, no interface", ["whl"]),
+    ("winter_event", "A snow-covered Seireitei courtyard at winter night, white rooftops and pine trees under falling snow, a quiet festival lantern path and distant Soul Reaper silhouettes, Bleach anime and manga visual language, no text, no numbers, no interface", ["xms"]),
+    ("spirit_status", "A Soul Reaper standing in a quiet spiritual assessment chamber as layered reiatsu currents shimmer around the figure, elegant white stone and black timber architecture, Bleach anime and manga visual language, no symbols, no text, no interface", ["bst"]),
+    ("admin", "A secure command office inside the Seireitei headquarters, a long dark wooden desk, sealed scrolls, a large blank planning board and orderly shelves, cinematic Bleach anime and manga visual language, no readable writing, no text, no interface", ["adm", "adw", "adu", "ads", "adc", "adl", "ada"]),
+
 ]
 
 STATIC: dict = {}
@@ -462,7 +470,7 @@ async def send_pic(bot, chat_id, pic: Pic, caption: str, kb=None):
 
 async def _ensure_with_action(bot, chat_id, key, prompt) -> Optional[Pic]:
     """Wait for the shared generation task; timeout never cancels the underlying cache fill."""
-    task = asyncio.ensure_future(ensure(key, prompt, wait=float(settings.ai_img_wait)))
+    task = asyncio.ensure_future(ensure(key, prompt, wait=max(45.0, float(settings.ai_img_wait))))
     done, _ = await asyncio.wait({task}, timeout=0.8)
     if not done:
         try:
@@ -523,6 +531,8 @@ async def deliver(cb, ctx, out, kb, code: Optional[str], arg: str) -> bool:
                     await cb.bot.send_message(msg.chat.id, out.text, reply_markup=kb)
             except TelegramBadRequest as e:
                 if "not modified" in str(e).lower():
+                    if caption is None:
+                        await cb.bot.send_message(msg.chat.id, out.text, reply_markup=kb)
                     return True
                 raise
         else:
