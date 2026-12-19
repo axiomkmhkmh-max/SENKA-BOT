@@ -11,6 +11,12 @@ from test_nov26_balance import fighter
 
 
 class Nov26Requests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        # The production startup chain installs this final balance pack after Dec 21.
+        import znp_power_pack
+        znp_power_pack.install()
+
     def test_hado_hits_harder_and_may_pass_the_blow_cap_in_duels(self):
         self.assertGreaterEqual(E.HADO_DMG_K, 3.0)
         self.assertGreater(E.HADO_HIT_CAP, 0.30)

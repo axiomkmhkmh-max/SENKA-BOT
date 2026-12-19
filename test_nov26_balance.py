@@ -21,6 +21,12 @@ def fighter(name, level=150, zan=250, hak=120, regen=0.0, hpk=1.35):
 
 
 class Rules(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        # Exercise the final production balance stack, including the later Hadō runtime cap.
+        import znp_power_pack
+        znp_power_pack.install()
+
     def test_cap_scale_follows_power_and_is_bounded(self):
         self.assertAlmostEqual(BAL.cap_scale(100, 100), 1.0)
         self.assertGreater(BAL.cap_scale(200, 100), 1.0)

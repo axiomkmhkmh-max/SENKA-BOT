@@ -20,8 +20,8 @@ import engine_kit as K
 log = logging.getLogger("senka.kyoka")
 
 BLADE = "kyoka_suigetsu"
-SHIKAI_T = 6            # release turn + 5 actions (the counter ticks at the start of each own turn)
-SHIKAI_CD = 9           # counted from the release: 6 turns of Shikai + 3 turns of cooldown
+SHIKAI_T = 5            # release turn + 4 full player actions (the counter ticks at the start of each own turn)
+SHIKAI_CD = 9           # counted from the release: 5 counter ticks + 4 cooldown ticks
 EXTRA_DODGE = {"base": 0.05, "shikai": 0.0}     # on top of the engine's own +10% / +25%
 EXTRA_RED = {"base": 0.15, "shikai": 0.20}      # damage taken
 ILLUSION_STEP, ILLUSION_MAX, MISS_CAP = 0.05, 3, 0.65

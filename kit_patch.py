@@ -13,7 +13,7 @@ def specs_for(blade, phase, used=()):
     ready = all(a in used for a in ("kt_a1", "kt_a2", "kt_a3"))
     for slot, act, ic, cost in _ACTS:
         # the final act opens after the other three (the panel, with used=(), lists all four)
-        if "kt_" + act in used or (act == "a4" and used and not ready):
+        if "kt_" + act in used or (act == "a4" and not ready):
             continue
         fa, en = K.KT_ACT_NAMES[act]
         out[slot] = {"fa": fa, "en": en, "cost": cost, "cd": 99, "once": True,

@@ -51,6 +51,9 @@ class BuyFlow(unittest.TestCase):
     def setUp(self):
         import handlers_zanpakuto as H
         self.H = H
+        from config import settings
+        self._owner_id = settings.owner_id
+        settings.owner_id = 999999  # this purchase-flow fixture must exercise a normal player, not the free owner account
         self.ch = {"user_id": 1, "race": "shinigami", "level": 60, "coins": 25_000_000, "zanpakuto": {}}
         self.coins_log = []
 
@@ -97,6 +100,8 @@ class BuyFlow(unittest.TestCase):
 
     def tearDown(self):
         self.H.col, self.H.get_char, self.H.add_coins, self.H.try_cooldown = self._saved
+        from config import settings
+        settings.owner_id = self._owner_id
         import znp_lock
         znp_lock.col = self._lock_col
 

@@ -1186,7 +1186,7 @@ def start_turn(state, rng):
     f["fx"] = [x for x in f["fx"] if x["t"] > 0 or x["k"] == "skip"]
     if f.get("ab"):
         _ab_turn_start(state, side, ev, rng)
-    KIT.turn_start(state, side, rng, ev)  # shikai timer, Daruma timer, Katen's scripted Bankai acts
+    KIT.turn_start(state, side, rng, ev)  # Shikai timers, Daruma and kit-specific turn effects
     fm = f["form"]
     if fm["fat"] > 0:
         fm["fat"] -= 1
@@ -2045,9 +2045,14 @@ def _ai_core(state, side, rng):
             return "sd"
     if can(f, "kd") and r < 0.14:  # Nov 26: a Hadō now and then (it is on cooldown after each cast), the sword does the rest
         return "kd"
-    if r < 0.70:
+    # Equal PvP stand-ins must not spend so many turns guarding that their capped passive
+    # recovery outpaces their attacks. Keep PvE behaviour unchanged; duels use a more decisive
+    # attack/guard split while preserving a small defensive chance.
+    attack_cutoff = 0.85 if state.get("duel") else 0.70
+    guard_cutoff = 0.90 if state.get("duel") else 0.85
+    if r < attack_cutoff:
         return "atk"
-    if r < 0.85:
+    if r < guard_cutoff:
         return "df"
     for a in ("f2", "hvy"):
         if can(f, a) and (a != "f2" or f["hp"] < f["max_hp"] * 0.6):

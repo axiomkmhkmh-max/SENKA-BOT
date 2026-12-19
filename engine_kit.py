@@ -210,7 +210,9 @@ def phase(f) -> str:
 
 def init_fighter(f):
     """Call once when the fighter is built (service_combat.build_player). No-op for any other blade."""
-    if f.get("blade") not in BLADES or not (f.get("bt") or f.get("b2") or f.get("bu")):
+    # Kit blades own their phase-specific buttons. Katen can have no legacy base bt/b2/bu
+    # slot, but must still initialize so its scripted Bankai and Shikai kit are active.
+    if f.get("blade") not in BLADES:
         return
     f["kit"] = {"id": f["blade"], "bt0": f.get("bt"), "b20": f.get("b2"), "ph": ""}
     f["b3"] = f["b4"] = f["b5"] = f["bu"] = None
@@ -307,7 +309,9 @@ def on_bankai_end(state, side, ev):
     _drop_bf(f, "kit_bankai")
     if f["kit"]["id"] == "zangetsu":   # no seal for Ichigo: Tensa Zangetsu is once per fight anyway
         x["horn"] = 0
+        x["tcd"] = 0
         refresh(f)
+        x["tcd"] = 0
         text(ev, f["name"], "🌑 بانکای تموم شد؛ ایچیگو به حالت عادی برگشت.", "🌑 The Bankai ends; Ichigo returns to his normal state.")
         return
     E.add_bf(f, {"seal": True, "t": BANKAI_SEAL}, side, "kit_seal")   # no special skills for 3 turns

@@ -45,7 +45,14 @@ def T(ctx, fa, en):
 # ---- pure helpers (tests call these) -----------------------------------------------------------------------------------------
 def stakeable(it) -> bool:
     """Can this catalog item be staked?"""
-    return bool(it) and it.get("rarity") in STAKE_POINTS and it.get("category") in STAKE_CATEGORIES and not it.get("special")
+    if not it or it.get("rarity") not in STAKE_POINTS or it.get("category") not in STAKE_CATEGORIES:
+        return False
+    if not it.get("special"):
+        return True
+    # The ten named Mythic rewards are intentionally special (not random drops), but
+    # the Mythic wheel explicitly accepts them as high-value stakes.
+    from data_mythic import MYTHIC_ITEM_IDS
+    return it.get("_id") in MYTHIC_ITEM_IDS or it.get("item_id") in MYTHIC_ITEM_IDS
 
 
 def stake_points(it, n: int) -> int:

@@ -2,10 +2,12 @@ name: SENKA competitive regression tests
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches:
       - main
       - feature/senka-competitive-expansion
+      - fix/senka-ci-regressions
 
 jobs:
   competitive-regressions:

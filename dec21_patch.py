@@ -30,9 +30,9 @@ import sys
 log = logging.getLogger("senka.dec21")
 
 # ---- knobs --------------------------------------------------------------------------------------------------------------
-DUEL_HADO_CAP_K = 1.0            # engine.HADO_DUEL_CAP_K (was 1.5)
-DUEL_HADO_LO, DUEL_HADO_HI = 0.9, 1.8   # data_misc.DUEL hado_lo / hado_hi (were 1.4 / 3.2)
-HADO_DUEL_HP_SHARE = 0.08        # Dec 15: one Hadō blow in a duel never takes more than this share of the target's max HP
+DUEL_HADO_CAP_K = 1.0            # engine.HADO_DUEL_CAP_K (the Dec 21 baseline)
+DUEL_HADO_LO, DUEL_HADO_HI = 0.9, 1.8   # data_misc.DUEL hado_lo / hado_hi
+HADO_DUEL_HP_SHARE = 0.08        # Dec 21 baseline: one Hadō blow in a duel never takes more than this share of the target's max HP
 ZAN_BANKAI_HIT_CAP = 0.65        # data_misc.DUEL bankai_hit_cap (was 0.50); only Zanka no Tachi's Bankai uses it
 BLADE_MIX = {"zanjutsu": 0.30, "reiatsu": 0.70}   # stat part of every blade "bt" blow (ability share 70% as before)
 KATEN_DAMAGE_K = 5.5
@@ -77,7 +77,9 @@ def _wrap_apply(orig):
     def _apply(state, side, dmg, crit, rng, ev, kind, procs, *a, **kw):
         if kind == "hado" and state.get("duel"):
             dfn = state["b" if side == "a" else "a"]
-            dmg = min(int(dmg), hado_cap(dfn.get("max_hp", 1)))
+            import sys
+            runtime_share = float(getattr(sys.modules.get("engine"), "HADO_DUEL_HP_SHARE", HADO_DUEL_HP_SHARE))
+            dmg = min(int(dmg), max(1, int(float(dfn.get("max_hp", 1)) * runtime_share)))
         return orig(state, side, dmg, crit, rng, ev, kind, procs, *a, **kw)
     _apply.__wrapped__ = orig
     return _apply

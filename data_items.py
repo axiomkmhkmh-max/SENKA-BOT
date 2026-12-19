@@ -482,3 +482,19 @@ DIVINE_BY_CATEGORY["weapon"] = DIVINE_WEAPONS
 ITEMS += DIVINE_ITEMS
 ALL.update(DIVINE_BY_ID)
 ALL.update({x["_id"]: x for x in DIVINE_WEAPONS})
+
+
+# Final catalogue integrity pass: later reward packs are appended after the legacy pools,
+# but material uniqueness must cover the entire catalogue, not only the original drop table.
+for _x in ITEMS:
+    if _x.get("category") != "material" or not _x.get("effect") or not _x["effect"].get("group"):
+        continue
+    _k = (_x["effect"]["group"], _x["rarity"])
+    if _x.get("retired") and _x.get("merge_into"):
+        continue
+    if _k not in _surv:
+        _surv[_k] = _x["_id"]
+    elif _surv[_k] != _x["_id"]:
+        _x["retired"] = True
+        _x["merge_into"] = _surv[_k]
+        MAT_MERGE[_x["_id"]] = _surv[_k]

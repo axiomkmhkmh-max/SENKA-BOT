@@ -26,10 +26,14 @@ def eligible(level: int, race: str) -> list:
     if top < MIN_IDX:
         return []
     idxs = {i for i in (top - 1, top) if i >= MIN_IDX}
-    out = [i for i, x in ALL.items() if x.get("category") in GEAR and RARITIES.index(x.get("rarity", "Common")) in idxs
-           and not x.get("retired") and not x.get("special") and int(x.get("level_req", 1)) <= int(level)
+    rarity_rank = {rarity: index for index, rarity in enumerate(RARITIES)}
+    out = [i for i, x in ALL.items()
+           if x.get("category") in GEAR
+           and rarity_rank.get(x.get("rarity"), -1) in idxs
+           and not x.get("retired") and not x.get("special")
+           and int(x.get("level_req", 1)) <= int(level)
            and x.get("race") in (None, "", race)]
-    return sorted(out, key=lambda i: (-RARITIES.index(ALL[i]["rarity"]), ALL[i].get("category", ""), i))
+    return sorted(out, key=lambda i: (-rarity_rank[ALL[i]["rarity"]], ALL[i].get("category", ""), i))
 
 
 def source_dungeons(level: int) -> list:

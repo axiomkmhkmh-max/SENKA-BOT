@@ -50,8 +50,8 @@ class KyokaPatch(unittest.TestCase):
         E.sk_run(self.st, "a", [])
         x = E._x(self.a)
         self.assertEqual((x["kyoka_shikai_t"], x["kyoka_shikai_cd"]), (KP.SHIKAI_T, KP.SHIKAI_CD))
-        self.assertEqual(KP.SHIKAI_T, 6)
-        self.assertEqual(KP.SHIKAI_CD - KP.SHIKAI_T, 3)
+        self.assertEqual(KP.SHIKAI_T, 5)
+        self.assertEqual(KP.SHIKAI_CD - KP.SHIKAI_T, 4)
 
     def test_illusions_stack_three_times_and_cap_at_65(self):
         E._x(self.a)["kyoka_shikai_t"] = 4
