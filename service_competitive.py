@@ -110,22 +110,25 @@ async def org_season_board(limit=10, season=None):
 
 
 async def close_org_season(season: str):
-    """Archive and reward the previous month once; safe to retry."""
+    """Archive and reward the previous month once; bank credit is guarded atomically per guild/season."""
     from service_hall import add_record
     rows = await org_season_board(3, season)
     for rank, row in enumerate(rows, 1):
-        claim = await col("org_season_awards").update_one(
+        reward = ORG_SEASON_REWARDS[rank]
+        # The guild update is the idempotency gate and the bank credit happen in one atomic operation.
+        await col("guilds").update_one(
+            {"_id": row["guild_id"], "org_season_paid": {"$ne": str(season)}},
+            {"$inc": {"bank": reward}, "$addToSet": {"org_season_paid": str(season)}},
+        )
+        await col("org_season_awards").update_one(
             {"_id": f"{season}:{row['guild_id']}"},
             {"$setOnInsert": {"season": season, "guild_id": row["guild_id"],
-                              "rank": rank, "reward": ORG_SEASON_REWARDS[rank]}},
+                              "rank": rank, "reward": reward}},
             upsert=True,
         )
-        if claim.upserted_id:
-            await col("guilds").update_one({"_id": row["guild_id"]},
-                                           {"$inc": {"bank": ORG_SEASON_REWARDS[rank]}})
         await add_record("organization", f"season:{season}", 0,
                          row.get("name_fa") or row.get("name_en") or row["guild_id"],
                          int(row.get("points", 0)), f"Organization Season {season} · Rank {rank}",
                          f"Organization Season {season} · Rank {rank}",
-                         {"guild_id": row["guild_id"], "reward": ORG_SEASON_REWARDS[rank]}, rank=rank)
+                         {"guild_id": row["guild_id"], "reward": reward}, rank=rank)
     return rows
