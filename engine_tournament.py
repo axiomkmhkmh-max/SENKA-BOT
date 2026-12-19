@@ -122,6 +122,18 @@ def best_of(left: int) -> int:
     return 3
 
 
+def series_length(format_name: str, left: int) -> int:
+    """Supported Gotei Trial series formats: sprint (Bo1), classic (Bo3/5/7), grand (Bo5/7)."""
+    name = str(format_name or "classic").lower()
+    if name == "sprint":
+        return 1
+    if name == "grand":
+        return 7 if int(left) <= 2 else 5
+    if name != "classic":
+        raise ValueError("unknown tournament format")
+    return best_of(left)
+
+
 def play_series(a, b, rng, best_of_n: int = 3, max_turns: int = 200):
     """Fight a vs b until one side has won a majority of `best_of_n` games. -> ('a' | 'b', (wins_a, wins_b)).
     Every game is on fresh copies, so HP, Reiatsu and the spirit gauge never carry over."""

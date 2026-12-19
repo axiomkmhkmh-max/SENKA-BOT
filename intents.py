@@ -172,3 +172,9 @@ def word_for(intent: str) -> str:
         if w.isascii():
             return w
     return RAW[intent][2][0]
+
+# Dedicated intent keys for competitive slash-command targets (also used by COMMANDS).
+RAW["gld"] = ("gld", "", ["سازمان من", "پنل سازمان", "my organization", "guild panel"])
+RAW["hof"] = ("hof", "", ["تالار افتخارات", "افتخارات", "hall of fame", "hof"])
+RAW["rival"] = ("rival", "", ["رقابت من", "رقیب‌ها", "rivalries", "rival"])
+RAW["tour"] = ("tour", "", ["تورنومنت", "مسابقات گوتی", "tournament", "gotei trial"])

@@ -203,6 +203,8 @@ async def claim_bounty(hunter: int, victim: int):
         from service_hunters import record_claim
         from service_hall import add_record
         stats = await record_claim(hunter, hc["name"], victim, pay)
+        from service_competitive import record_verified_bounty_claim
+        await record_verified_bounty_claim(hunter, pay)
         await add_record("bounty", f"career:{hunter}", hunter, hc["name"], int(stats.get("earned", pay)),
                          "Veteran Bounty Hunter", "Veteran Bounty Hunter",
                          {"claims": int(stats.get("claims", 0)), "victims": 1})
