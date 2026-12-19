@@ -300,7 +300,33 @@ async def bounty_panel(ctx, arg):
             lines.append(f"🎯 {esc(b['name'])} ({ctx.t('lbl_level')} {fnum(b['level'], L)}) — {fnum(b['amount'], L)} 🪙")
     else:
         lines.append(ctx.t("bty_none"))
-    return Out("\n".join(lines), [[(ctx.t("b_bty_new"), "btn", "")], nav(ctx, ("wrd", ""))])
+    from service_hunters import profile as hunter_profile, top_hunters
+    mine = await hunter_profile(ctx.uid)
+    rank = mine["rank"]
+    rank_name = rank["fa" if L == "fa" else "en"]
+    lines += ["", ctx.t("hunter_career", rank=rank_name, claims=fnum(mine.get("claims", 0), L),
+                        earned=fnum(mine.get("earned", 0), L))]
+    leaders = await top_hunters(3)
+    if leaders:
+        lines.append(ctx.t("hunter_top"))
+        for i, h in enumerate(leaders, 1):
+            lines.append(f"{i}. {esc(h.get('name', '?'))} — {fnum(h.get('claims', 0), L)} · {fnum(h.get('earned', 0), L)} 🪙")
+    return Out("\n".join(lines), [[(ctx.t("b_bty_new"), "btn", "")],
+                                  [(ctx.t("hunter_leaderboard"), "bth", "")], nav(ctx, ("wrd", ""))])
+
+
+@action("bth")
+async def bounty_hunter_board(ctx, arg):
+    from service_hunters import top_hunters
+    rows = await top_hunters(15)
+    lines = [head(ctx, "ttl_bty") + ctx.t("hunter_leaderboard") + "\n"]
+    if not rows:
+        lines.append(ctx.t("hunter_none"))
+    for i, h in enumerate(rows, 1):
+        rank = __import__("service_hunters").hunter_rank(h.get("claims", 0))
+        title = rank["fa" if ctx.lang == "fa" else "en"]
+        lines.append(f"{i}. <b>{esc(h.get('name', '?'))}</b> · {title} · {fnum(h.get('claims', 0), ctx.lang)} · {fnum(h.get('earned', 0), ctx.lang)} 🪙")
+    return Out("\n".join(lines), [nav(ctx, ("bty", ""))])
 
 
 @action("btn")
