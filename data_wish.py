@@ -10,7 +10,7 @@ from data_dungeon_drops import final_drops, usable_max_idx
 from data_items import ALL
 
 GEAR = ("weapon", "armor", "accessory")
-RARITIES = ("Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic")
+RARITIES = ("Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic", "Divine")  # Divine (Dec 19) is never a mission target
 MIN_IDX = 2                       # Rare and up: lower colours drop everywhere, nobody needs a mission for them
 QTY_BY_IDX = {2: 6, 3: 9, 4: 12}  # of each dungeon drop
 DUNGEON_BAND = 30                 # drops come from dungeons up to this many levels below the player (and not above)
