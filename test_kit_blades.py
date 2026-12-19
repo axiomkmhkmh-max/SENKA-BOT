@@ -144,9 +144,14 @@ class Katen(unittest.TestCase):
         self.assertEqual(a["form"]["on"], 2)
         self.assertGreater(b["hp"], 0, f"foe hp={b['hp']}")
         st["cur"] = "a"
+        fn = E.start_turn
+        chain = []
+        while fn is not None:
+            chain.append(f"{getattr(fn, '__module__', '?')}.{getattr(fn, '__name__', '?')}")
+            fn = getattr(fn, "__wrapped__", None)
         ev, _ = E.start_turn(st, rng)
         self.assertEqual(E._x(a).get("kt_i"), 1,
-                         f"hp={b['hp']} form={a['form']} kit={a['kit']} ev={ev}")
+                         f"chain={chain} hp={b['hp']} form={a['form']} kit={a['kit']} ev={ev}")
     def test_normal_powers(self):
         st, a, b, rng = mk("katen_kyokotsu")
         E.add_bf(b, {"nododge": True, "t": 99}, "b")
