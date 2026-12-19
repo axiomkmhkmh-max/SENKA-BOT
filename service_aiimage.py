@@ -165,8 +165,16 @@ _STATIC_GROUPS = [
 ]
 
 STATIC: dict = {}
+# Retired callback aliases are intentionally not registered panel actions. Keeping them
+# here creates dead image routes that can never be invoked by the current handler registry.
+_RETIRED_PANEL_CODES = {
+    "bsa", "bsk", "duel", "expc", "expd", "gdu", "hra", "hrb",
+    "hrp", "mra", "mrb", "mri", "s6g", "wb_arena",
+}
 for _key, _scene, _codes in _STATIC_GROUPS:
     for _c in _codes:
+        if _c in _RETIRED_PANEL_CODES:
+            continue
         STATIC[_c] = (_key, _scene)
 
 RACE_CODES = {"prof", "upg"}  # portrait of the player's own race
