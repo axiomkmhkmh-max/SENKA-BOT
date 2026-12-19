@@ -29,5 +29,5 @@ class SoulSyncTests(unittest.TestCase):
         self.assertTrue(got["soul_sync"]["hidden_unlocked"])
 
 
-if __import__("__main__").__name__ == "__main__":
+if __name__ == "__main__":
     unittest.main()
