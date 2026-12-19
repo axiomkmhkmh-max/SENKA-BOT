@@ -2,7 +2,7 @@ from data_divine import CATEGORIES, DIVINE_ITEMS, DIVINE_BY_ID
 from data_divine import _make as _make_divine
 
 def test_divine_catalog_has_twenty_items_per_family():
-    assert len(DIVINE_ITEMS) == 240
+    assert len(DIVINE_ITEMS) == 260
     for category, _fa, _en in CATEGORIES:
         assert sum(x["category"] == category for x in DIVINE_ITEMS) == 20
 
@@ -21,3 +21,10 @@ def test_divine_forge_requirements_scale_with_item_rank():
     assert high["level"] > low["level"]
     assert high["wins"] > low["wins"]
     assert high["coins"] > low["coins"]
+
+
+def test_divine_weapon_family_has_twenty_unique_blades():
+    from data_weapons import DIVINE_WEAPONS
+    assert len(DIVINE_WEAPONS) == 20
+    assert len({x["_id"] for x in DIVINE_WEAPONS}) == 20
+    assert all(x["rarity"] == "Divine" and x["tradeable"] is False for x in DIVINE_WEAPONS)
