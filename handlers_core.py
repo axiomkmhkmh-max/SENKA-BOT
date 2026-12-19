@@ -38,6 +38,7 @@ import handlers_catalog  # noqa: F401  (catalog / patch notes: item kinds, skins
 import handlers_mentor  # noqa: F401  (master and apprentice panels)
 import handlers_respec  # noqa: F401  (stat reset and race change)
 import handlers_soul  # noqa: F401  (Nov 24 Soul Hub: inner duel, Urahara, patrol, Gikongan, Dangai, clash)
+import handlers_soul_sync  # noqa: F401 (blade-specific Soul Synchronization)
 import handlers_raceweapon  # noqa: F401  (race weapon: choice, ascension, type switch)
 import handlers_battlerank  # noqa: F401  (Battle Rank: panel, ladder, flee)
 import handlers_gangs  # noqa: F401  (Xcution membership panel)
