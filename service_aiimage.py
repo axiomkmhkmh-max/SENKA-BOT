@@ -143,6 +143,25 @@ _STATIC_GROUPS = [
     ("spirit_status", "A Soul Reaper standing in a quiet spiritual assessment chamber as layered reiatsu currents shimmer around the figure, elegant white stone and black timber architecture, Bleach anime and manga visual language, no symbols, no text, no interface", ["bst"]),
     ("admin", "A secure command office inside the Seireitei headquarters, a long dark wooden desk, sealed scrolls, a large blank planning board and orderly shelves, cinematic Bleach anime and manga visual language, no readable writing, no text, no interface", ["adm", "adw", "adu", "ads", "adc", "adl", "ada"]),
 
+
+    # Newly added systems and every remaining player-facing panel family
+    ("divine_forge", "A sacred swordsmith sanctuary deep beneath Seireitei, a legendary katana and rare relics suspended above an ancient forge, restrained silver spiritual light, Bleach anime game key art, no writing or interface", ["dvn", "dvc"]),
+    ("catalog_detail", "A refined Soul Society archive gallery with sealed weapon records and artifact exhibits displayed in separate glass cases, Bleach anime visual language, no readable writing, no interface", ["cati", "catk", "catc", "catd", "catpost"]),
+    ("rank", "A monumental tournament arena with a central victory platform, empty spectator tiers and tall neutral banners, cinematic high-detail MMORPG environment concept art, natural daylight, no writing or numbers", ["bf", "bfx"]),
+    ("battle", "A dramatic Soul Society combat arena with distant Soul Reapers preparing distinct sword and Kidō techniques across a broad stone courtyard, cinematic Bleach anime game art, no text or interface", ["bs", "bn", "ba", "bsp", "gsp", "bh", "bsty"]),
+    ("dungeon", "A colossal underground dungeon interior beneath a ruined shrine, ancient stone stairs descending into blue-gray mist, distant enemy silhouettes, cinematic Bleach-inspired game art, no text or interface", ["dgs"]),
+    ("bag", "An open Soul Society field pack with carefully arranged sealed supplies, quest tokens, tools and rare materials on a wooden table, cinematic anime game art, no labels or writing", ["bqm", "bqv", "bqt", "bqa", "bqr", "bqc", "bqx", "bqy"]),
+    ("gacha", "A mysterious Soul Society summoning chamber with a luminous circular altar and spirit-card silhouettes rising in the air, cinematic Bleach anime game art, no letters or numbers", ["gml", "gmv", "gmt", "gma", "gmr", "gmc", "gmx", "gmy", "gp"]),
+    ("trade_hub", "A discreet Rukongai exchange hall with two Soul Reapers meeting across a wooden counter, sealed parcels and a katana case, cinematic Bleach anime visual language, no text", ["trdask", "trdnew", "trdacc", "trdv", "trdgrp", "trdjoin", "trdlog", "trdadd", "trdi", "trdrm", "trdr", "trdc", "trdca", "trdok", "trdx"]),
+    ("wheel", "A mysterious Kisuke-style underground chamber with a large ornate wooden fortune wheel on a raised platform, paper charms and lantern-lit shelves, Bleach anime key art, no text or numbers", ["whc", "whw", "whx", "whs", "wsx"]),
+    ("espada_board", "The grand throne chamber of Las Noches, imposing Espada silhouettes arranged along a long white stone hall beneath immense arches, stark moonlight and restrained spiritual pressure, Bleach anime key art, no text", ["vrq", "vrh", "vrf", "vre", "bkw", "mkw"]),
+    ("academy", "A traditional Soul Reaper academy courtyard, wooden training dummies, practice swords and a distant instructor beneath white stone walls and dark timber, cinematic Bleach anime game art, no text", ["acd", "acdt", "cpt"]),
+    ("territory", "A captured Japanese mountain fortress overlooking contested valleys, a plain banner above its stone gate and a scouting party on the distant ridge, cinematic Bleach-inspired game art, no writing", ["aid", "trc"]),
+    ("craft", "A detailed artisan workshop with reishi crystals, precision tools and half-finished equipment arranged across a broad workbench, cinematic high-detail MMORPG environment concept art, no text or labels", ["crn", "crg"]),
+    ("winter_event", "A snow-covered Seireitei courtyard at winter night, white rooftops and pine trees under falling snow, a quiet festival lantern path and distant Soul Reaper silhouettes, Bleach anime key art, no text", ["xmq"]),
+    ("character", "A lone black-robed Soul Reaper standing on a high balcony above the spirit capital, a ceremonial registration desk and a quiet training courtyard in the distance, cinematic Bleach anime game art, no text", ["rgi", "zpi", "rgl"]),
+    ("admin", "A secure command office inside Seireitei headquarters, a long dark wooden desk, sealed scrolls, a large blank planning board and orderly shelves, cinematic Bleach anime visual language, no readable writing", ["adg", "adn", "adp", "admo", "adq", "adx", "ade", "adw_do", "adcs", "adk", "adt", "adh", "adbs", "adbc", "adbe", "adbg", "adev", "adec", "adeg", "adee", "adi", "adir", "adil", "adip", "adz", "adzl", "adzp", "apa", "apr", "aph", "apq", "apk", "apd", "apx", "apl", "bd"]),
+
 ]
 
 STATIC: dict = {}
@@ -217,6 +236,33 @@ def all_specs(kind: str = "all") -> dict:
     return out
 
 
+
+def _fallback_panel(code: str) -> tuple:
+    """Give any newly registered text panel its own stable, cached image instead of silently dropping to text."""
+    if not re.fullmatch(r"[a-z0-9_]{1,24}", str(code or "")) or code in {"noop", "lang", "jchk"}:
+        return None
+    if code.startswith("trd"):
+        scene = "a discreet Japanese spirit-world exchange hall with sealed parcels and two distant traders"
+    elif code.startswith(("wh", "ws")):
+        scene = "an ornate underground fortune-wheel chamber with paper charms and lantern-lit shelves"
+    elif code.startswith("cat"):
+        scene = "a refined Soul Society archive gallery displaying sealed weapon and artifact records"
+    elif code.startswith(("ad", "ap", "bd")):
+        scene = "a secure Seireitei command office with a dark wooden desk and blank planning boards"
+    elif code.startswith(("bt", "bs", "bn", "ba", "du", "pa", "bf")):
+        scene = "a broad Soul Society combat arena with distant Soul Reapers preparing for a duel"
+    elif code.startswith(("cr", "fr", "ws")):
+        scene = "a master swordsmith workshop with reishi crystals and a katana on an anvil"
+    elif code.startswith(("gch", "gm", "gp")):
+        scene = "a mysterious spirit summoning chamber with a luminous circular altar"
+    elif code.startswith(("tr", "ter", "aid")):
+        scene = "a fortified Japanese spirit-world trading post and mountain stronghold"
+    else:
+        scene = "a distinct atmospheric chamber in the Bleach-inspired Soul Society, with a clear visual focal point"
+    prompt = f"{scene}, cinematic polished Bleach anime MMORPG key art, refined ink linework, restrained silver-gray lighting, no text, no letters, no numbers, no interface"
+    return f"panel:{code}", prompt
+
+
 async def pick(code: Optional[str], arg: str, uid: int) -> Optional[tuple]:
     """(key, prompt) for the panel an action code shows, or None when that panel has no picture."""
     if not code:
@@ -251,6 +297,7 @@ async def pick(code: Optional[str], arg: str, uid: int) -> Optional[tuple]:
             d = await active_boss()
             p = boss_prompt(d["boss_id"]) if d and d.get("boss_id") else None
             return (f"boss:{d['boss_id']}", p) if p else None
+        return _fallback_panel(code)
     except Exception:
         log.exception("pick failed for %s", code)
     return None
@@ -469,6 +516,25 @@ async def send_pic(bot, chat_id, pic: Pic, caption: str, kb=None):
     return msg
 
 
+
+async def _edit_panel_photo(bot, msg, pic: Pic, caption: Optional[str], kb=None):
+    """Retry a photo-panel edit with MongoDB bytes when Telegram rejects a stale cached file_id."""
+    kwargs = {"chat_id": msg.chat.id, "message_id": msg.message_id, "reply_markup": kb}
+    try:
+        return await bot.edit_message_media(InputMediaPhoto(media=pic.media(), caption=caption), **kwargs)
+    except TelegramBadRequest as first_error:
+        if "not modified" in str(first_error).lower() or not pic.file_id:
+            raise
+        full = await _db_get(pic.key, pic.ph, with_data=True)
+        if not full or not full.data:
+            raise
+        pic.file_id, pic.data = None, full.data
+        edited = await bot.edit_message_media(InputMediaPhoto(media=pic.media(), caption=caption), **kwargs)
+        if edited and getattr(edited, "photo", None):
+            await _remember(pic, edited.photo[-1].file_id)
+        return edited
+
+
 async def _ensure_with_action(bot, chat_id, key, prompt) -> Optional[Pic]:
     """Wait for the shared generation task; timeout never cancels the underlying cache fill."""
     task = asyncio.ensure_future(ensure(key, prompt, wait=max(45.0, float(settings.ai_img_wait))))
@@ -527,7 +593,7 @@ async def deliver(cb, ctx, out, kb, code: Optional[str], arg: str) -> bool:
         elif is_photo:
             caption = out.text if caption_ok(out.text) else None
             try:
-                await cb.bot.edit_message_media(InputMediaPhoto(media=pic.media(), caption=caption), chat_id=msg.chat.id, message_id=msg.message_id, reply_markup=kb if caption else None)
+                await _edit_panel_photo(cb.bot, msg, pic, caption, kb if caption else None)
                 if caption is None:
                     await cb.bot.send_message(msg.chat.id, out.text, reply_markup=kb)
             except TelegramBadRequest as e:
