@@ -53,9 +53,19 @@ async def start_siege(uid: int, loc: str):
            "defender_name_fa": owner.get("owner_fa", "?"), "defender_name_en": owner.get("owner_en", "?"),
            "score": {"attack": 0, "defend": 0}, "members": [], "status": "active",
            "start_at": now, "end_at": now + SIEGE_SECONDS}
+    lock_end = now + SIEGE_SECONDS
+    try:
+        await col("territory_siege_locks").update_one(
+            {"_id": loc, "$or": [{"end_at": {"$lte": now}}, {"end_at": {"$exists": False}}]},
+            {"$set": {"siege_id": sid, "end_at": lock_end}}, upsert=True)
+    except Exception:
+        current = await active_siege(loc)
+        return ("active", current) if current else ("busy", None)
     try:
         await col("territory_sieges").insert_one(doc)
     except Exception:
+        await col("territory_siege_locks").update_one(
+            {"_id": loc, "siege_id": sid}, {"$set": {"siege_id": None, "end_at": 0}})
         current = await active_siege(loc)
         return ("active", current) if current else ("busy", None)
     return "ok", doc
@@ -63,7 +73,7 @@ async def start_siege(uid: int, loc: str):
 
 async def contribute(ch: dict, loc: str, action: str, st: dict):
     pts = SIEGE_ACTION_POINTS.get(action, 0)
-    if not pts or not ch or not ch.get("guild_id"):
+    if not st.get("terr_enabled", True) or not pts or not ch or not ch.get("guild_id"):
         return 0
     siege = await active_siege(loc)
     if not siege:
@@ -117,6 +127,9 @@ async def settle_expired(limit: int = 30):
             {"_id": claimed["_id"], "status": "settling"},
             {"$set": {"status": "done", "winner": winner, "ended_at": now,
                       "new_owner": new_owner, "score": {"attack": attack, "defend": defend}}})
+        await col("territory_siege_locks").update_one(
+            {"_id": claimed["loc"], "siege_id": claimed["_id"]},
+            {"$set": {"siege_id": None, "end_at": 0}})
         results.append({"loc": claimed["loc"], "winner": winner, "attacker": claimed["attacker"],
                         "defender": claimed["defender"], "score": {"attack": attack, "defend": defend}})
     return results
