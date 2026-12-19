@@ -4,7 +4,7 @@ import time
 from database import col
 
 
-CATEGORIES = ("season", "pvp", "tournament", "bounty", "organization")
+CATEGORIES = ("season", "pvp", "tournament", "bounty", "organization", "rivalry")
 
 
 def record_id(category: str, event_key: str, rank: int = 1) -> str:
