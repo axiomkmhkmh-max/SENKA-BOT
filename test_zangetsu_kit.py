@@ -118,7 +118,7 @@ class ZangetsuKit(unittest.TestCase):
         seen = []
         for i in range(4):                                # 3 actions of Bankai, then the turn it ends
             a["re"] = a["max_re"]
-            own_turn(st, rng, "b5" if i == 0 else "bt")
+            own_turn(st, rng, "b5" if i == 0 else ("bt" if i < 3 else "atk"))
             seen.append(K.phase(a) if a["form"]["on"] == 2 else "ended")
         self.assertEqual(seen, ["horn", "horn", "horn", "ended"])
         self.assertEqual(K.phase(a), "base")
