@@ -12,7 +12,7 @@ from handlers_admincmd import Env, acmd
 from i18n import fnum
 
 log = logging.getLogger("senka.genimg")
-KINDS = ("all", "panel", "race", "loc", "dungeon", "boss")
+KINDS = ("all", "panel", "race", "loc", "dungeon", "boss", "item")
 _job = {"task": None}
 
 
