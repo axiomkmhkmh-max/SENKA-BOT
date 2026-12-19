@@ -48,7 +48,7 @@ RAW = {
     "season": ("ssn", "", ["فصل", "season", "seasons"]),
     "chronicle": ("chr", "", ["تاریخچه", "وقایع", "chronicle", "news"]),
     "territory": ("ter", "", ["قلمرو", "territory", "land"]),
-    "bounty": ("bty", "", ["باونتی", "جایزه سر", "bounty", "wanted"]),
+    "bounty": ("bty", "", ["باونتی", "جایزه سر", "شکارچی", "شکارچی جایزه‌بگیر", "تابلوی جایزه", "قرارداد شکار", "bounty", "wanted", "bounty board", "bounty hunters"]),
     "gear": ("eqp", "", ["یادگار", "همراه من", "relic", "relics", "pets", "pet"]),
     "evolution": ("evo", "", ["تکامل", "evolution", "evolve"]),
     "tower": ("twr", "", ["برج", "برج روح", "tower", "soul tower", "spire"]),
@@ -174,7 +174,7 @@ def word_for(intent: str) -> str:
     return RAW[intent][2][0]
 
 # Dedicated intent keys for competitive slash-command targets (also used by COMMANDS).
-RAW["gld"] = ("gld", "", ["سازمان من", "پنل سازمان", "my organization", "guild panel"])
-RAW["hof"] = ("hof", "", ["تالار افتخارات", "افتخارات", "hall of fame", "hof"])
-RAW["rival"] = ("rival", "", ["رقابت من", "رقیب‌ها", "rivalries", "rival"])
-RAW["tour"] = ("tour", "", ["تورنومنت", "مسابقات گوتی", "tournament", "gotei trial"])
+RAW["gld"] = ("gld", "", ["سازمان", "سازمان من", "پنل سازمان", "جوخه من", "my organization", "organization", "guild panel"])
+RAW["hof"] = ("hof", "", ["تالار افتخارات", "افتخارات", "برترین‌ها", "تالار مشاهیر", "hall of fame", "halloffame", "hof"])
+RAW["rival"] = ("rival", "", ["رقابت من", "رقابت‌ها", "رقابت", "رقیب‌ها", "رقبا", "rivalries", "rivalry", "rival"])
+RAW["tour"] = ("tour", "", ["تورنومنت", "تورنمنت", "مسابقات", "مسابقات گوتی", "جام گوتی", "tournament", "tournaments", "gotei trial"])
