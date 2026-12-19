@@ -1219,4 +1219,10 @@ async def pvp_settle(doc: dict):
             await record_duel(a_uid, b_uid, w_uid, names[a_uid], names[b_uid])
         except Exception:
             logging.getLogger("senka.combat").exception("player rivalry record failed")
+        if cw.get("guild_id"):
+            try:
+                from service_organizations import contribute
+                await contribute(cw["guild_id"], 5, "ranked_pvp")
+            except Exception:
+                logging.getLogger("senka.combat").exception("organization ranked PvP contribution failed")
     return res
