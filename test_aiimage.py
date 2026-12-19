@@ -113,11 +113,13 @@ class T(unittest.TestCase):
         for code in ("bh", "bt", "adm", "whl", "trdhub", "dvn", "dvc", "skm", "xmq"):
             self.assertIsNotNone(run(A.pick(code, "", 1)), code)
         self.assertEqual(run(A.pick("dvn", "", 1))[0], "divine_forge")
-        self.assertEqual(run(A.pick("xmq", "", 1))[0], "winter_event")
+        self.assertEqual(run(A.pick("xmq", "", 1))[0], "winter_event_extra")
         self.assertEqual(run(A.pick("future_panel", "", 1))[0], "panel:future_panel")
         for code in ("noop", None): self.assertIsNone(run(A.pick(code, "", 1)), code)
 
     def test_every_spec_has_a_prompt_and_unique_keys(self):
+        group_keys = [key for key, _, _ in A._STATIC_GROUPS]
+        self.assertEqual(len(group_keys), len(set(group_keys)))
         specs = A.all_specs("all")
         self.assertTrue(all(v for v in specs.values()))
         from data_bosses import BOSSES
