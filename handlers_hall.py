@@ -28,9 +28,9 @@ async def hall_home(ctx, arg):
         nav(ctx),
     ]
     title = "تالار افتخارات SENKA" if ctx.lang == "fa" else "SENKA Hall of Fame"
-    desc = ("رکوردهای ماندگار فصل‌ها، دوئل‌ها، تورنمنت‌ها، شکارچیان و سازمان‌ها."
+    desc = ("رکوردهای ماندگار فصل‌ها، دوئل‌ها، رقابت‌های شخصی، تورنمنت‌ها، شکارچیان و سازمان‌ها."
             if ctx.lang == "fa" else
-            "Permanent records from seasons, duels, tournaments, bounty hunters and organizations.")
+            "Permanent records from seasons, head-to-head rivalries, tournaments, bounty hunters and organizations.")
     return Out(head(ctx, "ttl_hof") + title + "\n" + desc, rows)
 
 
