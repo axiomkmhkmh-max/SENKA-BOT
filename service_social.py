@@ -1,4 +1,5 @@
 """Guilds / squads and reply mini-games."""
+import logging
 import random
 import time
 import uuid
@@ -10,6 +11,8 @@ from data_misc import KIDO_NUM_POOL, KIDO_Q, TRIVIA, ZANP
 from database import col, game_settings, try_cooldown
 from security import normalize_text
 from service_player import add_coins, add_xp, bump_quest, get_char, today
+
+log = logging.getLogger("senka.social")
 
 CAP = {"squad": 50, "clan": 30}
 
@@ -87,6 +90,11 @@ async def guild_deposit(uid: int, amount: int):
     if not await add_coins(uid, -amount, "guild_deposit"):
         return "funds"
     await col("guilds").update_one({"_id": ch["guild_id"]}, {"$inc": {"bank": amount}})
+    try:
+        from service_organizations import contribute
+        await contribute(ch["guild_id"], max(1, amount // 500), "deposit")
+    except Exception:
+        log.exception("organization deposit progression failed for %s", ch["guild_id"])
     await bump_quest(uid, "guild_deposit", 1)
     return "ok"
 

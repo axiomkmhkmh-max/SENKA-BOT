@@ -391,6 +391,13 @@ async def _play_round(bot, d: dict):
         await col("tournaments").update_one({"key": KEY}, {"$set": {
             "phase": "done", "alive": winners, "round": rnd, "champion": champ, "next_at": 0, "hist": hist}})
         paid = await _grant_prize(champ, d)
+        try:
+            from service_hall import add_record
+            await add_record("tournament", d["tid"], champ, str(names.get(str(champ), champ)), 1,
+                             "Gotei Trial Champion", "Gotei Trial Champion",
+                             {"rounds": rnd, "entrants": len(d.get("order") or [])})
+        except Exception:
+            log.exception("Hall of Fame tournament record failed for %s", champ)
         await _say(bot, d["chat_id"], f"{head}\n" + "\n".join(lines))
         await _say(bot, d["chat_id"], f"🏆 <b>قهرمان گوتی‌تریال: {_nm(d, champ)}</b>\n🏆 <b>Gotei Trial champion: {_nm(d, champ)}</b>\n🎁 {paid}")
         await _say_photo(bot, d["chat_id"], await _picture(d2, "🏁 قهرمان مشخص شد / Champion crowned"))

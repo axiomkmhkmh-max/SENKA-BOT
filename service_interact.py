@@ -199,6 +199,15 @@ async def claim_bounty(hunter: int, victim: int):
     pay = int(total * (1 - float(st["bounty_fee"])))
     await add_coins(hunter, pay, "bounty")
     vc = await get_char(victim)
+    try:
+        from service_hunters import record_claim
+        from service_hall import add_record
+        stats = await record_claim(hunter, hc["name"], victim, pay)
+        await add_record("bounty", f"career:{hunter}", hunter, hc["name"], int(stats.get("earned", pay)),
+                         "Veteran Bounty Hunter", "Veteran Bounty Hunter",
+                         {"claims": int(stats.get("claims", 0)), "victims": 1})
+    except Exception:
+        log.exception("bounty hunter career record failed for %s", hunter)
     await chronicle("bounty_claim", name=hc["name"], target=(vc or {}).get("name", "?"), n=pay)
     return pay
 

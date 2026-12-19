@@ -1212,4 +1212,17 @@ async def pvp_settle(doc: dict):
     base = {"mode": "pvp", "pair": pair, "rated": rated, "at": now}
     await col("battle_logs").insert_many([{**base, "user_id": w_uid, "opp": l_uid, "win": True},
                                           {**base, "user_id": l_uid, "opp": w_uid, "win": False}])
+    if rated:
+        try:
+            from service_rivalry import record_duel
+            names = {w_uid: cw["name"], l_uid: cl["name"]}
+            await record_duel(a_uid, b_uid, w_uid, names[a_uid], names[b_uid])
+        except Exception:
+            logging.getLogger("senka.combat").exception("player rivalry record failed")
+        if cw.get("guild_id"):
+            try:
+                from service_organizations import contribute
+                await contribute(cw["guild_id"], 5, "ranked_pvp")
+            except Exception:
+                logging.getLogger("senka.combat").exception("organization ranked PvP contribution failed")
     return res
