@@ -461,7 +461,7 @@ async def send_pic(bot, chat_id, pic: Pic, caption: str, kb=None):
 
 
 async def _ensure_with_action(bot, chat_id, key, prompt) -> Optional[Pic]:
-    """ensure() with a 'sending photo…' indicator when the player has to wait for a first-time picture."""
+    """Wait for the shared generation task; timeout never cancels the underlying cache fill."""
     task = asyncio.ensure_future(ensure(key, prompt, wait=float(settings.ai_img_wait)))
     done, _ = await asyncio.wait({task}, timeout=0.8)
     if not done:
@@ -469,7 +469,19 @@ async def _ensure_with_action(bot, chat_id, key, prompt) -> Optional[Pic]:
             await bot.send_chat_action(chat_id, "upload_photo")
         except Exception:
             pass
-    return await task
+    try:
+        return await task
+    except Exception:
+        log.exception("panel image ensure failed for %s", key)
+        return None
+
+
+async def send_panel_pic(bot, chat_id, pic: Pic, text: str, kb=None):
+    """Send art for every mapped panel, including panels whose text exceeds Telegram's caption limit."""
+    if caption_ok(text):
+        return await send_pic(bot, chat_id, pic, text, kb)
+    await send_pic(bot, chat_id, pic, None, None)
+    return await bot.send_message(chat_id, text, reply_markup=kb)
 
 
 async def _swap_to_text(cb, out, kb) -> bool:
@@ -493,7 +505,7 @@ async def deliver(cb, ctx, out, kb, code: Optional[str], arg: str) -> bool:
         return False
     is_photo = bool(getattr(msg, "photo", None))
     spec = None
-    if enabled() and caption_ok(out.text):
+    if enabled():
         spec = await pick(code, arg, ctx.uid)
     pic = await _ensure_with_action(cb.bot, msg.chat.id, spec[0], spec[1]) if spec else None
     if not pic:
@@ -502,16 +514,19 @@ async def deliver(cb, ctx, out, kb, code: Optional[str], arg: str) -> bool:
         return False
     try:
         if out.new:
-            await send_pic(cb.bot, msg.chat.id, pic, out.text, kb)
+            await send_panel_pic(cb.bot, msg.chat.id, pic, out.text, kb)
         elif is_photo:
+            caption = out.text if caption_ok(out.text) else None
             try:
-                await cb.bot.edit_message_media(InputMediaPhoto(media=pic.media(), caption=out.text), chat_id=msg.chat.id, message_id=msg.message_id, reply_markup=kb)
+                await cb.bot.edit_message_media(InputMediaPhoto(media=pic.media(), caption=caption), chat_id=msg.chat.id, message_id=msg.message_id, reply_markup=kb if caption else None)
+                if caption is None:
+                    await cb.bot.send_message(msg.chat.id, out.text, reply_markup=kb)
             except TelegramBadRequest as e:
                 if "not modified" in str(e).lower():
                     return True
                 raise
         else:
-            await send_pic(cb.bot, msg.chat.id, pic, out.text, kb)
+            await send_panel_pic(cb.bot, msg.chat.id, pic, out.text, kb)
             try:
                 await msg.delete()
             except Exception:
@@ -526,7 +541,7 @@ async def deliver(cb, ctx, out, kb, code: Optional[str], arg: str) -> bool:
 
 async def send_new(message, ctx, out, kb, code: Optional[str], arg: str) -> bool:
     """Text-command path (a new message). True = sent as a picture."""
-    if not enabled() or not out.text or not caption_ok(out.text):
+    if not enabled() or not out.text:
         return False
     spec = await pick(code, arg, ctx.uid)
     if not spec:
@@ -535,7 +550,7 @@ async def send_new(message, ctx, out, kb, code: Optional[str], arg: str) -> bool
     if not pic:
         return False
     try:
-        await send_pic(message.bot, message.chat.id, pic, out.text, kb)
+        await send_panel_pic(message.bot, message.chat.id, pic, out.text, kb)
         return True
     except Exception:
         log.exception("picture send failed; falling back to text")
