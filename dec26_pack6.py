@@ -271,6 +271,7 @@ async def sg_panel(ctx, arg):
                         "🎁 Each goal pays coins and reputation the moment it fills; all four = the season title + a drop."))
     rows = []
     rows.append([(_T(ctx, "🎖 پنل آوازه", "🎖 Reputation panel"), "s6p", "")])
+    rows.append([(_T(ctx, "👥 هدف هفتگی گروه", "👥 Group weekly goal"), "s6g", "")])
     rows.append(nav(ctx, ("xf", "")))
     return Out("\n".join(lines), rows)
 
