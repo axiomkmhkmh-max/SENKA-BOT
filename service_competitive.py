@@ -3,7 +3,7 @@
 All hunter progress is fed only by service_interact.claim_bounty after a real ranked-PvP bounty settlement.
 Organization season points are fed only by service_organizations.contribute.
 """
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from database import col
 
@@ -47,6 +47,7 @@ async def accept_contract(uid: int, contract_id: str):
         "_id": key, "uid": int(uid), "day": day, "contract": contract_id,
         "progress": 0, "goal": int(CONTRACTS[contract_id]["goal"]),
         "reward": int(CONTRACTS[contract_id]["reward"]), "status": "active",
+        "expire_at": datetime.now(timezone.utc) + timedelta(days=2),
     })
     return "ok"
 
