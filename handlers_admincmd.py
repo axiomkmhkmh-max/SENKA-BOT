@@ -986,7 +986,7 @@ async def gifts_panel(ctx, arg):
 
 
 # ---- Gotei Trial tournament (service_tournament.py) -----------------------------------------------------------
-@acmd("tournament", 60, "/tournament open [hours] | here | prize coins <n> | prize item <id> | status | top [n] | bracket | start [now] | cancel",
+@acmd("tournament", 60, "/tournament open [hours] [sprint|classic|grand] | here | prize coins <n> | prize item <id> | status | top [n] | bracket | start [now] | cancel",
       "تورنومنت: باز کردن تمرین / وضعیت / جدول امتیاز (top) / عکس جدول (bracket) / شروع جدول (start) / لغو",
       "Tournament: open training / status / standings (top) / bracket picture / start bracket / cancel")
 async def c_tournament(e: Env):
