@@ -302,7 +302,7 @@ async def rep_panel(ctx, arg):
     if claimable_tiers(pts, rep.get("claimed")):
         rows.append([(_T(ctx, "🎁 دریافت جوایز آماده", "🎁 Claim available rewards"), "s6r", "")])
     rows.append(nav(ctx, ("s6l", "")))
-    return Out("\\n".join(lines), rows)
+    return Out("\n".join(lines), rows)
 
 
 async def rep_claim(ctx, arg):
