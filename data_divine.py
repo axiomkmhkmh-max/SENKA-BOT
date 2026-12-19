@@ -1,13 +1,16 @@
 """Divine tier (Dec 19): 180 items, 20 for each of nine kinds (potion, book, charm, egg, relic, cosmetic, material, ring, necklace).
 
-The engine knows six colours (Common .. Mythic) and many tables index them (RARITIES.index, STAKE_POINTS, wheel odds...), so a seventh
-colour string would crash old code. A Divine item therefore has rarity "Mythic" (red, the top colour) PLUS the flags divine=True,
-special=True (never in a random pool) and tradeable=False. Every effect type is one the bag already handles, so no new rules are needed.
-They are far stronger than the ten Mythic items and come only from the hardest content (see dec27_divine.py for the odds).
+"Divine" is a real colour ABOVE Mythic (rarity string "Divine"). Old code only knew six colours, so dec27_divine.install() first adds
+"Divine" to the shared colour tables (names, icons, multipliers) and only then registers the items; data_wish got its own seventh entry.
+Items are special=True (never in a random pool) and tradeable=False. Every effect type is one the bag already handles, so no new rules
+are needed. They are far stronger than the ten Mythic items and come only from the hardest content (odds: dec27_divine.py).
 Ids: it_d001..it_d140 (bag items) and ac_d01..ac_d40 (rings / necklaces); no old id moves. Pure data, no I/O.
 """
 
 _FA_DIGITS = str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹")
+RARITY = "Divine"
+RARITY_FA = "الهی"
+RARITY_ICON = "🌌"
 
 
 def _fa(n):
@@ -50,7 +53,7 @@ def _item(iid, cat, sub, kind, i, d_en, d_fa, eff=None, stats=None, slot=None, l
     en, fa = _name(kind, i)
     price = PRICE[kind]
     return {"_id": iid, "item_id": iid, "category": cat, "subtype": sub, "name_en": en, "name_fa": fa,
-            "desc_en": d_en + " Divine tier.", "desc_fa": d_fa + " رده‌ی الهی.", "rarity": "Mythic", "stats": stats or {},
+            "desc_en": d_en + " Divine tier.", "desc_fa": d_fa + " رده‌ی الهی.", "rarity": RARITY, "stats": stats or {},
             "effect": eff, "slot": slot, "level_req": lvl, "base_price": price, "sell_price": int(price * 0.4), "tradeable": False,
             "stack_max": stack, "special": True, "divine": True, "tier_en": "Divine", "tier_fa": "الهی"}
 
