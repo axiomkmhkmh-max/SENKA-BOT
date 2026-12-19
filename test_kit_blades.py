@@ -136,6 +136,17 @@ class Yamamoto(unittest.TestCase):
 
 
 class Katen(unittest.TestCase):
+    def test_core_katen_hook_diagnostic(self):
+        st, a, b, rng = mk("katen_kyokotsu", foe_hp=3_000_000)
+        E._x(a)["gauge"] = 100
+        E.do_action(st, "gx", rng)
+        self.assertTrue(K.is_kit(a), repr(a.get("kit")))
+        self.assertEqual(a["form"]["on"], 2)
+        self.assertGreater(b["hp"], 0, f"foe hp={b['hp']}")
+        st["cur"] = "a"
+        ev, _ = E.start_turn(st, rng)
+        self.assertEqual(E._x(a).get("kt_i"), 1,
+                         f"hp={b['hp']} form={a['form']} kit={a['kit']} ev={ev}")
     def test_normal_powers(self):
         st, a, b, rng = mk("katen_kyokotsu")
         E.add_bf(b, {"nododge": True, "t": 99}, "b")
