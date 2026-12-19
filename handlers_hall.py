@@ -12,6 +12,7 @@ LABELS = {
     "tournament": ("قهرمانان تورنمنت", "Tournament champions"),
     "bounty": ("شکارچیان جایزه‌بگیر", "Bounty hunters"),
     "organization": ("سازمان‌های برتر", "Top organizations"),
+    "rivalry": ("رقابت‌های تاریخی", "Historic rivalries"),
 }
 
 
@@ -22,7 +23,8 @@ async def hall_home(ctx, arg):
          (LABELS["pvp"][0 if ctx.lang == "fa" else 1], "hofc", "pvp")],
         [(LABELS["tournament"][0 if ctx.lang == "fa" else 1], "hofc", "tournament"),
          (LABELS["bounty"][0 if ctx.lang == "fa" else 1], "hofc", "bounty")],
-        [(LABELS["organization"][0 if ctx.lang == "fa" else 1], "hofc", "organization")],
+        [(LABELS["organization"][0 if ctx.lang == "fa" else 1], "hofc", "organization"),
+         (LABELS["rivalry"][0 if ctx.lang == "fa" else 1], "hofc", "rivalry")],
         nav(ctx),
     ]
     title = "تالار افتخارات SENKA" if ctx.lang == "fa" else "SENKA Hall of Fame"
@@ -51,6 +53,7 @@ async def hall_category(ctx, arg):
          (LABELS["pvp"][0 if ctx.lang == "fa" else 1], "hofc", "pvp")],
         [(LABELS["tournament"][0 if ctx.lang == "fa" else 1], "hofc", "tournament"),
          (LABELS["bounty"][0 if ctx.lang == "fa" else 1], "hofc", "bounty")],
-        [(LABELS["organization"][0 if ctx.lang == "fa" else 1], "hofc", "organization")],
+        [(LABELS["organization"][0 if ctx.lang == "fa" else 1], "hofc", "organization"),
+         (LABELS["rivalry"][0 if ctx.lang == "fa" else 1], "hofc", "rivalry")],
         nav(ctx, ("hof", "")),
     ])
