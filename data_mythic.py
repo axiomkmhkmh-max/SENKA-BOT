@@ -10,7 +10,7 @@ Pure data, no I/O."""
 def _m(iid, cat, en, fa, d_en, d_fa, price, eff, stack=99):
     return {"_id": iid, "item_id": iid, "category": cat, "subtype": cat, "name_en": en, "name_fa": fa, "desc_en": d_en,
             "desc_fa": d_fa, "rarity": "Mythic", "stats": {}, "effect": eff, "slot": None, "level_req": 1,
-            "base_price": price, "sell_price": int(price * 0.4), "tradeable": False, "stack_max": stack, "special": False}
+            "base_price": price, "sell_price": int(price * 0.4), "tradeable": False, "stack_max": stack, "special": True}
 
 
 MYTHIC_ITEMS = [
