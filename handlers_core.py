@@ -423,7 +423,16 @@ async def on_group_text(message: Message, text: str):
         return await message.reply(ctx.t("rw_choose_first"))
     out = await REGISTRY[code](ctx, arg)
     out.new = True
-    await message.answer(out.text, reply_markup=markup(ctx, out.rows))
+    kb = markup(ctx, out.rows)
+    # Group text commands use the same cached panel-art path as private commands.
+    # This includes profile and all other mapped panels; failures preserve the text fallback.
+    try:
+        import service_aiimage
+        if await service_aiimage.send_new(message, ctx, out, kb, code, arg):
+            return
+    except Exception:
+        log.exception("group panel image delivery failed: %s %s", code, arg)
+    await message.answer(out.text, reply_markup=kb)
 
 
 @router.callback_query()

@@ -80,6 +80,32 @@ class T(unittest.TestCase):
         self.assertTrue(A.caption_ok("<b>" + "x" * 990 + "</b>"))
         self.assertFalse(A.caption_ok("x" * 1100))
 
+    def test_profile_action_uses_static_profile_art(self):
+        picked = run(A.pick("prof", "", 123))
+        self.assertIsNotNone(picked)
+        self.assertEqual(picked[0], "profile")
+
+    def test_photo_edit_retries_with_mongodb_bytes_after_stale_file_id(self):
+        key, ph = "profile", A._ph("profile scene")
+        self.imgs.docs[key] = {"_id": key, "ph": ph, "file_id": "stale-file-id", "data": b"saved-jpeg"}
+        pic = A.Pic(key, ph, "stale-file-id", None)
+
+        class FakeBot:
+            def __init__(self): self.calls = 0
+            async def edit_message_media(self, media, **kwargs):
+                self.calls += 1
+                if self.calls == 1:
+                    raise A.TelegramBadRequest(None, "wrong file identifier")
+                return types.SimpleNamespace(photo=[types.SimpleNamespace(file_id="fresh-file-id")])
+
+        bot = FakeBot()
+        msg = types.SimpleNamespace(chat=types.SimpleNamespace(id=77), message_id=9)
+        run(A._edit_panel_photo(bot, msg, pic, "profile caption"))
+        self.assertEqual(bot.calls, 2)
+        self.assertEqual(pic.data, b"saved-jpeg")
+        self.assertEqual(pic.file_id, "fresh-file-id")
+        self.assertEqual(self.imgs.docs[key]["file_id"], "fresh-file-id")
+
     def test_pick_static_race_loc_dungeon_boss_and_none(self):
         self.assertEqual(run(A.pick("home", "", 1))[0], "home")
         self.assertEqual(run(A.pick("bnk_dep", "", 1))[0], "bank")
@@ -89,14 +115,31 @@ class T(unittest.TestCase):
         self.assertIsNone(run(A.pick("tr", "zzz", 1)))
         from data_races import DUNGEONS
         d = next(iter(DUNGEONS)); self.assertEqual(run(A.pick("dgd", d, 1))[0], f"dgn:{d}")
-        for code in ("bh", "bt", "adm", "whl", "trdhub", "noop", None): self.assertIsNone(run(A.pick(code, "", 1)), code)
+        for code in ("bh", "bt", "adm", "whl", "trdhub", "dvn", "dvc", "skm", "xmq"):
+            self.assertIsNotNone(run(A.pick(code, "", 1)), code)
+        self.assertEqual(run(A.pick("dvn", "", 1))[0], "divine_forge")
+        self.assertEqual(run(A.pick("xmq", "", 1))[0], "winter_event_extra")
+        self.assertEqual(run(A.pick("future_panel", "", 1))[0], "panel:future_panel")
+        for code in ("noop", None): self.assertIsNone(run(A.pick(code, "", 1)), code)
 
     def test_every_spec_has_a_prompt_and_unique_keys(self):
+        group_keys = [key for key, _, _ in A._STATIC_GROUPS]
+        self.assertEqual(len(group_keys), len(set(group_keys)))
         specs = A.all_specs("all")
         self.assertTrue(all(v for v in specs.values()))
         from data_bosses import BOSSES
         self.assertEqual(sum(1 for k in specs if k.startswith("boss:")), len(BOSSES))
         self.assertEqual(sum(1 for k in specs if k.startswith("race:")), 7)
+
+    def test_every_registered_panel_action_resolves_to_art(self):
+        import re, glob
+        known = set()
+        for f in glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "handlers_*.py")):
+            known |= set(re.findall(r'@action\("([a-z0-9_]+)"\)', _rd(f)))
+        needs_context = {"race", "prof", "upg", "evo", "evs", "revo", "rpath", "tr", "hre", "dgd", "bossinfo"}
+        no_panel = {"noop", "lang", "jchk"}
+        for code in sorted(known - needs_context - no_panel):
+            self.assertIsNotNone(run(A.pick(code, "", 1)), code)
 
     def test_static_codes_are_real_actions(self):
         import re, glob
