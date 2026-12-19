@@ -219,6 +219,31 @@ EN.update({
 })
 
 
+# ---- Soul Synchronization panel ------------------------------------------------------------------
+FA.update({
+    "sync_race": "این مسیر فقط برای شینیگامی و ویزورد است.",
+    "sync_no_blade": "ابتدا یک زانپاکتو انتخاب کن.",
+    "sync_body": "⚔️ <b>همگامی روح</b>\nتیغه: <b>{blade}</b>\nمرحله: <b>{tier_name}</b> ({tier}/5)\n{progress}\n{next_line}\n\nپیروزی‌های واقعی با شیکای فعال، همگامی را افزایش می‌دهند. پیشرفت برای هر تیغه جداگانه ذخیره می‌شود.\n{hidden}\n{final}",
+    "sync_progress": "پیشرفت تا مرحله بعد: {current}/{target}",
+    "sync_complete": "به همگامی کامل رسیده‌ای.",
+    "sync_hidden_open": "توانایی پنهان هم‌آوایی باز شده است.",
+    "sync_hidden_locked": "توانایی پنهان در مرحله سوم بیدار می‌شود.",
+    "sync_final_open": "همگامی کامل: نفوذ اضافه در دفاع دشمن.",
+    "sync_final_locked": "مرحله پنجم، اثر نهایی تیغه را آزاد می‌کند.",
+})
+EN.update({
+    "sync_race": "Soul Synchronization is available to Shinigami and Visored only.",
+    "sync_no_blade": "Choose a Zanpakuto first.",
+    "sync_body": "⚔️ <b>Soul Synchronization</b>\nBlade: <b>{blade}</b>\nTier: <b>{tier_name}</b> ({tier}/5)\n{progress}\n{next_line}\n\nReal victories with Shikai active increase synchronization. Progress is saved separately for each blade.\n{hidden}\n{final}",
+    "sync_progress": "Progress to next tier: {current}/{target}",
+    "sync_complete": "Perfect synchronization reached.",
+    "sync_hidden_open": "Hidden Resonance is unlocked.",
+    "sync_hidden_locked": "Hidden Resonance awakens at tier 3.",
+    "sync_final_open": "Perfect Sync: bonus defence pierce.",
+    "sync_final_locked": "Tier 5 unlocks the blade’s final resonance.",
+})
+
+
 # ---- Senkaimon portal event cycle ---------------------------------------------------------------
 FA.update({
     "ev_gate_convergence_name": "همگرایی دروازه‌ها",
