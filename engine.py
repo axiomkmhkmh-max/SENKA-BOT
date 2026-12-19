@@ -1190,7 +1190,13 @@ def start_turn(state, rng):
     f["fx"] = [x for x in f["fx"] if x["t"] > 0 or x["k"] == "skip"]
     if f.get("ab"):
         _ab_turn_start(state, side, ev, rng)
+    _kit_step_before = int(fs.get("kt_i", 0))
     KIT.turn_start(state, side, rng, ev)  # shikai timer, Daruma timer, Katen's scripted Bankai acts
+    # Several optional kit packs wrap KIT.turn_start. Preserve the core Katen script even
+    # if an installed wrapper fails to delegate to the base hook.
+    if (KIT.is_kit(f) and f["kit"].get("id") == "katen_kyokotsu" and f["form"].get("on") == 2
+            and int(fs.get("kt_i", 0)) == _kit_step_before):
+        KIT._katen_script(state, side, rng, ev)
     fm = f["form"]
     if fm["fat"] > 0:
         fm["fat"] -= 1
