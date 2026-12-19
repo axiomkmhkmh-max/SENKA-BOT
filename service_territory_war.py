@@ -37,7 +37,7 @@ async def start_siege(uid: int, loc: str):
         return "young", None
     expired = await col("territory_sieges").find_one({"loc": loc, "status": "active", "end_at": {"$lte": int(time.time())}})
     if expired:
-        await settle_expired(limit=30)
+        await settle_expired(limit=1, loc=loc)
     owner = await col("territories").find_one({"_id": loc})
     defender = (owner or {}).get("owner")
     if not defender:
@@ -102,9 +102,12 @@ def siege_winner(score: dict) -> str:
     return "attack" if attack > defend else "defend" if defend > attack else "draw"
 
 
-async def settle_expired(limit: int = 30):
+async def settle_expired(limit: int = 30, loc: str = None):
     now = int(time.time())
-    docs = await col("territory_sieges").find({"status": "active", "end_at": {"$lte": now}}).limit(limit).to_list(limit)
+    query = {"status": "active", "end_at": {"$lte": now}}
+    if loc:
+        query["loc"] = loc
+    docs = await col("territory_sieges").find(query).limit(limit).to_list(limit)
     results = []
     for doc in docs:
         claimed = await col("territory_sieges").find_one_and_update(
