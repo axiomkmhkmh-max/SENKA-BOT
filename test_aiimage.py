@@ -126,6 +126,16 @@ class T(unittest.TestCase):
         self.assertEqual(sum(1 for k in specs if k.startswith("boss:")), len(BOSSES))
         self.assertEqual(sum(1 for k in specs if k.startswith("race:")), 7)
 
+    def test_every_registered_panel_action_resolves_to_art(self):
+        import re, glob
+        known = set()
+        for f in glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "handlers_*.py")):
+            known |= set(re.findall(r'@action\("([a-z0-9_]+)"\)', _rd(f)))
+        needs_context = {"race", "prof", "upg", "evo", "evs", "revo", "rpath", "tr", "hre", "dgd", "bossinfo"}
+        no_panel = {"noop", "lang", "jchk"}
+        for code in sorted(known - needs_context - no_panel):
+            self.assertIsNotNone(run(A.pick(code, "", 1)), code)
+
     def test_static_codes_are_real_actions(self):
         import re, glob
         known = set()
