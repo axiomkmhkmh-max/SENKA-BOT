@@ -80,6 +80,11 @@ class T(unittest.TestCase):
         self.assertTrue(A.caption_ok("<b>" + "x" * 990 + "</b>"))
         self.assertFalse(A.caption_ok("x" * 1100))
 
+    def test_profile_action_uses_static_profile_art(self):
+        picked = run(A.pick("prof", "", 123))
+        self.assertIsNotNone(picked)
+        self.assertEqual(picked[0], "profile")
+
     def test_photo_edit_retries_with_mongodb_bytes_after_stale_file_id(self):
         key, ph = "profile", A._ph("profile scene")
         self.imgs.docs[key] = {"_id": key, "ph": ph, "file_id": "stale-file-id", "data": b"saved-jpeg"}
