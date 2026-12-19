@@ -4,7 +4,7 @@ from data_divine import _make as _make_divine
 def test_divine_catalog_has_twenty_items_per_family():
     assert len(DIVINE_ITEMS) == 260
     for category, _fa, _en in CATEGORIES:
-        assert sum(x["category"] == category for x in DIVINE_ITEMS) == 20
+        assert sum((x["subtype"] == category) if category in ("ring", "necklace") else (x["category"] == category) for x in DIVINE_ITEMS) == 20
 
 def test_divine_ids_are_unique_and_not_tradeable():
     ids = [x["_id"] for x in DIVINE_ITEMS]
