@@ -25,7 +25,7 @@ async def hunter_contracts(ctx, arg):
         lines.append(f"\n<b>{escape(title)}</b>\n{progress}/{goal} · {state} · +{row['reward']} 🪙")
         if status == "available":
             buttons.append((("پذیرش" if fa else "Accept") + f" · {title}", "hca", row["contract"]))
-    return Out("\n".join(lines), [buttons] if buttons else [] + [nav(ctx, ("bty", ""))])
+    return Out("\n".join(lines), ([buttons] if buttons else []) + [nav(ctx, ("bty", ""))])
 
 
 @action("hca")
