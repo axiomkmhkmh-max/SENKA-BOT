@@ -900,6 +900,28 @@ def _event_skin_line(tl: str, sid) -> str:
     return "\n🎭 " + (f"اسکین {sk['icon']} {sk['fa']}" if tl == "fa" else f"Skin {sk['icon']} {sk['en']}")
 
 
+async def announce_territory_sieges(bot, sieges):
+    for siege in sieges[:12]:
+        attacker = await col("guilds").find_one({"_id": siege["attacker"]}) or {}
+        defender = await col("guilds").find_one({"_id": siege["defender"]}) or {}
+        winner = siege.get("winner")
+        if winner == "attack":
+            name_fa, name_en = attacker.get("name_fa", "?"), attacker.get("name_en", "?")
+            status_fa, status_en = "قلمرو را تصرف کرد", "captured the territory"
+        elif winner == "defend":
+            name_fa, name_en = defender.get("name_fa", "?"), defender.get("name_en", "?")
+            status_fa, status_en = "از قلمرو دفاع کرد", "defended the territory"
+        else:
+            name_fa, name_en = defender.get("name_fa", "?"), defender.get("name_en", "?")
+            status_fa, status_en = "در نبرد مساوی، مالکیت حفظ شد", "held the territory after a draw"
+        await _send_groups(
+            bot,
+            lambda L, nf=name_fa, ne=name_en, sf=status_fa, se=status_en, loc=siege["loc"], sc=siege["score"]:
+                (f"⚔️ <b>{esc(nf if L == 'fa' else ne)}</b> {sf if L == 'fa' else se}\n"
+                 f"{loc_name(loc, L)} · {sc['attack']} — {sc['defend']}")
+        )
+
+
 async def announce_territories(bot, changes):
     from i18n import t
     for c in changes[:12]:
