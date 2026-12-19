@@ -22,7 +22,7 @@ class SoulSyncTests(unittest.TestCase):
     def test_combat_passive_is_bounded(self):
         self.assertEqual(combat_bonus(5), {"dmg": 0.05, "def": 0.03, "crit": 0.02, "pierce": 0.01, "hidden_unlocked": True})
         fighter = {"mods": {"dmg": 1.0, "crit": 0.0, "pierce": 0.0}}
-        ch = {"zanpakuto": {"blade_id": "zangetsu", "sync": {"zangetsu": {"xp": SYNC_THRESHOLDS[5]}}}}
+        ch = {"race": "shinigami", "zanpakuto": {"blade_id": "zangetsu", "shikai": True, "sync": {"zangetsu": {"xp": SYNC_THRESHOLDS[5]}}}}
         got = apply_to_fighter(fighter, ch)
         self.assertAlmostEqual(got["mods"]["dmg"], 1.05)
         self.assertAlmostEqual(got["mods"]["def"], 1.03)
