@@ -120,7 +120,8 @@ async def zanpakuto_panel(ctx, arg):
               left=left, daily=int(gs["znp_train_daily"]), gain=int(gs["znp_train_gain"]), cost=int(gs["znp_train_energy"]))
     body += "\n" + _pressure(z["mastery"], ctx.lang)
     rows = [[(_t(ctx.lang, "b_train"), "ztrn", "")]]
-    rows.append([("📖 توانایی‌های تیغه" if ctx.lang == "fa" else "📖 Blade abilities", "znpa", "")])  # Nov 27: the blade's technique, finisher and Bankai
+    rows.append([("📖 توانایی‌های تیغه" if ctx.lang == "fa" else "📖 Blade abilities", "znpa", "")])
+    rows.append([("🔗 همگامی روح" if ctx.lang == "fa" else "🔗 Soul Synchronization", "syn", "")])  # Nov 27: the blade's technique, finisher and Bankai
     if reachable_blades(__import__("znp_lock").gate(ctx.uid, ch["level"])):  # the blade is chosen here, not by the weapon in hand
         rows.append([("🗡 تغییر تیغه" if ctx.lang == "fa" else "🗡 Choose blade", "znpb", "")])
     if not z.get("shikai") and lv >= n1[0] and bond >= n1[1]:
