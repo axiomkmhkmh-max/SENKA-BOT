@@ -219,6 +219,24 @@ EN.update({
 })
 
 
+# ---- Senkaimon portal event cycle ---------------------------------------------------------------
+FA.update({
+    "ev_gate_convergence_name": "همگرایی دروازه‌ها",
+    "ev_gate_convergence_desc": "چند دروازه‌ی سنکایمون هم‌زمان ناپایدار شده‌اند. در دنگای و مسیرهای سلطنتی بجنگ و دانجن‌ها را پاک کن.",
+    "ev_royal_guard_name": "نگهبانی از قصر سلطنتی",
+    "ev_royal_guard_desc": "از قلمرو گارد سلطنتی دفاع کن. در قصر سلطنتی و تالار صفر بجنگ، باس‌ها را شکست بده و در نبردهای بازیکن‌به‌بازیکن پیروز شو.",
+    "ev_hollow_break_name": "شکاف هالوها",
+    "ev_hollow_break_desc": "هالوها از گذرگاه‌ها عبور کرده‌اند. در سرزمین‌های هالو شکار کن، نخبگان را شکست بده و شکاف را ببند.",
+})
+EN.update({
+    "ev_gate_convergence_name": "Gate Convergence",
+    "ev_gate_convergence_desc": "Several Senkaimon gates have destabilized at once. Fight through the Dangai and royal routes, and clear dungeons.",
+    "ev_royal_guard_name": "Royal Palace Guard",
+    "ev_royal_guard_desc": "Defend the Royal Guard domain. Fight in the Royal Palace and Zero Division Hall, defeat bosses and win player battles.",
+    "ev_hollow_break_name": "Hollow Breach",
+    "ev_hollow_break_desc": "Hollows have crossed the passages. Hunt in Hollow lands, defeat elites and seal the breach.",
+})
+
 # ---- event pack 4 texts (Dec 3): copied from data_pack7.EVENT_TEXT so names and descriptions live next to the data ----
 from data_dec08 import EVENT_TEXT8  # noqa: E402
 from data_pack7 import EVENT_TEXT as _EV7  # noqa: E402
