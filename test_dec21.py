@@ -63,6 +63,9 @@ class Dec21(unittest.TestCase):
 
     def test_hado_blow_capped_at_share_of_target_hp_in_duels_only(self):
         seen = []
+        import engine as E
+        old_share = getattr(E, "HADO_DUEL_HP_SHARE", None)
+        E.HADO_DUEL_HP_SHARE = 0.08  # exercise the Dec 21 baseline independently of the later runtime override
         w = P._wrap_apply(lambda state, side, dmg, crit, rng, ev, kind, procs: seen.append(dmg))
         duel = {"duel": True, "a": {"max_hp": 1}, "b": {"max_hp": 1_000_000}}
         w(duel, "a", 900_000, False, None, [], "hado", False)
@@ -71,6 +74,10 @@ class Dec21(unittest.TestCase):
         w({"duel": False, "a": {"max_hp": 1}, "b": {"max_hp": 1_000_000}}, "a", 900_000, False, None, [], "hado", False)  # not a duel
         self.assertEqual(seen, [int(1_000_000 * P.HADO_DUEL_HP_SHARE), 10_000, 900_000, 900_000])
         self.assertEqual(P.HADO_DUEL_HP_SHARE, 0.08)
+        if old_share is None:
+            delattr(E, "HADO_DUEL_HP_SHARE")
+        else:
+            E.HADO_DUEL_HP_SHARE = old_share
 
     # ---- blade abilities follow Reiatsu
     def test_blade_blow_grows_with_reiatsu(self):
