@@ -467,3 +467,10 @@ ITEMS += XM_ITEMS
 for _x in XM_ITEMS:
     ALL[_x["_id"]] = _x
 ALL[XM_WEAPON["_id"]] = XM_WEAPON
+
+
+# Divine endgame items are appended after all legacy drop pools have been frozen.
+# They are deliberately absent from BY_RARITY / _REST_POOL and cannot enter random drops.
+from data_divine import DIVINE_ITEMS, DIVINE_BY_ID, DIVINE_BY_CATEGORY  # noqa: E402
+ITEMS += DIVINE_ITEMS
+ALL.update(DIVINE_BY_ID)
