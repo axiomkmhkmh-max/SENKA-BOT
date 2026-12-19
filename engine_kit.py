@@ -307,7 +307,9 @@ def on_bankai_end(state, side, ev):
     _drop_bf(f, "kit_bankai")
     if f["kit"]["id"] == "zangetsu":   # no seal for Ichigo: Tensa Zangetsu is once per fight anyway
         x["horn"] = 0
+        x["tcd"] = 0
         refresh(f)
+        x["tcd"] = 0
         text(ev, f["name"], "🌑 بانکای تموم شد؛ ایچیگو به حالت عادی برگشت.", "🌑 The Bankai ends; Ichigo returns to his normal state.")
         return
     E.add_bf(f, {"seal": True, "t": BANKAI_SEAL}, side, "kit_seal")   # no special skills for 3 turns
