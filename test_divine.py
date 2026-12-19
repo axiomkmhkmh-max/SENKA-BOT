@@ -21,7 +21,7 @@ class DivineData(unittest.TestCase):
 
     def test_flags_keep_them_out_of_pools_and_trade(self):
         for x in DIVINE_ITEMS:
-            self.assertEqual(x["rarity"], "Mythic")  # the engine knows six colours only
+            self.assertEqual(x["rarity"], "Divine")
             self.assertTrue(x["divine"] and x["special"])
             self.assertFalse(x["tradeable"])
 
@@ -47,6 +47,16 @@ class DivineData(unittest.TestCase):
         self.assertTrue(250 < len(got) < 550)  # ~2% of 20000 = 400
         self.assertTrue(all(h in DIVINE_ITEM_IDS for h in got))
         self.assertIsNone(roll_divine(0.0, rng))
+
+    def test_extend_tables_is_safe_and_idempotent(self):
+        import data_weapons as W
+        from dec27_divine import extend_tables
+        extend_tables()
+        self.assertEqual(W.RARITIES[-1], "Divine")
+        self.assertEqual(W.RARITIES.count("Divine"), 1)
+        self.assertEqual(extend_tables(), [])  # second call changes nothing
+        self.assertIn("Divine", W.RARITY_FA)
+        self.assertIn("Divine", W.RARITY_ICON)
 
 
 if __name__ == "__main__":
