@@ -869,10 +869,6 @@ def _range_move(state, side, action):
 
 
 def can(f, action, state=None):
-    # Katen's Bankai is a timed, server-scripted four-act sequence. No manual slot
-    # may be pressed during it; other blades retain their normal engine availability rules.
-    if KIT.is_kit(f) and f["kit"].get("id") == "katen_kyokotsu" and f["form"].get("on") == 2 and action in KIT.SLOTS:
-        return False
     ban = f.get("fmt_ban")
     if ban and str(action).split(":")[0] in ban:  # Tactical Duel Rules: the format forbids this action
         return False
@@ -1053,8 +1049,6 @@ def start_turn(state, rng):
     ev = []
     f["guard"] = False
     fs = _x(f)
-    if (f.get("kit") or {}).get("id") == "katen_kyokotsu":
-        ev.append({"k": "kt_debug", "side": side, "on": f["form"].get("on"), "active": fs.get("kt_active")})
     # The Final Judgment bosses awaken at fixed HP thresholds; phase state is persisted in the battle document.
     fj = state.get("final_judgment") or {}
     if side == "b" and fj.get("phases", 1) > 1 and f.get("foe") == "boss":
@@ -1192,12 +1186,7 @@ def start_turn(state, rng):
     f["fx"] = [x for x in f["fx"] if x["t"] > 0 or x["k"] == "skip"]
     if f.get("ab"):
         _ab_turn_start(state, side, ev, rng)
-    if (f.get("kit") or {}).get("id") == "katen_kyokotsu" and fs.get("kt_active"):
-        # Katen's Bankai sequence is owned by the core engine. Its explicit active flag
-        # avoids depending on form wrappers or optional kit-turn hook ordering.
-        KIT._katen_script(state, side, rng, ev)
-    else:
-        KIT.turn_start(state, side, rng, ev)  # Shikai timers, Daruma and other kit turn effects
+    KIT.turn_start(state, side, rng, ev)  # Shikai timers, Daruma and kit-specific turn effects
     fm = f["form"]
     if fm["fat"] > 0:
         fm["fat"] -= 1
@@ -1209,8 +1198,6 @@ def start_turn(state, rng):
             ev.append({"k": "form_end", "a": f["name"]})
             if KIT.is_kit(f):
                 KIT.on_bankai_end(state, side, ev)
-                if f["kit"].get("id") == "katen_kyokotsu":
-                    fs["kt_active"] = 0
     if _check_end(state):
         return merge_heals(ev), True
     rage_p = 0.0 if fs.get("mfull") else evb(f, "mask_rage", MASK_RAGE) if fm["on"] else AB.MASK_STATE_RAGE if fs.get("sk") else 0.0
@@ -1767,8 +1754,6 @@ def _do_action(state, action, rng, max_turns=MAX_TURNS):
                              fat_turns=FORM1[2], fat=0, fx=None)
         if n == 2 and KIT.is_kit(f):
             KIT.on_bankai(state, side, ev)  # own Bankai length, passives and powers
-        if n == 2 and (f.get("kit") or {}).get("id") == "katen_kyokotsu":
-            _x(f)["kt_active"] = 1
         if n:
             f["form"]["used"][n - 1] = 1
             ev.append({"k": "form", "a": f["name"], "n": n, "r": f["race"]})
