@@ -83,7 +83,8 @@ async def wish_hub(ctx, arg):
         prog = {i: have for i, _, have in await progress(ctx.uid, doc)}
         body = T(ctx, f"🎯 هدف: <b>{esc(_nm(ctx, doc['item']))}</b>\nمواد رو از دانجن‌ها جمع کن (هر دانجن روزی چند دراپ می‌ده):\n",
                  f"🎯 Goal: <b>{esc(_nm(ctx, doc['item']))}</b>\nCollect the materials from the dungeons (each dungeon pays only a few drops a day):\n")
-        body += "\n".join(_req_lines(ctx, doc, prog))
+        body += f"<b>{T(ctx, 'پاداش ساخت / افزایش شاخص‌ها', 'Craft reward / stat bonuses')}:</b> {esc(_item_bonus(ctx, doc['item']))}\\n\\n"
+        body += "\\n".join(_req_lines(ctx, doc, prog))
         rows = [[(T(ctx, "✅ تکمیل ساخت", "✅ Complete"), "wshc", ""), (T(ctx, "🗑 رها کردن", "🗑 Abandon"), "wshx", "")],
                 [(T(ctx, "📖 کاتالوگ دانجن‌ها", "📖 Dungeon catalog"), "catd", "0")], nav(ctx)]
         return Out(_title(ctx, body), rows)
