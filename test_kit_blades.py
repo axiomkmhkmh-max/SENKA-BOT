@@ -136,6 +136,18 @@ class Yamamoto(unittest.TestCase):
 
 
 class Katen(unittest.TestCase):
+    def test_script_hook_starts_after_bankai_release(self):
+        st, a, b, rng = mk("katen_kyokotsu", foe_hp=3_000_000)
+        self.assertTrue(K.is_kit(a), repr(a.get("kit")))
+        E._x(a)["gauge"] = 100
+        E.do_action(st, "gx", rng)
+        self.assertEqual(a["form"]["on"], 2)
+        self.assertEqual(a["kit"].get("id"), "katen_kyokotsu")
+        ev = own_turn(st, rng)
+        self.assertEqual(E._x(a).get("kt_i"), 1,
+                         f"kit={a.get('kit')} form={a.get('form')} x={E._x(a)} ev={ev}")
+        self.assertTrue(any(e.get("k") == "kit" for e in ev), repr(ev))
+
     def test_normal_powers(self):
         st, a, b, rng = mk("katen_kyokotsu")
         E.add_bf(b, {"nododge": True, "t": 99}, "b")
