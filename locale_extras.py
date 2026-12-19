@@ -226,8 +226,8 @@ FA.update({
     "sync_body": "⚔️ <b>همگامی روح</b>\nتیغه: <b>{blade}</b>\nمرحله: <b>{tier_name}</b> ({tier}/5)\n{progress}\n{next_line}\n\nپیروزی‌های واقعی با شیکای فعال، همگامی را افزایش می‌دهند. پیشرفت برای هر تیغه جداگانه ذخیره می‌شود.\n{hidden}\n{final}",
     "sync_progress": "پیشرفت تا مرحله بعد: {current}/{target}",
     "sync_complete": "به همگامی کامل رسیده‌ای.",
-    "sync_hidden_open": "توانایی پنهان هم‌آوایی باز شده است.",
-    "sync_hidden_locked": "توانایی پنهان در مرحله سوم بیدار می‌شود.",
+    "sync_hidden_open": "هم‌آوایی پنهان فعال است: دفاع بیشتر.",
+    "sync_hidden_locked": "در مرحله سوم، هم‌آوایی پنهان دفاعت را تقویت می‌کند.",
     "sync_final_open": "همگامی کامل: نفوذ اضافه در دفاع دشمن.",
     "sync_final_locked": "مرحله پنجم، اثر نهایی تیغه را آزاد می‌کند.",
 })
@@ -237,8 +237,8 @@ EN.update({
     "sync_body": "⚔️ <b>Soul Synchronization</b>\nBlade: <b>{blade}</b>\nTier: <b>{tier_name}</b> ({tier}/5)\n{progress}\n{next_line}\n\nReal victories with Shikai active increase synchronization. Progress is saved separately for each blade.\n{hidden}\n{final}",
     "sync_progress": "Progress to next tier: {current}/{target}",
     "sync_complete": "Perfect synchronization reached.",
-    "sync_hidden_open": "Hidden Resonance is unlocked.",
-    "sync_hidden_locked": "Hidden Resonance awakens at tier 3.",
+    "sync_hidden_open": "Hidden Resonance active: bonus defence.",
+    "sync_hidden_locked": "At tier 3, Hidden Resonance strengthens your defence.",
     "sync_final_open": "Perfect Sync: bonus defence pierce.",
     "sync_final_locked": "Tier 5 unlocks the blade’s final resonance.",
 })
