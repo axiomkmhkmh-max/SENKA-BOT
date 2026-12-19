@@ -54,12 +54,23 @@ def day_number(now: float = None) -> int:
     return int((time.time() if now is None else now) // 86400)
 
 
+def _block(block: int) -> list:
+    """One shuffled round of all modifiers. If its first one equals the last of the round before, the first two swap places
+    (the last of a round is never touched, so the check above stays true for the next round)."""
+    order = list(MOD_ORDER)
+    _random.Random(f"mod:{int(block)}").shuffle(order)
+    if block > 0:
+        prev = list(MOD_ORDER)
+        _random.Random(f"mod:{int(block) - 1}").shuffle(prev)
+        if order[0] == prev[-1]:
+            order[0], order[1] = order[1], order[0]
+    return order
+
+
 def modifier_for_day(day: int) -> str:
-    """The modifier of a day: the same for everybody, never the same two days in a row."""
-    pick = MOD_ORDER[_random.Random(f"mod:{int(day)}").randrange(len(MOD_ORDER))]
-    if int(day) > 0 and pick == MOD_ORDER[_random.Random(f"mod:{int(day) - 1}").randrange(len(MOD_ORDER))]:
-        pick = MOD_ORDER[(MOD_ORDER.index(pick) + 1 + _random.Random(f"alt:{int(day)}").randrange(len(MOD_ORDER) - 1)) % len(MOD_ORDER)]
-    return pick
+    """The modifier of a day: the same for everybody, never the same two days in a row, every modifier once in every five days."""
+    n = len(MOD_ORDER)
+    return _block(int(day) // n)[int(day) % n]
 
 
 def element_for(day: int, scope: str, elements) -> str:
