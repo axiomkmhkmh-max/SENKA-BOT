@@ -205,6 +205,15 @@ async def _territory_rollover():
     try:
         from service_organizations import archive_week
         await archive_week(old)
+        from service_competitive import utc_month, close_org_season
+        month = utc_month()
+        state = await col("world_state").find_one({"_id": WS_ID}) or {}
+        previous_month = state.get("org_season")
+        if previous_month and previous_month != month:
+            await close_org_season(previous_month)
+        if previous_month != month:
+            await col("world_state").update_one({"_id": WS_ID, "org_season": previous_month},
+                                                {"$set": {"org_season": month}})
     except Exception:
         log.exception("organization weekly archive failed for %s", old)
         return []
