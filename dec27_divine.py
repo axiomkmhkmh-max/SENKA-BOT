@@ -1,32 +1,69 @@
 """Dec 19: Divine tier hooks (items in data_divine.py).
 
-Two sources only, both brutally rare, and nothing else drops, sells or trades them:
+"Divine" is a seventh colour above Mythic. install() first teaches the shared colour tables about it (extend_tables), then registers
+the items into data_items (after every random pool is built, so they never enter one) and wraps two loot functions. Nothing else drops,
+sells or trades them. Two sources only, both brutally rare:
   * the top level-band boss (service_adventure.level_boss_loot): LEVEL_BOSS_CHANCE per kill (2 kills a day at most);
   * a world boss kill, only for the NUMBER ONE damage dealer and only for a top-tier boss (service_world.boss_loot):
     WORLD_BOSS_CHANCE. It replaces that fighter's normal gear roll.
 One uniform pick over all 180 items, so one specific item is another 1/180 on top of the odds below. Every number is a knob here.
 
-install() is called from dec12_patch.install() like the other hook modules: it registers the items into data_items (ITEMS and ALL, after
-every random pool is built, so they never enter one) and wraps the two functions above. The wrapped functions are rebound in every
-module that imported them by name.
+Tables that are mutated in place (lists / dicts): data_weapons.RARITIES / RARITY_FA / RARITY_ICON, data_extras.RARITY_MULT,
+data_wheels.RARITY_ICON. Tables that are tuples cannot be mutated and are edited in their own file (data_wish.RARITIES). A table that is
+missing is skipped and logged, never fatal.
 """
 import logging
 import random
 import sys
 
-from data_divine import DIVINE_ITEM_IDS, DIVINE_ITEMS
+from data_divine import DIVINE_ITEM_IDS, DIVINE_ITEMS, RARITY, RARITY_FA, RARITY_ICON
 
 log = logging.getLogger("senka.dec27")
 
 LEVEL_BOSS_CHANCE = 0.005    # per top-band level boss kill (0.5%)
 WORLD_BOSS_CHANCE = 0.02     # rank-1 damage dealer of a top-tier world boss kill (2%)
 WORLD_BOSS_MIN_TIER = 0.9    # boss tier (0..1) from which the world boss can drop one
+RARITY_MULT_DIVINE = 4.0     # data_extras.RARITY_MULT: Mythic is 3.0
 _installed = False
 
 
 def roll_divine(chance, rng=random):
     """One random Divine item id with probability `chance`, else None. Pure."""
     return rng.choice(DIVINE_ITEM_IDS) if rng.random() < chance else None
+
+
+def extend_tables() -> list:
+    """Adds "Divine" to the shared colour tables once. Returns the names of the tables that were changed."""
+    done = []
+
+    def touch(modname, attr, fn):
+        try:
+            mod = __import__(modname)
+            if fn(getattr(mod, attr)):
+                done.append(f"{modname}.{attr}")
+        except Exception:
+            log.exception("divine: %s.%s not extended", modname, attr)
+
+    def add_list(lst):
+        if RARITY in lst:
+            return False
+        lst.append(RARITY)
+        return True
+
+    def add_key(value):
+        def fn(d):
+            if RARITY in d:
+                return False
+            d[RARITY] = value
+            return True
+        return fn
+
+    touch("data_weapons", "RARITIES", add_list)
+    touch("data_weapons", "RARITY_FA", add_key(RARITY_FA))
+    touch("data_weapons", "RARITY_ICON", add_key(RARITY_ICON))
+    touch("data_extras", "RARITY_MULT", add_key(RARITY_MULT_DIVINE))
+    touch("data_wheels", "RARITY_ICON", add_key(RARITY_ICON))
+    return done
 
 
 def register():
@@ -54,6 +91,7 @@ def install() -> bool:
     global _installed
     if _installed:
         return False
+    log.info("divine tables extended: %s", extend_tables())
     register()
     import service_adventure as SA
     import service_world as SW
