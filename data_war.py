@@ -278,6 +278,18 @@ WAR_STORY.update({
     "arrancar_raid": ("آرانکارهای آیزن از هوئکو موندو سرازیر شده‌اند؛ گوتی ۱۳ باید آن‌ها را برگرداند.", "Aizen's Arrancar pour out of Hueco Mundo; the Gotei 13 must drive them back."),
 })
 
+# Senkaimon portal fronts (Dec 19): all three world events participate in the battlefield engine.
+WARS.update({
+    "gate_convergence": ("darkones", "gotei", (), ("shinigami", "visored")),
+    "royal_guard": ("div2", "div11", (), ()),
+    "hollow_break": ("hollows", "gotei", ("hollow", "arrancar"), ("shinigami", "visored", "quincy", "fullbringer", "human")),
+})
+WAR_STORY.update({
+    "gate_convergence": ("همگرایی دروازه‌ها؛ تاریک‌زادگان به گذرگاه‌های سنکایمون یورش برده‌اند.", "Gate Convergence: the Dark Ones assault the Senkaimon passages."),
+    "royal_guard": ("گارد کاخ سلطنتی در برابر یورش مهاجمان ایستاده است.", "The Royal Palace Guard stands against the invading forces."),
+    "hollow_break": ("شکاف هالوها باز شده و گوتی ۱۳ باید موج مهاجمان را متوقف کند.", "The Hollow Breach has opened; the Gotei 13 must stop the invading tide."),
+})
+
 from data_dec08 import WAR8  # noqa: E402
 
 WARS.update({k: v[:4] for k, v in WAR8.items()})
