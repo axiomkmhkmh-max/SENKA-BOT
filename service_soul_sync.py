@@ -62,8 +62,8 @@ def apply_to_fighter(fighter: dict, ch: dict) -> dict:
     return fighter
 
 
-async def award_for_victory(uid: int, doc: dict, outcome: dict = None) -> dict:
-    """Award capped, blade-specific progress after a real completed victory."""
+async def award_for_action(uid: int, action: str) -> dict:
+    """Award capped, blade-specific progress for a qualified combat victory."""
     ch = await col("characters").find_one({"user_id": int(uid)})
     if not ch or ch.get("race") not in ("shinigami", "visored"):
         return {"awarded": 0, "tier": 0}
@@ -71,12 +71,7 @@ async def award_for_victory(uid: int, doc: dict, outcome: dict = None) -> dict:
     bid = z.get("blade_id")
     if not bid or not z.get("shikai"):
         return {"awarded": 0, "tier": 0}
-    d = (doc or {}).get("dungeon") or {}
-    action = "dungeon_clear" if d and int(d.get("stage", 1)) >= int(d.get("total", 1)) else (
-        "elite_win" if (doc or {}).get("elite") else "pve_win")
     points = SYNC_ACTION_POINTS.get(action, 0)
-    if d.get("war") or d.get("gq") or d.get("tower") or d.get("hog"):
-        points = 0
     if not points:
         return {"awarded": 0, "tier": sync_state(ch)["tier"]}
     if not await bump_counter(f"soul_sync:{uid}:{day_id()}", points, SYNC_DAILY_CAP):
@@ -86,3 +81,14 @@ async def award_for_victory(uid: int, doc: dict, outcome: dict = None) -> dict:
     fresh = await col("characters").find_one({"user_id": int(uid)}, {"zanpakuto": 1})
     state = sync_state(fresh or {})
     return {"awarded": points, "tier": state["tier"], "xp": state["xp"], "blade_id": bid}
+
+
+async def award_for_victory(uid: int, doc: dict, outcome: dict = None) -> dict:
+    """Translate a settled PvE victory into its progression action."""
+    d = (doc or {}).get("dungeon") or {}
+    if d.get("war") or d.get("gq") or d.get("tower") or d.get("hog"):
+        ch = await col("characters").find_one({"user_id": int(uid)}, {"zanpakuto": 1})
+        return {"awarded": 0, "tier": sync_state(ch or {})["tier"]}
+    action = "dungeon_clear" if d and int(d.get("stage", 1)) >= int(d.get("total", 1)) else (
+        "elite_win" if (doc or {}).get("elite") else "pve_win")
+    return await award_for_action(uid, action)
