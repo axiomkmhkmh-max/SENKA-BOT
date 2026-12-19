@@ -235,8 +235,50 @@ def boss_specs() -> dict:
     return {f"boss:{b['_id']}": boss_prompt(b["_id"]) for b in BOSSES}
 
 
+def item_spec(item_id: str, kind: str = "item"):
+    """Stable per-catalogue-item artwork; no player-specific data is rendered."""
+    if kind == "art":
+        from service_drops import ART_BY_ID
+        item = ART_BY_ID.get(item_id)
+        if not item:
+            return None
+        name = item.get("name_en") or item_id
+        detail = item.get("desc_en") or "rare soul artifact"
+        category, rarity = "soul artifact", item.get("rarity", "legendary")
+    else:
+        from data_items import ALL
+        item = ALL.get(item_id)
+        if not item:
+            return None
+        name = item.get("name_en") or item_id
+        detail = item.get("desc_en") or item.get("category") or "rare equipment"
+        category, rarity = item.get("category", "item"), item.get("rarity", "common")
+    prompt = (f"Isolated visual design of {name}, a {rarity} {category} from the Bleach-inspired Soul Society; {detail}; "
+              "centered single-object concept art, complete object visible, detailed material, restrained silver-gray lighting, "
+              "no text, labels, numbers or interface")
+    return f"{kind}:{item_id}", prompt
+
+
+def item_specs() -> dict:
+    from data_items import ALL
+    out = {}
+    for item_id, item in ALL.items():
+        spec = item_spec(item_id)
+        if spec and not item.get("retired"):
+            out[spec[0]] = spec[1]
+    return out
+
+
+async def send_item_message(bot, chat_id: int, item_id: str, caption: str, kb=None, kind: str = "item"):
+    spec = item_spec(item_id, kind)
+    if not spec:
+        return None
+    pic = await _ensure_with_action(bot, chat_id, spec[0], spec[1])
+    return await send_pic(bot, chat_id, pic, caption, kb) if pic else None
+
+
 def all_specs(kind: str = "all") -> dict:
-    parts = {"panel": static_specs, "race": race_specs, "loc": loc_specs, "dungeon": dungeon_specs, "boss": boss_specs}
+    parts = {"panel": static_specs, "race": race_specs, "loc": loc_specs, "dungeon": dungeon_specs, "boss": boss_specs, "item": item_specs}
     out = {}
     for name, fn in parts.items():
         if kind in ("all", name):
@@ -279,6 +321,8 @@ async def pick(code: Optional[str], arg: str, uid: int) -> Optional[tuple]:
         if code in STATIC:
             key, scene = STATIC[code]
             return key, scene
+        if code in {"itm", "item", "dropitem"}:
+            return item_spec(arg)
         if code == "race":  # registration: the race the player just chose
             if arg in RACE_ART:
                 return f"race:{arg}", RACE_ART[arg]
