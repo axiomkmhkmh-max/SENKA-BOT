@@ -18,7 +18,7 @@ async def rivalry_panel(ctx, arg):
         rival = row.get("name_high" if is_low else "name_low", "?")
         mine = int(row.get("wins_low" if is_low else "wins_high", 0))
         theirs = int(row.get("wins_high" if is_low else "wins_low", 0))
-        lines.append(f"{i}. <b>{escape(str(rival))}</b> · {fnum(mine, ctx.lang)}–{fnum(theirs, ctx.lang)} · {fnum(row.get('duels', 0), ctx.lang)} duels")
+        lines.append(f"{i}. <b>{escape(str(rival))}</b> · {fnum(mine, ctx.lang)}–{fnum(theirs, ctx.lang)} · {fnum(row.get('duels', 0), ctx.lang)} {('دوئل' if ctx.lang == 'fa' else 'duels')}")
     return Out("\n".join(lines), [
         [("🏆 " + ("رقابت‌های برتر" if ctx.lang == "fa" else "Top rivalries"), "rivtop", "")],
         nav(ctx),
