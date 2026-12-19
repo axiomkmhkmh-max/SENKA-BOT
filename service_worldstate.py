@@ -202,14 +202,15 @@ async def _territory_rollover():
     old, wk = ws.get("terr_week"), week_id()
     if old == wk:
         return []
-    claim = await col("world_state").update_one({"_id": WS_ID, "terr_week": old}, {"$set": {"terr_week": wk}})
-    if not claim.modified_count:
-        return []
     try:
         from service_organizations import archive_week
         await archive_week(old)
     except Exception:
         log.exception("organization weekly archive failed for %s", old)
+        return []
+    claim = await col("world_state").update_one({"_id": WS_ID, "terr_week": old}, {"$set": {"terr_week": wk}})
+    if not claim.modified_count:
+        return []
     st = await game_settings()
     changes = []
     for loc in {d["loc"] async for d in col("territory_scores").find({"week": old}, {"loc": 1})}:
