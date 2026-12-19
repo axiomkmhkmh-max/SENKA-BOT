@@ -136,23 +136,6 @@ class Yamamoto(unittest.TestCase):
 
 
 class Katen(unittest.TestCase):
-    def test_core_katen_hook_diagnostic(self):
-        st, a, b, rng = mk("katen_kyokotsu", foe_hp=3_000_000)
-        E._x(a)["gauge"] = 100
-        E.do_action(st, "gx", rng)
-        self.assertEqual(E._x(a).get("kt_active"), 1, f"kit={a.get('kit')} form={a.get('form')} x={E._x(a)}")
-        self.assertTrue(K.is_kit(a), repr(a.get("kit")))
-        self.assertEqual(a["form"]["on"], 2)
-        self.assertGreater(b["hp"], 0, f"foe hp={b['hp']}")
-        st["cur"] = "a"
-        fn = E.start_turn
-        chain = []
-        while fn is not None:
-            chain.append(f"{getattr(fn, '__module__', '?')}.{getattr(fn, '__name__', '?')}")
-            fn = getattr(fn, "__wrapped__", None)
-        ev, _ = E.start_turn(st, rng)
-        self.assertEqual(E._x(a).get("kt_i"), 1,
-                         f"chain={chain} hp={b['hp']} form={a['form']} kit={a['kit']} ev={ev}")
     def test_normal_powers(self):
         st, a, b, rng = mk("katen_kyokotsu")
         E.add_bf(b, {"nododge": True, "t": 99}, "b")
@@ -213,46 +196,44 @@ class Katen(unittest.TestCase):
         self.assertLess(b["hp"], hp)
         self.assertEqual(E._x(b)["daruma"], 0)
 
-    def test_bankai_late_start_then_four_acts_in_order(self):
+    def test_bankai_acts_are_buttons_and_final_act_unlocks_last(self):
         st, a, b, rng = mk("katen_kyokotsu", foe_hp=3_000_000)
         E._x(a)["gauge"] = 100
-        E.do_action(st, "gx", rng)
+        ev = E.do_action(st, "gx", rng)
         self.assertEqual(a["form"]["on"], 2)
-        for s in K.SLOTS:
-            self.assertFalse(E.can(a, s), s)    # no buttons: the acts cannot be skipped or reordered
-        log = []
-        hp_foe = []
-        for i in range(len(K.KT_SCRIPT)):
-            ev = own_turn(st, rng)
-            log.append([e for e in ev if e.get("k") == "kit"])
-            hp_foe.append(b["hp"])
-        txt = [" ".join(e["en"] for e in l) for l in log]
-        # late start: the first two turns only set the stage
-        self.assertIn("not risen", txt[0])
-        self.assertIn("not risen", txt[1])
-        self.assertIn("Act I ", txt[2])
-        self.assertIn("Act II ", txt[3])
-        self.assertIn("Act III", txt[5])
-        self.assertIn("Final Act", txt[7])
-        # Act III: foe loses attack and speed and cannot recover
-        self.assertTrue(E.bsum(b, "hoho") <= 0)
-        # the Bankai ends and the sword is sealed for 3 turns
-        own_turn(st, rng)
-        self.assertEqual(a["form"]["on"], 0)
-        self.assertTrue(E.bhas(a, "seal"))
-        self.assertFalse(E.can(a, "b4"))
-        self.assertFalse(E.can(a, "gx"))
+        self.assertIn("four acts are on your buttons", " ".join(e.get("en", "") for e in ev))
+        for slot in ("b2", "b3", "b4"):
+            self.assertTrue(E.can(a, slot), slot)
+        self.assertFalse(E.can(a, "bu"), "Final Act must wait for Acts I–III")
+        for slot in ("b2", "b3", "b4"):
+            st["cur"] = "a"
+            a["re"] = a["max_re"]
+            E._do_action(st, slot, rng)
+            self.assertFalse(E.can(a, slot), f"{slot} is once per Bankai")
+            if slot != "b4":
+                self.assertFalse(E.can(a, "bu"), "Final Act unlocked too early")
+        self.assertTrue(E.can(a, "bu"))
+        st["cur"] = "a"
+        a["re"] = a["max_re"]
+        hp = b["hp"]
+        E._do_action(st, "bu", rng)
+        self.assertLess(b["hp"], hp)
+        self.assertFalse(E.can(a, "bu"))
 
     def test_act_effects(self):
         st, a, b, rng = mk("katen_kyokotsu", foe_hp=3_000_000)
         E._x(a)["gauge"] = 100
         E.do_action(st, "gx", rng)
-        for _ in range(4):   # wait, wait, Act I, Act II
-            own_turn(st, rng)
+        st["cur"] = "a"
+        a["re"] = a["max_re"]
+        E._do_action(st, "b3", rng)  # Act II
         self.assertAlmostEqual(E.bsum(b, "dmg"), -0.40)
         self.assertAlmostEqual(E.bsum(b, "def"), -0.30)
         own_turn(st, rng)
-        own_turn(st, rng)    # Act III
+        own_turn(st, rng)  # let Act II's two-turn debuff expire
+        st["cur"] = "a"
+        a["re"] = a["max_re"]
+        E._do_action(st, "b4", rng)  # Act III
         self.assertAlmostEqual(E.bsum(b, "dmg"), -0.50)
         self.assertTrue(E.bhas(b, "noregen"))
 
