@@ -32,8 +32,11 @@ from database import col
 
 log = logging.getLogger("senka.aiimg")
 
-STYLE = ("dark fantasy anime key art, Bleach-inspired afterlife world, dramatic cinematic lighting, rich detail, painterly, "
-         "moody colour palette, wide composition, no text, no letters, no watermark, no user interface")
+STYLE = ("Bleach anime and manga visual language, unmistakable Bleach-inspired Soul Society atmosphere, bold confident ink linework, "
+         "sharp anime character silhouettes, elegant elongated proportions, expressive but restrained faces, high-contrast cel shading, "
+         "deep blacks and clean whites balanced with atmospheric steel-gray and scene-appropriate restrained colors, dramatic spiritual pressure "
+         "and reishi effects, Japanese supernatural architecture, cinematic manga-composition translated into polished anime game key art, "
+         "crisp detailed environment design, cohesive Bleach-world art direction, no text, no letters, no numbers, no watermark, no user interface")
 CAPTION_MAX = 1000  # Telegram's limit is 1024 characters after entity parsing
 
 
