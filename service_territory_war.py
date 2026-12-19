@@ -35,6 +35,9 @@ async def start_siege(uid: int, loc: str):
         return "level", None
     if time.time() - int(ch.get("created_at") or 0) < int(st.get("terr_min_age_hours", 0)) * 3600:
         return "young", None
+    expired = await col("territory_sieges").find_one({"loc": loc, "status": "active", "end_at": {"$lte": int(time.time())}})
+    if expired:
+        await settle_expired(limit=30)
     owner = await col("territories").find_one({"_id": loc})
     defender = (owner or {}).get("owner")
     if not defender:
