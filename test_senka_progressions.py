@@ -1,4 +1,9 @@
+import os
 import unittest
+
+for key, value in {"BOT_TOKEN": "1:test", "MONGODB_URI": "mongodb://localhost:1/test",
+                   "OWNER_ID": "1", "HMAC_SECRET": "x" * 40}.items():
+    os.environ.setdefault(key, value)
 
 
 class HunterRanks(unittest.TestCase):
