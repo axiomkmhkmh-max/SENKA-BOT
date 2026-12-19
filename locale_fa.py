@@ -576,3 +576,10 @@ TEXT.update({
     "hh_lose": "❌ هالو در خانه‌ی {cell} بود.",
     "hh_repeat": "این خانه را قبلاً زدی.",
 })
+
+TEXT.update({
+    "hunter_contracts_button": "📜 قراردادهای شکارچی",
+    "org_season_title": "فصل سازمان‌ها",
+    "org_season_empty": "هنوز امتیازی در این فصل ثبت نشده.",
+    "org_season_reward": "جوایز سه رتبهٔ اول پس از پایان ماه به خزانهٔ سازمان واریز می‌شود.",
+})
