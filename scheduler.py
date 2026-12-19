@@ -52,6 +52,8 @@ async def tick(bot):
         _bg_task(handlers_world.announce_event_end(bot, res["event_ended"]))
     if res["terr"]:
         await handlers_world.announce_territories(bot, res["terr"])
+    if res.get("sieges"):
+        _bg_task(handlers_world.announce_territory_sieges(bot, res["sieges"]))
     if res["season"]:
         await handlers_world.announce_season(bot, res["season"])
     # ---- Soul Rush: automatic race event (start, expiry, announcements) ----
