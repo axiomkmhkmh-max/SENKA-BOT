@@ -869,6 +869,10 @@ def _range_move(state, side, action):
 
 
 def can(f, action, state=None):
+    # Katen's Bankai is a timed, server-scripted four-act sequence. No manual slot
+    # may be pressed during it; otherwise players can skip or reorder the acts.
+    if KIT.is_kit(f) and f["kit"].get("id") == "katen_kyokotsu" and f["form"].get("on") == 2 and action in KIT.SLOTS:
+        return False
     ban = f.get("fmt_ban")
     if ban and str(action).split(":")[0] in ban:  # Tactical Duel Rules: the format forbids this action
         return False
