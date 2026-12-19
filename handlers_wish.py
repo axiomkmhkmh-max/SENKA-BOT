@@ -14,6 +14,35 @@ from ui import SEP, Out, action, nav
 
 PER = 8
 RAR_FA = {"Rare": "کمیاب", "Epic": "حماسی", "Legendary": "افسانه‌ای"}
+STAT_FA = {
+    "zanjutsu": "زنجوتسو", "kido": "کیدو", "hakuda": "هاکودا",
+    "hoho": "هوهو", "reiatsu": "ریاتسو", "def": "دفاع",
+    "dmg": "آسیب", "crit": "شانس کریتیکال", "regen": "بازیابی",
+    "luck": "شانس", "hp": "سلامتی",
+}
+
+
+def _item_bonus(ctx, iid):
+    """Render the item's real data-driven bonuses; never invent fixed values."""
+    item = ALL.get(iid) or {}
+    stats = item.get("stats") or {}
+    lines = []
+    stat = stats.get("stat")
+    amount = stats.get("bonus")
+    if stat and amount is not None:
+        lines.append(f"+{fnum(amount, ctx.lang)} {STAT_FA.get(stat, stat)}")
+    for key, value in stats.items():
+        if key in STAT_FA and isinstance(value, (int, float)) and value:
+            lines.append(f"+{fnum(value, ctx.lang)} {STAT_FA[key]}")
+    effect = item.get("effect") or {}
+    if effect.get("type") == "buff":
+        name = STAT_FA.get(effect.get("stat"), effect.get("stat", ""))
+        lines.append(f"+{fnum(float(effect.get('pct', 0)) * 100, ctx.lang)}٪ {name}")
+    elif effect.get("type") == "reiatsu":
+        lines.append(f"+{fnum(effect.get('pct', 0), ctx.lang)}٪ ریاتسو")
+    if lines:
+        return " | ".join(lines)
+    return item.get("desc_fa" if ctx.lang == "fa" else "desc_en", "") or T(ctx, "بدون افزایش مستقیم شاخص", "No direct stat bonus")
 
 
 def T(ctx, fa, en):
@@ -71,7 +100,7 @@ async def wish_list(ctx, arg):
     ids = eligible(int((ch or {}).get("level", 1)), (ch or {}).get("race"))
     pages = max(1, -(-len(ids) // PER))
     page = min(max(int(arg), 0), pages - 1) if str(arg).isdigit() else 0
-    rows = [[(f"{'🟣🟡'[ALL[i]['rarity'] == 'Legendary'] if ALL[i]['rarity'] != 'Rare' else '🔵'} {_nm(ctx, i)}", "wshi", i)] for i in ids[page * PER:(page + 1) * PER]]
+    rows = [[(f"{'🟣🟡'[ALL[i]['rarity'] == 'Legendary'] if ALL[i]['rarity'] != 'Rare' else '🔵'} {_nm(ctx, i)}\n   ↳ {_item_bonus(ctx, i)}", "wshi", i)] for i in ids[page * PER:(page + 1) * PER]]
     pg = []
     if page > 0:
         pg.append(("◀️", "wshl", str(page - 1), False, "none"))
@@ -89,7 +118,9 @@ async def wish_item(ctx, iid):
     if not ch or iid not in eligible(int(ch.get("level", 1)), ch.get("race")):
         return Out(alert=T(ctx, "این آیتم الان برات در دسترس نیست.", "This item is not available to you now."))
     req = requirement(iid, int(ch.get("level", 1)))
-    body = f"<b>{esc(_nm(ctx, iid))}</b>\n" + "\n".join(_req_lines(ctx, req))
+    body = (f"<b>{esc(_nm(ctx, iid))}</b>\n"
+            f"<b>{T(ctx, 'افزایش شاخص‌ها', 'Stat bonuses')}:</b> {esc(_item_bonus(ctx, iid))}\n\n"
+            + "\n".join(_req_lines(ctx, req)))
     return Out(_title(ctx, body), [[(T(ctx, "🎯 شروع ماموریت", "🎯 Start mission"), "wshs", iid)], nav(ctx, ("wshl", "0"))])
 
 
