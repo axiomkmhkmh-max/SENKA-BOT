@@ -1765,8 +1765,8 @@ def _do_action(state, action, rng, max_turns=MAX_TURNS):
                              fat_turns=FORM1[2], fat=0, fx=None)
         if n == 2 and KIT.is_kit(f):
             KIT.on_bankai(state, side, ev)  # own Bankai length, passives and powers
-            if f["kit"].get("id") == "katen_kyokotsu":
-                _x(f)["kt_active"] = 1
+        if n == 2 and (f.get("kit") or {}).get("id") == "katen_kyokotsu":
+            _x(f)["kt_active"] = 1
         if n:
             f["form"]["used"][n - 1] = 1
             ev.append({"k": "form", "a": f["name"], "n": n, "r": f["race"]})
