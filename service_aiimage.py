@@ -66,6 +66,12 @@ _STATIC_GROUPS = [
     ("season_calendar", "A quiet Japanese courtyard with four monumental seasonal trees surrounding a stone path, petals and leaves drifting through the air, cinematic high-detail MMORPG environment concept art, no writing or numbers", ["ssn"]),
 
     # Exploration and world activities
+    ("battle", "A dramatic wide battlefield in the spirit world, a lone Soul Reaper and distant enemy silhouettes facing off across broken stone ground, towering Japanese fortress architecture and drifting spiritual mist, cinematic high-detail MMORPG environment concept art, no text, no numbers, no interface", ["bt", "bsk", "bsa"]),
+    ("world_boss_arena", "A colossal world-boss arena beyond the gates of Soul Society, shattered stone causeways, immense ancient pillars and a vast circular battlefield under a storm-lit sky, tiny distant warrior silhouettes for scale, cinematic high-detail MMORPG environment concept art, no text, no numbers, no player details, no interface", ["bossinfo"]),
+    ("moon_raid", "A gigantic fractured moon hanging above an ancient Japanese shrine and a wide ruined raid battlefield, monumental celestial creature silhouette emerging through clouds, cinematic high-detail MMORPG environment concept art, no text, no numbers, no interface", ["mra", "mri", "mrb"]),
+    ("hollow_raid", "A ruined fortress courtyard swallowed by a dimensional storm, several towering Hollow silhouettes looming beyond the broken gates, cinematic high-detail MMORPG environment concept art, no text, no numbers, no interface", ["hra", "hrb", "hrp"]),
+    ("pvp", "A vast Japanese dueling arena with two distant swordsmen facing each other across a polished stone circle, quiet spectators and tall neutral banners, cinematic high-detail MMORPG environment concept art, no text, no numbers, no interface", ["duel", "dua", "dud", "pa", "gdu"]),
+    ("expedition", "A long expedition road crossing a vast spirit-world valley toward a distant ruined shrine, a small travelling party seen from behind, cinematic high-detail MMORPG environment concept art, no text, no numbers, no interface", ["expd", "expc"]),
     ("event", "A colossal dimensional rift opening above a fortified spirit-world city as distant silhouettes gather on the ramparts, cinematic high-detail MMORPG environment concept art, dramatic natural storm light, no text or interface", ["evt", "evk"]),
     ("war", "Two rival spirit-world armies facing each other across a vast mountain valley, banners moving in the wind, monumental fortress walls in the distance, cinematic high-detail MMORPG environment concept art, no text or symbols", ["war", "wj", "wf", "wt"]),
     ("territory", "A captured Japanese mountain fortress overlooking contested valleys, a single plain banner moving above its stone gate, cinematic high-detail MMORPG environment concept art, no insignia, no writing", ["ter"]),
@@ -182,7 +188,7 @@ def boss_prompt(boss_id: str) -> Optional[str]:
     if not b:
         return None
     ep = EPITHET.get(b["name_en"])
-    return f"{b['name_en']}, a towering menacing boss of the spirit world, {ep[1] if ep else ''} full-body, facing the viewer, ominous aura"
+    return (f"{b['name_en']}, a distinct original colossal spirit-world boss, {ep[1] if ep else ''}; " "full-body creature design, unmistakable silhouette, dramatic environmental scale, cinematic high-detail dark fantasy anime game concept art, natural atmospheric lighting, no text, no numbers, no health bars, no player characters, no interface")
 
 
 def boss_specs() -> dict:
