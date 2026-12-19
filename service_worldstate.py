@@ -82,6 +82,11 @@ async def _on_action(uid: int, action: str, loc: str):
     # 3) territory points for the guild
     if action in TERR_PTS:
         await territory_score(ch, loc, TERR_PTS[action], st)
+    try:
+        from service_territory_war import contribute as territory_siege_contribute
+        await territory_siege_contribute(ch, loc, action, st)
+    except Exception:
+        log.exception("territory siege contribution failed for %s", uid)
     # 4) season points
     if action in SEASON_PTS:
         await season_add(uid, SEASON_PTS[action], ch["name"])
@@ -448,7 +453,7 @@ async def season_force_end():
 # ---- scheduler tick -----------------------------------------------------------------------------------------------------------------
 async def tick() -> dict:
     """One pass of background world logic. Returns announcements for the scheduler to broadcast."""
-    out = {"event_started": None, "event_ended": None, "terr": [], "season": None, "boss_orphan": False}
+    out = {"event_started": None, "event_ended": None, "terr": [], "sieges": [], "season": None, "boss_orphan": False}
     st = await game_settings()
     now = int(time.time())
     try:
@@ -494,6 +499,11 @@ async def tick() -> dict:
         out["terr"] = await _territory_rollover()
     except Exception:
         log.exception("territory rollover failed")
+    try:
+        from service_territory_war import settle_expired
+        out["sieges"] = await settle_expired()
+    except Exception:
+        log.exception("territory siege settlement failed")
     try:
         out["season"] = await _season_rollover()
     except Exception:
