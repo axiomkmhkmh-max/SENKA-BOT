@@ -80,6 +80,32 @@ class T(unittest.TestCase):
         self.assertTrue(A.caption_ok("<b>" + "x" * 990 + "</b>"))
         self.assertFalse(A.caption_ok("x" * 1100))
 
+    def test_profile_action_uses_static_profile_art(self):
+        picked = run(A.pick("prof", "", 123))
+        self.assertIsNotNone(picked)
+        self.assertEqual(picked[0], "profile")
+
+    def test_photo_edit_retries_with_mongodb_bytes_after_stale_file_id(self):
+        key, ph = "profile", A._ph("profile scene")
+        self.imgs.docs[key] = {"_id": key, "ph": ph, "file_id": "stale-file-id", "data": b"saved-jpeg"}
+        pic = A.Pic(key, ph, "stale-file-id", None)
+
+        class FakeBot:
+            def __init__(self): self.calls = 0
+            async def edit_message_media(self, media, **kwargs):
+                self.calls += 1
+                if self.calls == 1:
+                    raise A.TelegramBadRequest(None, "wrong file identifier")
+                return types.SimpleNamespace(photo=[types.SimpleNamespace(file_id="fresh-file-id")])
+
+        bot = FakeBot()
+        msg = types.SimpleNamespace(chat=types.SimpleNamespace(id=77), message_id=9)
+        run(A._edit_panel_photo(bot, msg, pic, "profile caption"))
+        self.assertEqual(bot.calls, 2)
+        self.assertEqual(pic.data, b"saved-jpeg")
+        self.assertEqual(pic.file_id, "fresh-file-id")
+        self.assertEqual(self.imgs.docs[key]["file_id"], "fresh-file-id")
+
     def test_pick_static_race_loc_dungeon_boss_and_none(self):
         self.assertEqual(run(A.pick("home", "", 1))[0], "home")
         self.assertEqual(run(A.pick("bnk_dep", "", 1))[0], "bank")
