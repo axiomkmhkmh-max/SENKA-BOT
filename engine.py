@@ -1053,6 +1053,8 @@ def start_turn(state, rng):
     ev = []
     f["guard"] = False
     fs = _x(f)
+    if (f.get("kit") or {}).get("id") == "katen_kyokotsu":
+        ev.append({"k": "kt_debug", "side": side, "on": f["form"].get("on"), "active": fs.get("kt_active")})
     # The Final Judgment bosses awaken at fixed HP thresholds; phase state is persisted in the battle document.
     fj = state.get("final_judgment") or {}
     if side == "b" and fj.get("phases", 1) > 1 and f.get("foe") == "boss":
