@@ -518,15 +518,32 @@ async def guilds(ctx, arg):
         if g:
             body = ctx.t("gld_mine", name=esc(g["name_fa" if L == "fa" else "name_en"]), n=fnum(g["members"], L), bank=fnum(g["bank"], L), role=ctx.t("role_" + ch.get("guild_role", "member")))
             mem = await col("characters").find({"guild_id": ch["guild_id"]}).sort("level", -1).limit(20).to_list(20)
-            order = {"leader": 0, "officer": 1}
-            mem.sort(key=lambda m: (order.get(m.get("guild_role"), 2), -int(m.get("level", 1))))
-            icon = {"leader": "👑", "officer": "⭐"}
-            lines = [f"{icon.get(m.get('guild_role'), '•')} {esc(m.get('name') or m.get('username') or str(m['user_id']))} · {ctx.t('lbl_level')} {fnum(int(m.get('level', 1)), L)}" for m in mem]
+            order = {"leader": 0, "officer": 1, "quartermaster": 2}
+            mem.sort(key=lambda m: (order.get(m.get("guild_role"), 3), -int(m.get("level", 1))))
+            icon = {"leader": "👑", "officer": "⭐", "quartermaster": "💠"}
+            lines = [f"{icon.get(m.get('guild_role'), '•')} {esc(m.get('name') or m.get('username') or str(m['user_id']))} · {ctx.t('lbl_level')} {fnum(int(m.get('level', 1)), L)} · {ctx.t('role_' + m.get('guild_role', 'member'))}" for m in mem]
             if lines:
                 body += "\n\n" + ("👥 <b>اعضا</b>\n" if L == "fa" else "👥 <b>Members</b>\n") + "\n".join(lines)
                 if int(g.get("members", 0)) > len(mem):
                     body += f"\n… +{fnum(int(g['members']) - len(mem), L)}"
-            rows = [[(ctx.t("b_deposit") + " 500", "gdp", "500"), (ctx.t("b_deposit") + " 5000", "gdp", "5000")], [(ctx.t("b_leave"), "gll", "")], nav(ctx)]
+            rows = [[(ctx.t("b_deposit") + " 500", "gdp", "500"), (ctx.t("b_deposit") + " 5000", "gdp", "5000")]]
+            if g.get("kind") == "clan":
+                from service_organizations import org_profile
+                org = await org_profile(ch["guild_id"])
+                body += "\n\n" + ctx.t("org_progress", level=fnum(org.get("org_level", 1), L),
+                                          xp=fnum(org.get("org_xp", 0), L),
+                                          next=fnum(org.get("org_next_xp", 0), L),
+                                          weekly=fnum(org.get("org_week_points", 0), L))
+                rows.append([("🏅 " + ctx.t("org_rivalry"), "orgtop", "")])
+                if ch.get("guild_role") == "leader":
+                    for m in mem[:8]:
+                        if int(m["user_id"]) == int(ctx.uid) or m.get("guild_role") == "leader":
+                            continue
+                        current = m.get("guild_role", "member")
+                        nxt = {"member": "officer", "officer": "quartermaster", "quartermaster": "member"}.get(current, "officer")
+                        rows.append([("⚙️ " + esc(m.get("name") or str(m["user_id"])) + " → " + ctx.t("role_" + nxt),
+                                      "orole", f"{m['user_id']}.{nxt}")])
+            rows += [[(ctx.t("b_leave"), "gll", "")], nav(ctx)]
             return Out(head(ctx, "ttl_gld") + body, rows)
     page = int(arg) if arg.isdigit() else 0
     items = await guild_list(page)
@@ -535,6 +552,31 @@ async def guilds(ctx, arg):
     rows.append([(ctx.t("b_create"), "glc", "")])
     rows.append(nav(ctx))
     return Out(head(ctx, "ttl_gld") + ctx.t("gld_none"), rows)
+
+
+@action("orgtop")
+async def organization_rivalry(ctx, arg):
+    from service_organizations import weekly_rivals
+    rows = await weekly_rivals(10)
+    lines = [head(ctx, "ttl_gld") + ctx.t("org_rivalry") + "\n"]
+    if not rows:
+        lines.append(ctx.t("org_no_rivals"))
+    for i, g in enumerate(rows, 1):
+        name = g.get("name_fa" if ctx.lang == "fa" else "name_en") or "—"
+        lines.append(f"{i}. <b>{esc(name)}</b> · Lv {fnum(g.get('org_level', 1), ctx.lang)} · {fnum(g.get('org_week_points', 0), ctx.lang)}")
+    return Out("\n".join(lines), [nav(ctx, ("gld", ""))])
+
+
+@action("orole")
+async def organization_role_change(ctx, arg):
+    uid_s, _, role = arg.partition(".")
+    if not uid_s.isdigit():
+        return Out(alert=ctx.t("org_role_error"))
+    from service_organizations import set_member_role
+    status = await set_member_role(ctx.uid, int(uid_s), role)
+    if status != "ok":
+        return Out(alert=ctx.t("org_role_" + status))
+    return await guilds(ctx, "")
 
 
 @action("gj")
