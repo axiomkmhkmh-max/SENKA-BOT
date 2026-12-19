@@ -77,7 +77,9 @@ def _wrap_apply(orig):
     def _apply(state, side, dmg, crit, rng, ev, kind, procs, *a, **kw):
         if kind == "hado" and state.get("duel"):
             dfn = state["b" if side == "a" else "a"]
-            dmg = min(int(dmg), hado_cap(dfn.get("max_hp", 1)))
+            import sys
+            runtime_share = float(getattr(sys.modules.get("engine"), "HADO_DUEL_HP_SHARE", HADO_DUEL_HP_SHARE))
+            dmg = min(int(dmg), max(1, int(float(dfn.get("max_hp", 1)) * runtime_share)))
         return orig(state, side, dmg, crit, rng, ev, kind, procs, *a, **kw)
     _apply.__wrapped__ = orig
     return _apply
