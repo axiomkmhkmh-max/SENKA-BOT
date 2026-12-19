@@ -259,7 +259,18 @@ async def send_drop(bot, chat_id: int, doc: dict):
     """Post the drop message. On failure the prize is handed back."""
     lang = await _lang(chat_id)
     try:
-        msg = await bot.send_message(chat_id, both(lang, lambda L: drop_text(L, doc)))
+        caption = both(lang, lambda L: drop_text(L, doc))
+        msg = None
+        try:
+            import service_aiimage
+            if service_aiimage.enabled():
+                msg = await service_aiimage.send_item_message(
+                    bot, chat_id, doc["ref"], caption, kind=("art" if doc["kind"] == "art" else "item")
+                )
+        except Exception:
+            log.exception("drop artwork delivery failed; using text")
+        if msg is None:
+            msg = await bot.send_message(chat_id, caption)
     except TelegramForbiddenError:
         await col("groups").update_one({"chat_id": chat_id}, {"$set": {"blocked": True}})
         await drop_abort(doc)
