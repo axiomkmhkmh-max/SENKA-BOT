@@ -32,7 +32,7 @@ from pymongo import ReturnDocument
 
 from database import col, game_settings
 from engine_tournament import (MASTERY_CAP_DEFAULT, best_of, mastery_points, pair_round, play_series, round_name,
-                               seed_bracket, standard_fighter, training_points)
+                               seed_bracket, series_length, standard_fighter, training_points)
 
 log = logging.getLogger("senka.tournament")
 KEY = "current"
@@ -90,7 +90,10 @@ async def _top(tid: str, limit: int) -> list:
 
 
 # ---- lifecycle ----------------------------------------------------------------------------------------------------
-async def open_training(chat_id: int, hours: int = None):
+async def open_training(chat_id: int, hours: int = None, format_name: str = "classic"):
+    format_name = str(format_name or "classic").lower()
+    if format_name not in ("sprint", "classic", "grand"):
+        return "format", None
     d = await current()
     if d and d.get("phase") in OPEN:
         return "active", d
@@ -103,7 +106,7 @@ async def open_training(chat_id: int, hours: int = None):
            "train_start": now, "train_end": now + hours * 3600, "names": {}, "alive": [], "round": 0,
            "rounds_total": 0, "round_seconds": 3600, "next_at": 0, "champion": None, "log": [],
            "order": [], "seeds": {}, "mastery": {}, "hist": [], "draw_sent": False,
-           "prize_coins": None, "prize_item": ""}
+           "prize_coins": None, "prize_item": "", "format": format_name}
     await col("tournaments").replace_one({"key": KEY}, doc, upsert=True)
     try:
         await col("tour_points").create_index([("tid", 1), ("pts", -1)])
@@ -355,7 +358,7 @@ async def _play_round(bot, d: dict):
     rnd = int(d.get("round", 0)) + 1
     left = len(alive)
     key = round_name(left)
-    bo = best_of(left)
+    bo = series_length(d.get("format", "classic"), left)
     rng = random.Random()
     matches, lines = [], []
     for a, b in pair_round(alive):
