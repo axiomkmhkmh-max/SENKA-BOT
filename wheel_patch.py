@@ -52,8 +52,9 @@ _spin = SW.spin
 CHANCE = {"Legendary": 0.35, "Mythic": 0.75, "Legacy": 1.0}
 
 
-async def spin(uid, wid, owner_id):
-    status, res = await _spin(uid, wid, owner_id)
+async def spin(uid, wid, owner_id, cooldown=True):
+    # `cooldown` must be passed through: the 10-spin button (wsx) calls spin(..., cooldown=False) for spins 2-10
+    status, res = await _spin(uid, wid, owner_id, cooldown=cooldown)
     lv = W.ELITE_MIN_LEVEL.get(wid, 0)
     if status != "ok" or lv not in TIERS or random.random() >= CHANCE.get(res["rarity"], 0):
         return status, res
@@ -90,9 +91,9 @@ async def pay(uid, cost, reason):
     return await _cores(uid, cost, reason)
 
 
-async def spin_flag(uid, wid, owner_id):
+async def spin_flag(uid, wid, owner_id, cooldown=True):
     _last.set(wid)
-    return await _tiered(uid, wid, owner_id)
+    return await _tiered(uid, wid, owner_id, cooldown=cooldown)
 
 
 def _swap(text, rows):

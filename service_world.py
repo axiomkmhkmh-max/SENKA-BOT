@@ -18,6 +18,11 @@ from service_player import add_coins, add_xp, bump_quest, get_char
 from service_worldcore import (WS_ID, active_levels, online_players, chronicle, get_world, invalidate, is_new_account,
                                season_add, world_adjust)
 
+# Last stand: a boss that is almost dead when its timer runs out gets ONE short extension instead of running away,
+# so players never lose a boss a few hits before the end. Set BOSS_LAST_STAND_HP = 0 to switch it off.
+BOSS_LAST_STAND_HP = 0.05       # share of max HP left that earns the extension
+BOSS_LAST_STAND_SECONDS = 180   # length of the extension
+
 
 # ---- groups -------------------------------------------------------------------------
 async def note_group(chat_id: int, title: str, level: int = None, lang: str = "fa"):
@@ -108,8 +113,13 @@ async def boss_hit(uid: int, sid: str):
         return "noreg", None
     if ch["level"] < int(st["boss_min_level"]):
         return "level", int(st["boss_min_level"])
-    sess = await col("boss_sessions").find_one({"_id": sid, "active": True})
-    if not sess or sess["expires_at"] <= time.time():
+    sess = await col("boss_sessions").find_one({"_id": sid})
+    if not sess:
+        return "gone", None
+    if not sess.get("active"):
+        # already closed: a boss that was KILLED (someone else landed the last blow) must not read as "it fled"
+        return ("dead" if sess.get("killed") else "gone"), None
+    if sess["expires_at"] <= time.time():
         return "gone", None  # escaped: the timer ran out
     if sess["hp"] <= 0:
         return "dead", None  # already killed: its payout belongs to the killing blow (or the expiry), not to this hit
@@ -179,7 +189,10 @@ async def boss_hit(uid: int, sid: str):
         return_document=ReturnDocument.AFTER)
     if not doc:  # someone else's blow took it to 0 while this one was in flight
         dead = await col("boss_sessions").find_one({"_id": sid, "active": True, "hp": {"$lte": 0}})
-        return ("dead" if dead else "gone"), None
+        if dead:
+            return "dead", None
+        closed = await col("boss_sessions").find_one({"_id": sid})
+        return ("dead" if (closed or {}).get("killed") else "gone"), None
     phase_up = phase(doc) if phase(doc) > phase(sess) else 0
     if burst and mode in (1, 3) and doc["hp"] > 0:  # the huge hit costs this player extra cooldown ($max: never shortens one)
         await col("cooldowns").update_one({"key": f"bosshit:{uid}"}, {"$max": {"until": now + int(st["boss_burst_cd"])}})
@@ -216,6 +229,20 @@ async def settle_boss(sid: str):
     return summary
 
 
+async def _last_stand(now: int):
+    """Give a nearly dead boss (<= BOSS_LAST_STAND_HP of its HP left) one short extension when its timer runs out.
+    The extension is claimed atomically and only once per boss (`last_stand`), so it can never loop."""
+    if BOSS_LAST_STAND_HP <= 0:
+        return
+    cands = await col("boss_sessions").find(
+        {"active": True, "expires_at": {"$lte": now}, "last_stand": {"$exists": False}, "hp": {"$gt": 0}}).to_list(20)
+    for doc in cands:
+        if int(doc.get("hp", 0)) <= int(doc.get("max_hp", 1)) * BOSS_LAST_STAND_HP:
+            await col("boss_sessions").update_one(
+                {"_id": doc["_id"], "active": True, "expires_at": {"$lte": now}, "last_stand": {"$exists": False}},
+                {"$set": {"expires_at": now + BOSS_LAST_STAND_SECONDS, "last_stand": True}})
+
+
 async def expire_bosses():
     """Close every boss whose timer ran out. A boss at 0 HP is a kill: pay it as one (the killing hit's
     settle_boss may never have run, e.g. after a crash or restart). Otherwise it escaped.
@@ -223,6 +250,11 @@ async def expire_bosses():
     and whichever of settle_boss / this path wins the claim pays exactly once."""
     out = []
     now = int(time.time())
+    try:
+        await _last_stand(now)  # a boss a few hits from death is given a short extension first (never raises)
+    except Exception:
+        import logging
+        logging.getLogger(__name__).exception("boss last stand failed")
     while True:
         doc = await col("boss_sessions").find_one_and_update(
             {"active": True, "expires_at": {"$lte": now}},
