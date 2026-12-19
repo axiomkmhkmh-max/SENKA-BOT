@@ -83,6 +83,12 @@ async def contribute(ch: dict, loc: str, action: str, st: dict):
     return pts
 
 
+def siege_winner(score: dict) -> str:
+    attack = int((score or {}).get("attack", 0))
+    defend = int((score or {}).get("defend", 0))
+    return "attack" if attack > defend else "defend" if defend > attack else "draw"
+
+
 async def settle_expired(limit: int = 30):
     now = int(time.time())
     docs = await col("territory_sieges").find({"status": "active", "end_at": {"$lte": now}}).limit(limit).to_list(limit)
@@ -95,7 +101,7 @@ async def settle_expired(limit: int = 30):
             continue
         scores = claimed.get("score") or {}
         attack, defend = int(scores.get("attack", 0)), int(scores.get("defend", 0))
-        winner = "attack" if attack > defend else "defend" if defend > attack else "draw"
+        winner = siege_winner(scores)
         new_owner = claimed["attacker"] if winner == "attack" else claimed["defender"]
         if winner == "attack":
             g = await col("guilds").find_one({"_id": new_owner})
