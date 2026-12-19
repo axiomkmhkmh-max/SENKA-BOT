@@ -535,6 +535,7 @@ async def guilds(ctx, arg):
                                           next=fnum(org.get("org_next_xp", 0), L),
                                           weekly=fnum(org.get("org_week_points", 0), L))
                 rows.append([("🏅 " + ctx.t("org_rivalry"), "orgtop", "")])
+                rows.append([("🏆 " + ("فصل سازمان‌ها" if L == "fa" else "Organization Season"), "os", "")])
                 if ch.get("guild_role") == "leader":
                     for m in mem[:8]:
                         if int(m["user_id"]) == int(ctx.uid) or m.get("guild_role") == "leader":
