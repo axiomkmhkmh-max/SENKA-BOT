@@ -994,14 +994,17 @@ async def c_tournament(e: Env):
     sub = e.args[0].lower() if e.args else "status"
     if sub == "open":
         hours = int(e.args[1]) if len(e.args) > 1 and e.args[1].isdigit() else None
-        st, d = await T.open_training(e.message.chat.id, hours)
+        fmt_arg = e.args[2].lower() if len(e.args) > 2 else (e.args[1].lower() if len(e.args) > 1 and not e.args[1].isdigit() else "classic")
+        if fmt_arg not in ("sprint", "classic", "grand"):
+            return await e.say(e.t("فرمت: sprint / classic / grand", "Format: sprint / classic / grand"))
+        st, d = await T.open_training(e.message.chat.id, hours, fmt_arg)
         if st == "active":
             return await e.say(e.t(f"⚠️ یک تورنومنت فعال است (فاز: {d['phase']}). اول لغوش کن.",
                                    f"⚠️ A tournament is already active (phase: {d['phase']})."))
         return await e.say(e.t(
-            f"⚔️ تمرین تورنومنت شروع شد؛ تا {(d['train_end'] - d['train_start']) // 3600} ساعت دوئل رنکی امتیاز تورنومنت می‌دهد. "
+            f"⚔️ تمرین تورنومنت ({fmt_arg}) شروع شد؛ تا {(d['train_end'] - d['train_start']) // 3600} ساعت دوئل رنکی امتیاز تورنومنت می‌دهد. "
             "بعد از پایان، با <code>tournament start</code> جدول را شروع کن.",
-            f"⚔️ Training started; ranked duels earn tournament points for {(d['train_end'] - d['train_start']) // 3600}h. "
+            f"⚔️ Training ({fmt_arg}) started; ranked duels earn tournament points for {(d['train_end'] - d['train_start']) // 3600}h. "
             "When it ends, run <code>tournament start</code>."))
     if sub == "start":
         st, d = await T.start_bracket(force=len(e.args) > 1 and e.args[1].lower() == "now")
