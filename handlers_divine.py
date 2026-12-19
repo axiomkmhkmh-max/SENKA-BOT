@@ -1,5 +1,6 @@
 """Divine forge panel and bilingual item requirements."""
-from data_divine import CATEGORIES, DIVINE_BY_CATEGORY
+from data_divine import CATEGORIES as ITEM_CATEGORIES, DIVINE_BY_CATEGORY
+CATEGORIES = ITEM_CATEGORIES + (("weapon", "زانپاکتوهای الهی", "Divine Zanpakutō"),)
 from fmt import nm
 from i18n import esc, fnum
 from service_divine import forge, forge_status, requirements
