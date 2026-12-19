@@ -46,7 +46,8 @@ def sync_state(ch: dict) -> dict:
 def combat_bonus(tier: int) -> dict:
     """Small, bounded passives; the hidden resonance unlocks at tier 3."""
     t = max(0, min(5, int(tier)))
-    return {"dmg": 0.01 * t, "crit": 0.005 * max(0, t - 1),
+    return {"dmg": 0.01 * t, "def": 0.01 * max(0, t - 2),
+            "crit": 0.005 * max(0, t - 1),
             "pierce": 0.01 if t >= 5 else 0.0,
             "hidden_unlocked": t >= 3}
 
@@ -56,6 +57,7 @@ def apply_to_fighter(fighter: dict, ch: dict) -> dict:
     bonus = combat_bonus(state["tier"])
     mods = fighter.setdefault("mods", {})
     mods["dmg"] = float(mods.get("dmg", 1.0)) * (1.0 + bonus["dmg"])
+    mods["def"] = float(mods.get("def", 1.0)) * (1.0 + bonus["def"])
     mods["crit"] = float(mods.get("crit", 0.0)) + bonus["crit"]
     mods["pierce"] = float(mods.get("pierce", 0.0)) + bonus["pierce"]
     fighter["soul_sync"] = {**state, "hidden_unlocked": bonus["hidden_unlocked"]}
