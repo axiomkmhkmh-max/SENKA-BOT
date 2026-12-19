@@ -11,7 +11,7 @@ def install():
     if _installed:
         return False
     import service_combat as SC
-    from service_soul_sync import apply_to_fighter, award_for_victory
+    from service_soul_sync import apply_to_fighter, award_for_action, award_for_victory
 
     original_build = SC.build_player
 
@@ -45,6 +45,20 @@ def install():
 
     pve_settle.__wrapped__ = original_settle
     SC.pve_settle = pve_settle
+
+    original_pvp_settle = SC.pvp_settle
+
+    async def pvp_settle(doc):
+        result = await original_pvp_settle(doc)
+        try:
+            if result and result.get("winner") and result.get("note") not in ("pair_cap", "new_account"):
+                await award_for_action(int(result["winner"]), "pvp_win")
+        except Exception:
+            log.exception("Soul Sync PvP progress failed")
+        return result
+
+    pvp_settle.__wrapped__ = original_pvp_settle
+    SC.pvp_settle = pvp_settle
     _installed = True
     log.info("Soul Synchronization hooks installed")
     return True
