@@ -1,5 +1,9 @@
 """Shared UI primitives: context, output, signed inline keyboards, registry."""
+import logging
+
 from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
+
+log = logging.getLogger(__name__)
 
 from i18n import t
 from security import make_cb
@@ -71,14 +75,22 @@ def make_button(label: str, callback_data: str, code: str, style="auto"):
 def markup(ctx: Ctx, rows):
     out = []
     for row in rows or []:
+        # Accept a single button tuple as a row as well as a list of buttons.
+        # This also prevents one malformed legacy row from crashing the entire panel.
+        if isinstance(row, (tuple, list)) and len(row) >= 2 and all(isinstance(x, str) for x in row[:2]):
+            row = [row]
         line = []
-        for b in row:
+        for b in row if isinstance(row, (tuple, list)) else ():
+            if not isinstance(b, (tuple, list)) or len(b) < 2:
+                log.warning("Skipping malformed keyboard button in row: %r", b)
+                continue
             label, code = b[0], b[1]
             arg = b[2] if len(b) > 2 else ""
             pub = b[3] if len(b) > 3 else False
             style = b[4] if len(b) > 4 else "auto"
             line.append(make_button(label, make_cb(code, str(arg), 0 if pub else ctx.uid), code, style))
-        out.append(line)
+        if line:
+            out.append(line)
     return InlineKeyboardMarkup(inline_keyboard=out) if out else None
 
 
