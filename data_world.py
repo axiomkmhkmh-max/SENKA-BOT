@@ -96,6 +96,21 @@ EVENTS.update({
 })
 from data_dec08 import EVENTS8  # noqa: E402
 EVENTS.update({k: {**v, "mod_locs": HOLLOW_LOCS} for k, v in EVENTS8.items()})
+# ---- Senkaimon event cycle: portal fronts with location-specific objectives ----------------------
+EVENTS.update({
+    "gate_convergence": {"icon": "🚪", "pts": {"explore": 2, "pve_win": 1, "elite_win": 3, "dungeon_clear": 5, "key": 2},
+                        "locs": None, "mods": {"enemy": 1.20, "drop": 1.35, "xp": 1.15, "coin": 1.0},
+                        "mod_locs": ("dangai", "garganta_tunnel", "precipice_world", "royal_palace", "zero_division_hall"),
+                        "win": {"threat": -8.0, "stability": 14.0}, "lose": {"threat": 7.0, "stability": -8.0}},
+    "royal_guard": {"icon": "🏯", "pts": {"pvp_win": 3, "boss_hit": 3, "dungeon_clear": 4, "elite_win": 2, "key": 2},
+                    "locs": ("royal_palace", "soul_king", "zero_division_hall"), "mods": {"enemy": 1.15, "drop": 1.10, "xp": 1.30, "coin": 1.10},
+                    "mod_locs": ("royal_palace", "soul_king", "zero_division_hall"),
+                    "win": {"threat": -5.0, "stability": 18.0}, "lose": {"threat": 8.0, "stability": -10.0}},
+    "hollow_break": {"icon": "🌑", "pts": {"pve_win": 2, "elite_win": 4, "boss_hit": 3, "dungeon_clear": 3, "key": 1},
+                     "locs": HOLLOW_LOCS, "mods": {"enemy": 1.25, "drop": 1.30, "xp": 1.10, "coin": 1.05},
+                     "mod_locs": HOLLOW_LOCS, "core": 1.5,
+                     "win": {"threat": -14.0, "stability": 5.0}, "lose": {"threat": 10.0, "stability": -9.0}},
+})
 EVENT_KINDS = list(EVENTS)
 
 
