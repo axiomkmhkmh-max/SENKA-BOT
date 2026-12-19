@@ -99,7 +99,7 @@ EVENTS.update({k: {**v, "mod_locs": HOLLOW_LOCS} for k, v in EVENTS8.items()})
 # ---- Senkaimon event cycle: portal fronts with location-specific objectives ----------------------
 EVENTS.update({
     "gate_convergence": {"icon": "🚪", "pts": {"explore": 2, "pve_win": 1, "elite_win": 3, "dungeon_clear": 5, "key": 2},
-                        "locs": None, "mods": {"enemy": 1.20, "drop": 1.35, "xp": 1.15, "coin": 1.0},
+                        "locs": ("dangai", "garganta_tunnel", "precipice_world", "royal_palace", "zero_division_hall"), "mods": {"enemy": 1.20, "drop": 1.35, "xp": 1.15, "coin": 1.0},
                         "mod_locs": ("dangai", "garganta_tunnel", "precipice_world", "royal_palace", "zero_division_hall"),
                         "win": {"threat": -8.0, "stability": 14.0}, "lose": {"threat": 7.0, "stability": -8.0}},
     "royal_guard": {"icon": "🏯", "pts": {"pvp_win": 3, "boss_hit": 3, "dungeon_clear": 4, "elite_win": 2, "key": 2},
