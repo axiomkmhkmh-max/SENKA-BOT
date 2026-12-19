@@ -494,8 +494,6 @@ for _x in ITEMS:
         continue
     if _k not in _surv:
         _surv[_k] = _x["_id"]
-        _en, _fa = _MAT_NAME.get(_k[0], (f"{_k[0].title()} Material", f"ماده‌ی {_k[0]}"))
-        _x["name_en"], _x["name_fa"] = f"{_en} ({_x['rarity']})", f"{_fa} ({_x['rarity']})"
     elif _surv[_k] != _x["_id"]:
         _x["retired"] = True
         _x["merge_into"] = _surv[_k]
