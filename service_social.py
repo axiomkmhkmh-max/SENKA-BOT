@@ -87,6 +87,11 @@ async def guild_deposit(uid: int, amount: int):
     if not await add_coins(uid, -amount, "guild_deposit"):
         return "funds"
     await col("guilds").update_one({"_id": ch["guild_id"]}, {"$inc": {"bank": amount}})
+    try:
+        from service_organizations import contribute
+        await contribute(ch["guild_id"], max(1, amount // 500), "deposit")
+    except Exception:
+        pass
     await bump_quest(uid, "guild_deposit", 1)
     return "ok"
 
