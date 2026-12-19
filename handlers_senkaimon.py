@@ -8,6 +8,7 @@ GATES = [  # (fa, en, action code)
     ("⚡ زانپاکتو", "⚡ Zanpakutō", "znp"), ("🎭 ماسک هالو", "🎭 Hollow Mask", "hlf"),
     ("🌍 رویدادها", "🌍 World Events", "evt"), ("🗺️ نقشه", "🗺️ Map", "map"),
     ("🛒 بازار", "🛒 Market", "mkt"), ("🎯 بانتی", "🎯 Bounties", "bty"),
+    ("👑 کارگاه الهی", "👑 Divine Forge", "dvn"),
 ]
 
 

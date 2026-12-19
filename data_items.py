@@ -467,3 +467,18 @@ ITEMS += XM_ITEMS
 for _x in XM_ITEMS:
     ALL[_x["_id"]] = _x
 ALL[XM_WEAPON["_id"]] = XM_WEAPON
+
+
+# Divine endgame items are appended after all legacy drop pools have been frozen.
+# They are deliberately absent from BY_RARITY / _REST_POOL and cannot enter random drops.
+from data_divine import DIVINE_ITEMS, DIVINE_BY_ID, DIVINE_BY_CATEGORY  # noqa: E402
+from data_weapons import DIVINE_WEAPONS  # noqa: E402
+for _w in DIVINE_WEAPONS:
+    _w["desc_fa"] = "زانپاکتوی رده الهی با قابلیت اختصاصی؛ فقط از کارگاه الهی به دست می‌آید."
+    _w["desc_en"] = "A Divine-tier Zanpakutō with a unique power; obtainable only through the Divine Forge."
+    _w["stats"] = {"dmg": round(_w["attack"] / 10000, 3)}
+DIVINE_BY_ID.update({x["_id"]: x for x in DIVINE_WEAPONS})
+DIVINE_BY_CATEGORY["weapon"] = DIVINE_WEAPONS
+ITEMS += DIVINE_ITEMS
+ALL.update(DIVINE_BY_ID)
+ALL.update({x["_id"]: x for x in DIVINE_WEAPONS})
