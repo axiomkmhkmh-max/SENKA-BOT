@@ -66,6 +66,7 @@ _STATIC_GROUPS = [
     ("map", "A sweeping aerial fantasy map-like landscape showing a walled spirit capital, distant mountain ranges, forests and a pale desert under a broad sky, cinematic high-detail MMORPG environment concept art, no labels, no writing, no interface", ["map"]),
     ("world", "A grand spirit-world panorama with several distinct regions connected by winding roads, rivers and mountain passes, tiny settlements in the distance, cinematic high-detail MMORPG environment concept art, no labels or writing", ["wrd"]),
     ("character", "A lone black-robed Soul Reaper standing on a high balcony above the spirit capital, full environment visible and face not emphasized, cinematic high-detail MMORPG environment concept art, no text, no interface", ["chr"]),
+    ("profile", "A refined Bleach-inspired Soul Society character profile setting: a solitary Soul Reaper in a black shihakusho standing in a quiet Seireitei courtyard, full figure placed to the right with open architectural space on the left, white stone walls, dark timber, drifting spiritual mist, restrained silver-gray lighting, crisp manga ink linework and polished anime cel shading, elegant premium composition, no text, no letters, no numbers, no interface, no watermark", ["prof"]),
     ("season_calendar", "A quiet Japanese courtyard with four monumental seasonal trees surrounding a stone path, petals and leaves drifting through the air, cinematic high-detail MMORPG environment concept art, no writing or numbers", ["ssn"]),
 
     # Exploration and world activities
