@@ -6,6 +6,7 @@ on:
     branches:
       - main
       - feature/senka-competitive-expansion
+      - fix/senka-ci-regressions
 
 jobs:
   competitive-regressions:
