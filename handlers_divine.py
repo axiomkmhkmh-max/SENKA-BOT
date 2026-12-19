@@ -17,8 +17,8 @@ async def divine_panel(ctx, arg):
             rows.append([(_t(ctx, fa, en), "dvn", "cat:" + cat)])
         rows.append(nav(ctx, ("skm", "")))
         return Out("<b>👑 " + _t(ctx, "کارگاه ساخت الهی", "Divine Forge") + "</b>\n" + SEP + "\n" +
-                   _t(ctx, "۲۴۰ آیتم الهی در ۱۲ خانواده؛ هیچ‌کدام از دراپ تصادفی به دست نمی‌آیند.", 
-                      "240 Divine items across 12 families; none can be obtained from random drops."), rows)
+                   _t(ctx, "۲۸۰ آیتم الهی در ۱۴ خانواده؛ هیچ‌کدام از دراپ تصادفی به دست نمی‌آیند.", 
+                      "280 Divine items across 14 families; none can be obtained from random drops."), rows)
     parts = (arg or "").split(":")
     if len(parts) != 2 or parts[0] != "cat":
         return Out(alert=_t(ctx, "دسته نامعتبر است.", "Invalid category."))
