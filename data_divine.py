@@ -61,7 +61,7 @@ def _make(category: str, index: int) -> dict:
     elif category == "book":
         effect = {"type": "buff", "stat": ("dmg", "def", "crit")[index % 3], "pct": .20 + .01 * (index % 6), "minutes": 90}
     elif category == "evolution":
-        effect = {"type": "evo", "kind": ("hollow", "shinigami", "quincy", "arrancar", "fullbringer")[index % 5]}
+        effect = {"type": "evo", "kind": ("hogyoku", "vasto", "ginto")[index % 3]}
     elif category == "cosmetic":
         effect = {"type": "cosmetic", "slot": ("aura", "trail", "banner")[index % 3], "icon": ("✧", "◇", "♜")[index % 3], "fame": 100 + 10 * index}
     elif category == "relic":
