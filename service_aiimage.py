@@ -469,6 +469,28 @@ async def send_pic(bot, chat_id, pic: Pic, caption: str, kb=None):
     return msg
 
 
+async def _edit_panel_photo(bot, msg, pic: Pic, caption: Optional[str], kb=None):
+    """Edit a photo panel, retrying once with MongoDB bytes when Telegram rejects a cached file_id."""
+    kwargs = {"chat_id": msg.chat.id, "message_id": msg.message_id, "reply_markup": kb}
+    try:
+        return await bot.edit_message_media(
+            InputMediaPhoto(media=pic.media(), caption=caption), **kwargs
+        )
+    except TelegramBadRequest as first_error:
+        if "not modified" in str(first_error).lower() or not pic.file_id:
+            raise
+        full = await _db_get(pic.key, pic.ph, with_data=True)
+        if not full or not full.data:
+            raise
+        pic.file_id, pic.data = None, full.data
+        edited = await bot.edit_message_media(
+            InputMediaPhoto(media=pic.media(), caption=caption), **kwargs
+        )
+        if edited and getattr(edited, "photo", None):
+            await _remember(pic, edited.photo[-1].file_id)
+        return edited
+
+
 async def _ensure_with_action(bot, chat_id, key, prompt) -> Optional[Pic]:
     """Wait for the shared generation task; timeout never cancels the underlying cache fill."""
     task = asyncio.ensure_future(ensure(key, prompt, wait=max(45.0, float(settings.ai_img_wait))))
@@ -527,7 +549,7 @@ async def deliver(cb, ctx, out, kb, code: Optional[str], arg: str) -> bool:
         elif is_photo:
             caption = out.text if caption_ok(out.text) else None
             try:
-                await cb.bot.edit_message_media(InputMediaPhoto(media=pic.media(), caption=caption), chat_id=msg.chat.id, message_id=msg.message_id, reply_markup=kb if caption else None)
+                await _edit_panel_photo(cb.bot, msg, pic, caption, kb if caption else None)
                 if caption is None:
                     await cb.bot.send_message(msg.chat.id, out.text, reply_markup=kb)
             except TelegramBadRequest as e:
