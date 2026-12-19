@@ -48,9 +48,9 @@ class Dec23Trial(unittest.TestCase):
         self.assertFalse(P.trial_needed({"blade_id": "zangetsu"}))                                  # no Shikai: spirit has not appeared yet
         self.assertTrue(P.trial_needed({"blade_id": "zangetsu", "shikai": True}))                  # every registered blade, not won
         self.assertTrue(P.trial_needed({"blade_id": "kagutsuchi", "shikai": True}))                # original blade, not won
-        self.assertFalse(P.trial_needed({"blade_id": "kagutsuchi", "trial": {"kagutsuchi": True}}))  # won: kept for good
-        self.assertTrue(P.trial_needed({"blade_id": "kagutsuchi", "trial": {"ikazuchi": True}}))   # the approval is per blade
-        self.assertFalse(P.trial_needed({"blade_id": "kagutsuchi", "bankai": True}))              # Bankai already open: never asked
+        self.assertFalse(P.trial_needed({"blade_id": "kagutsuchi", "shikai": True, "trial": {"kagutsuchi": True}}))  # won: kept for good
+        self.assertTrue(P.trial_needed({"blade_id": "kagutsuchi", "shikai": True, "trial": {"ikazuchi": True}}))   # the approval is per blade
+        self.assertFalse(P.trial_needed({"blade_id": "kagutsuchi", "shikai": True, "bankai": True}))              # Bankai already open: never asked
 
     def test_trial_needed_follows_the_all_blades_knob(self):
         z = {"blade_id": "zangetsu", "shikai": True}
