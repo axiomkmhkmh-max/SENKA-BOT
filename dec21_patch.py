@@ -32,7 +32,7 @@ log = logging.getLogger("senka.dec21")
 # ---- knobs --------------------------------------------------------------------------------------------------------------
 DUEL_HADO_CAP_K = 1.0            # engine.HADO_DUEL_CAP_K (the Dec 21 baseline)
 DUEL_HADO_LO, DUEL_HADO_HI = 0.9, 1.8   # data_misc.DUEL hado_lo / hado_hi
-HADO_DUEL_HP_SHARE = 0.25        # Dec 15: one Hadō blow in a duel never takes more than this share of the target's max HP
+HADO_DUEL_HP_SHARE = 0.08        # Dec 21 baseline: one Hadō blow in a duel never takes more than this share of the target's max HP
 ZAN_BANKAI_HIT_CAP = 0.65        # data_misc.DUEL bankai_hit_cap (was 0.50); only Zanka no Tachi's Bankai uses it
 BLADE_MIX = {"zanjutsu": 0.30, "reiatsu": 0.70}   # stat part of every blade "bt" blow (ability share 70% as before)
 KATEN_DAMAGE_K = 5.5
