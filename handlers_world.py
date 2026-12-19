@@ -313,7 +313,7 @@ async def bounty_panel(ctx, arg):
             lines.append(f"{i}. {esc(h.get('name', '?'))} — {fnum(h.get('claims', 0), L)} · {fnum(h.get('earned', 0), L)} 🪙")
     return Out("\n".join(lines), [[(ctx.t("b_bty_new"), "btn", "")],
                                   [(ctx.t("hunter_leaderboard"), "bth", "")],
-                                  [ctx.t("hunter_contracts_button"), "hc", ""],
+                                  [(ctx.t("hunter_contracts_button"), "hc", "")],
                                   nav(ctx, ("wrd", ""))])
 
 
