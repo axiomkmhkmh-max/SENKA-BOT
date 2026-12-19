@@ -39,6 +39,8 @@ import handlers_mentor  # noqa: F401  (master and apprentice panels)
 import handlers_respec  # noqa: F401  (stat reset and race change)
 import handlers_soul  # noqa: F401  (Nov 24 Soul Hub: inner duel, Urahara, patrol, Gikongan, Dangai, clash)
 import handlers_soul_sync  # noqa: F401 (blade-specific Soul Synchronization)
+import handlers_hall  # noqa: F401 (permanent Hall of Fame records)
+import handlers_tournament  # noqa: F401 (public Gotei Trial panel)
 import handlers_raceweapon  # noqa: F401  (race weapon: choice, ascension, type switch)
 import handlers_battlerank  # noqa: F401  (Battle Rank: panel, ladder, flee)
 import handlers_gangs  # noqa: F401  (Xcution membership panel)
@@ -219,7 +221,7 @@ COMMANDS = {"home": "home", "profile": "profile", "explore": "explore", "battle"
             "pvptop": "pvptop", "leveltop": "leveltop", "consumables": "consumables", "mygear": "mygear",
             "aworld": "admin_world", "ausers": "admin_users", "asettings": "admin_settings", "announce": "admin_announce",
             "alog": "admin_log", "aadmins": "admin_admins",
-            "catalog": "catalog", "wishforge": "wish", "relic": "gear", "evolution": "evolution", "news": "chronicle", "land": "territory", "wanted": "bounty"}
+            "catalog": "catalog", "wishforge": "wish", "relic": "gear", "evolution": "evolution", "news": "chronicle", "land": "territory", "wanted": "bounty", "tournament": "tour", "hof": "hof"}
 
 from data_races import LOCATIONS as _LOCS  # noqa: E402
 COMMANDS.update({"go_" + k: "go_" + k for k in _LOCS})  # /go_rukongai, /go_hueco_mundo ... (hidden from the menu)
