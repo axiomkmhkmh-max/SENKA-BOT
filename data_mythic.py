@@ -10,7 +10,7 @@ Pure data, no I/O."""
 def _m(iid, cat, en, fa, d_en, d_fa, price, eff, stack=99):
     return {"_id": iid, "item_id": iid, "category": cat, "subtype": cat, "name_en": en, "name_fa": fa, "desc_en": d_en,
             "desc_fa": d_fa, "rarity": "Mythic", "stats": {}, "effect": eff, "slot": None, "level_req": 1,
-            "base_price": price, "sell_price": int(price * 0.4), "tradeable": False, "stack_max": stack, "special": True}
+            "base_price": price, "sell_price": int(price * 0.4), "tradeable": False, "stack_max": stack, "special": False}
 
 
 MYTHIC_ITEMS = [
@@ -39,9 +39,9 @@ MYTHIC_ITEMS = [
        "تخمی از پروانه‌ای که ارواح را در دنگای راهنمایی می‌کند. همراهی در بالاترین درجه (★۸) از آن بیرون می‌آید.",
        20000, {"type": "pet", "tier": 7}),
     _m("it_m007", "relic", "Ichigo's Final Getsuga Mark", "نشان نهایی گتسوگای ایچیگو",
-       "Scorched into the ground where he stood. An old power that answers when attuned: a great boost to damage.",
+       "Scorched into the ground where he stood. An old power that answers when attuned: a powerful boost to damage.",
        "روی زمینی سوخته که او آنجا ایستاده بود. قدرتی کهن که با هم‌سازی بیدار می‌شود: افزایش بزرگ آسیب.",
-       30000, {"type": "relic", "kind": "dmg", "loc": None, "v": 0.07}, stack=99),
+       30000, {"type": "relic", "kind": "dmg", "loc": None, "v": 0.25}, stack=99),
     _m("it_m008", "relic", "Soul King's Ledger of Names", "دفتر نام‌های شاه ارواح",
        "Every soul that ever crossed over is written here once. An old power that answers when attuned: you learn far faster.",
        "نام هر روحی که از این جهان گذشته، یک بار اینجا نوشته شده. قدرتی کهن که با هم‌سازی بیدار می‌شود: بسیار سریع‌تر می‌آموزی.",
