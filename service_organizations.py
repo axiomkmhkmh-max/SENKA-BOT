@@ -60,10 +60,10 @@ async def set_member_role(actor: int, target: int, role: str) -> str:
     g = await col("guilds").find_one({"_id": ch["guild_id"], "kind": "clan"})
     if not g:
         return "organization"
-    await col("characters").update_one(
+    changed = await col("characters").update_one(
         {"user_id": int(target), "guild_id": ch["guild_id"], "guild_role": {"$ne": "leader"}},
         {"$set": {"guild_role": role}})
-    return "ok"
+    return "ok" if changed.modified_count else "member"
 
 
 async def org_profile(gid: str) -> dict:
