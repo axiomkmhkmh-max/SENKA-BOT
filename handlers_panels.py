@@ -84,7 +84,7 @@ MENU_GROUPS = {
             [("m_rce", "rce"), ("m_map", "map")], [("m_abr", "abr"), ("m_wrd", "wrd")], [("m_mnr", "mnr"), ("m_xms", "xms")]],
     "grow": [[("m_acd", "acd"), ("m_hnt", "hnt")], [("m_abl", "abl"), ("m_gch", "gch")], [("m_crf", "crf"), ("m_dsp", "dsp")], [("m_art", "art"), ("m_inr", "inr")],
              [("m_in2", "in2"), ("m_sat", "sat")], [("m_rsh", "rsh"), ("m_els", "els")], [("m_div", "div"), ("m_hlf", "hlf")]],
-    "soc": [[("m_rnk", "rnk"), ("m_gld", "gld")]],
+    "soc": [[("m_rnk", "rnk"), ("m_gld", "gld")], [("m_bty", "bty"), ("m_tour", "tour")], [("m_hof", "hof"), ("m_org", "gld")]],
     "fun": [[("m_dly", "dly"), ("m_whl", "whl")], [("m_cpt", "cpt"), ("m_mgm", "mgm")], [("m_mgs", "mgs"), ("m_hhs", "hhs")]],
 }
 
