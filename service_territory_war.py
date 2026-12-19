@@ -2,7 +2,7 @@
 import time
 import uuid
 
-from database import bump_counter, col
+from database import bump_counter, col, game_settings
 from data_world import day_id
 from data_races import LOCATIONS
 from service_worldcore import chronicle
@@ -28,13 +28,20 @@ async def start_siege(uid: int, loc: str):
     guild = await col("guilds").find_one({"_id": gid})
     if not guild:
         return "guild", None
+    st = await game_settings()
+    if not st.get("terr_enabled", True):
+        return "disabled", None
+    if int(ch.get("level", 1)) < int(st.get("terr_min_level", 1)):
+        return "level", None
+    if time.time() - int(ch.get("created_at") or 0) < int(st.get("terr_min_age_hours", 0)) * 3600:
+        return "young", None
     owner = await col("territories").find_one({"_id": loc})
     defender = (owner or {}).get("owner")
     if not defender:
         return "unclaimed", None
     if defender == gid:
         return "own", None
-    if int(guild.get("members", 0)) < 3:
+    if int(guild.get("members", 0)) < int(st.get("terr_min_members", 3)):
         return "small", None
     current = await active_siege(loc)
     if current:
@@ -64,6 +71,9 @@ async def contribute(ch: dict, loc: str, action: str, st: dict):
     gid = ch["guild_id"]
     side = "attack" if gid == siege["attacker"] else "defend" if gid == siege["defender"] else None
     if not side or int(ch.get("level", 1)) < int(st.get("terr_min_level", 1)):
+        return 0
+    from service_worldcore import is_new_account
+    if is_new_account(ch, st) or time.time() - int(ch.get("created_at") or 0) < int(st.get("terr_min_age_hours", 0)) * 3600:
         return 0
     if not await bump_counter(f"terr_siege:{siege['_id']}:{ch['user_id']}:{day_id()}", pts, 40):
         return 0
