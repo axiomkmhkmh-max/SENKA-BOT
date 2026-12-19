@@ -54,6 +54,9 @@ def combat_bonus(tier: int) -> dict:
 
 def apply_to_fighter(fighter: dict, ch: dict) -> dict:
     state = sync_state(ch)
+    z = (ch or {}).get("zanpakuto") or {}
+    if (ch or {}).get("race") not in ("shinigami", "visored") or not z.get("shikai") or not state["blade_id"]:
+        return fighter
     bonus = combat_bonus(state["tier"])
     mods = fighter.setdefault("mods", {})
     mods["dmg"] = float(mods.get("dmg", 1.0)) * (1.0 + bonus["dmg"])
