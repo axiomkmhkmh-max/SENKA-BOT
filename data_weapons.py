@@ -96,7 +96,7 @@ for _i, (_en, _fa) in enumerate(_DIVINE_BLADE_NAMES, 1):
         "durability": 300, "base_price": 25_000_000 + _i * 1_000_000,
         "tradeable": False, "stack_max": 1, "slot": "weapon", "special": True,
         "divine_power": {"id": f"divine_blade_{_i:02d}", "name_fa": "فرمان تیغه", "name_en": "Edict of the Blade",
-                         "cooldown": max(3, 10 - _i // 3), "value": round(.12 + _i * .006, 3)}
+                         "rank": _i, "cooldown": max(3, 10 - _i // 3), "value": round(.12 + _i * .006, 3)}
     })
 WEAPONS += DIVINE_WEAPONS
 WEAPON_BY_ID = {w["_id"]: w for w in WEAPONS}
