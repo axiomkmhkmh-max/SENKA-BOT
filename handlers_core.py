@@ -41,6 +41,7 @@ import handlers_soul  # noqa: F401  (Nov 24 Soul Hub: inner duel, Urahara, patro
 import handlers_soul_sync  # noqa: F401 (blade-specific Soul Synchronization)
 import handlers_hall  # noqa: F401 (permanent Hall of Fame records)
 import handlers_tournament  # noqa: F401 (public Gotei Trial panel)
+import handlers_rivalry  # noqa: F401 (ranked player rivalries)
 import handlers_raceweapon  # noqa: F401  (race weapon: choice, ascension, type switch)
 import handlers_battlerank  # noqa: F401  (Battle Rank: panel, ladder, flee)
 import handlers_gangs  # noqa: F401  (Xcution membership panel)
