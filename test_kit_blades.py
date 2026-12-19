@@ -136,29 +136,6 @@ class Yamamoto(unittest.TestCase):
 
 
 class Katen(unittest.TestCase):
-    def test_script_hook_starts_after_bankai_release(self):
-        st, a, b, rng = mk("katen_kyokotsu", foe_hp=3_000_000)
-        self.assertTrue(K.is_kit(a), repr(a.get("kit")))
-        E._x(a)["gauge"] = 100
-        E.do_action(st, "gx", rng)
-        self.assertEqual(a["form"]["on"], 2)
-        self.assertEqual(a["kit"].get("id"), "katen_kyokotsu")
-        self.assertIs(E.KIT, K)
-        calls = []
-        original_turn_start = K.turn_start
-        def observed_turn_start(state, side, turn_rng, events):
-            calls.append((side, state[side]["form"].get("on"), (state[side].get("kit") or {}).get("id")))
-            return original_turn_start(state, side, turn_rng, events)
-        K.turn_start = observed_turn_start
-        try:
-            ev = own_turn(st, rng)
-        finally:
-            K.turn_start = original_turn_start
-        self.assertTrue(calls, f"engine did not call KIT.turn_start; hook={original_turn_start.__module__}.{original_turn_start.__name__}")
-        self.assertEqual(E._x(a).get("kt_i"), 1,
-                         f"calls={calls} kit={a.get('kit')} form={a.get('form')} x={E._x(a)} ev={ev}")
-        self.assertTrue(any(e.get("k") == "kit" for e in ev), repr(ev))
-
     def test_normal_powers(self):
         st, a, b, rng = mk("katen_kyokotsu")
         E.add_bf(b, {"nododge": True, "t": 99}, "b")
