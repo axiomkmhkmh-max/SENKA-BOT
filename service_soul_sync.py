@@ -78,7 +78,7 @@ async def award_for_victory(uid: int, doc: dict, outcome: dict = None) -> dict:
     if d.get("war") or d.get("gq") or d.get("tower") or d.get("hog"):
         points = 0
     if not points:
-        return {"awarded": 0, "tier": tier_for_xp(((((z.get("sync") or {}).get(bid)) or {}).get("xp", 0)))}
+        return {"awarded": 0, "tier": sync_state(ch)["tier"]}
     if not await bump_counter(f"soul_sync:{uid}:{day_id()}", points, SYNC_DAILY_CAP):
         return {"awarded": 0, "tier": sync_state(ch)["tier"]}
     path = f"zanpakuto.sync.{bid}.xp"
