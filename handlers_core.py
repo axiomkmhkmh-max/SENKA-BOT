@@ -114,7 +114,10 @@ async def gate(ctx):
 
 
 # Codes that start a fight. A player who still has to choose a race weapon is sent to that choice first (mandatory).
-FIGHT_CODES = {"bs", "bn", "dgs", "dua", "bh", "hnt", "exp", "evs", "skm"}
+FIGHT_CODES = {"bs", "bn", "dgs", "dua", "bh", "hnt", "exp", "evs", "skm",
+               # Dec 19: these also start a fight (pve_start / war_fight) but skipped the gate, so a player who had not chosen a race weapon
+               # fought bare-handed through them: pressure, war, Xmas hunt, tower, level boss, awakening trial, Final Judgment
+               "prs", "wf", "xms", "twg", "lbg", "awkgo", "fjs"}
 
 
 async def weapon_gate(ctx, code):

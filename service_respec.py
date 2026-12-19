@@ -158,3 +158,94 @@ async def change_race(uid: int, new_race: str):
     await weapon_follow(uid, old, new_race)
     await armour_follow(uid, old, new_race)
     return "ok", {"points": refund}
+
+
+# ---- one-time split of the Shinigami crowd (Dec 19) ----------------------------------------------------------
+SPLIT_ID = "shinigami_split_v1"
+SPLIT_RACES = ("shinigami", "quincy", "hollow", "arrancar", "fullbringer", "human")  # Visored stays locked (Gauntlet only)
+
+
+def plan_shinigami_split(shinigamis: list, counts: dict, keep: set = (), seed: int = 20261219) -> dict:
+    """{uid: new race}. `shinigamis`: uids of every current Shinigami, `counts`: players per race today,
+    `keep`: uids that stay Shinigami (owner, admin). Each player goes to the race that has the fewest players at that moment,
+    so the Shinigami crowd ends up spread evenly (the Shinigami race keeps its fair share too). Deterministic for one seed."""
+    import random
+    keep = set(keep)
+    movers = sorted(u for u in shinigamis if u not in keep)
+    random.Random(seed).shuffle(movers)
+    now = {r: int(counts.get(r, 0)) for r in SPLIT_RACES}
+    now["shinigami"] = len(keep & set(shinigamis))  # only the stayers are left in the Shinigami race
+    out = {}
+    for uid in movers:
+        race = min(SPLIT_RACES, key=lambda r: (now[r], SPLIT_RACES.index(r)))
+        now[race] += 1
+        if race != "shinigami":
+            out[uid] = race
+    return out
+
+
+async def split_shinigami_once(keep_ids=()) -> dict:
+    """Spread the existing Shinigami players evenly over the playable races. Runs once (marker in `migrations`).
+    Same result as /changerace for each moved player (new race base, every allocated point comes back to spend, new home,
+    Kidō cleared for races without it, race weapon and race armour follow), without the fight check or the cooldown wait;
+    the race-change cooldown starts now so the move is not undone at once. `keep_ids` stay Shinigami."""
+    if await col("migrations").find_one({"_id": SPLIT_ID}):
+        return {"moved": 0, "skipped": True}
+    claim = await col("migrations").update_one({"_id": SPLIT_ID}, {"$setOnInsert": {"state": "running", "at": int(time.time())}}, upsert=True)
+    if not claim.upserted_id:
+        return {"moved": 0, "skipped": True}
+    from service_raceweapon import on_race_change as weapon_follow
+    from service_racegear import on_race_change as armour_follow
+    counts, shin = {}, []
+    async for ch in col("characters").find({}, {"user_id": 1, "race": 1}):
+        counts[ch["race"]] = counts.get(ch["race"], 0) + 1
+        if ch["race"] == "shinigami":
+            shin.append(ch["user_id"])
+    plan = plan_shinigami_split(shin, counts, keep=set(int(k) for k in keep_ids if k))
+    moved, failed = 0, 0
+    try:
+        return await _apply_split(plan, weapon_follow, armour_follow)
+    except Exception:
+        await col("migrations").delete_one({"_id": SPLIT_ID, "state": "running"})  # players already moved are no longer Shinigami: a retry continues
+        raise
+
+
+async def _apply_split(plan, weapon_follow, armour_follow) -> dict:
+    moved, failed = 0, 0
+    for uid, new_race in plan.items():
+        ch = await get_char(uid)
+        if not ch or ch["race"] != "shinigami":
+            continue
+        refund = sum(_allocated(ch).values())
+        new_base = RACES[new_race]["stats"]
+        upd = {"race": new_race, "stats": {k: int(new_base.get(k, 0)) for k in STATS}, "location": RACES[new_race]["home"],
+               "race_changed_at": int(time.time()), "race_from": "shinigami", "split_notice": False, "rw_notice": True}
+        if new_race not in KIDO_RACES:
+            upd.update({"kido_learned": [], "kido": {"had": [], "bak": []}})
+        r = await col("characters").update_one({"user_id": uid, "race": "shinigami", "stats": ch.get("stats")},
+                                               {"$set": upd, "$inc": {"points": refund}})
+        if not r.modified_count:
+            failed += 1
+            continue
+        await weapon_follow(uid, "shinigami", new_race)
+        await armour_follow(uid, "shinigami", new_race)
+        moved += 1
+    res = {"moved": moved, "failed": failed, "by_race": {r: sum(1 for v in plan.values() if v == r) for r in SPLIT_RACES}}
+    await col("migrations").update_one({"_id": SPLIT_ID}, {"$set": {"state": "done", "done_at": int(time.time()), **res}})
+    return res
+
+
+SPLIT_NOTICE = {
+    "fa": "🌀 <b>تغییر بزرگ در دنیای سنکا!</b>\n\nبرای بالانس بازی، شینیگامی‌ها بین نژادها تقسیم شدند و نژاد تو عوض شد. "
+          "همه‌ی امتیازهای استاتی که خرج کرده بودی به <b>امتیاز آزاد</b> برگشت تا دوباره روی نژاد جدیدت خرج کنی. "
+          "سطح، سکه و آیتم‌هایت دست‌نخورده‌اند.\n\n🗡 سلاح نژاد جدیدت را (با همان رنگ، فورج و پیوند قبلی) انتخاب کن؛ تا انتخاب نکنی نمی‌توانی وارد نبرد شوی.",
+    "en": "🌀 <b>A big change in the world of SENKA!</b>\n\nFor balance, the Shinigami were spread across the races and your race changed. "
+          "Every stat point you had spent came back as <b>free points</b> to spend on your new race. "
+          "Your level, coins and items are untouched.\n\n🗡 Choose the weapon of your new race (same colour, forge level and bond as before); you cannot fight until you do.",
+}
+SPLIT_BTN = {"fa": "🗡 انتخاب سلاح نژاد", "en": "🗡 Choose race weapon"}
+
+
+async def notify_split(bot, stop) -> None:
+    from service_raceweapon import broadcast_flag
+    await broadcast_flag(bot, stop, "split_notice", SPLIT_NOTICE, SPLIT_BTN, "rwp")
