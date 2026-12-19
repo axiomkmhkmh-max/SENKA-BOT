@@ -169,7 +169,7 @@ STATIC: dict = {}
 # here creates dead image routes that can never be invoked by the current handler registry.
 _RETIRED_PANEL_CODES = {
     "bsa", "bsk", "duel", "expc", "expd", "gdu", "hra", "hrb",
-    "hrp", "mra", "mrb", "mri", "s6g", "wb_arena",
+    "hrp", "mra", "mrb", "mri", "s6g", "s6l", "s6p", "wb_arena",
 }
 for _key, _scene, _codes in _STATIC_GROUPS:
     for _c in _codes:
