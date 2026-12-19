@@ -585,3 +585,10 @@ TEXT.update({
     "hh_lose": "❌ The hollow was in cell {cell}.",
     "hh_repeat": "You already tried that cell.",
 })
+
+TEXT.update({
+    "hunter_contracts_button": "📜 Hunter Contracts",
+    "org_season_title": "Organization Season",
+    "org_season_empty": "No points have been recorded this season yet.",
+    "org_season_reward": "Top-three rewards are deposited into the organization bank after month-end.",
+})
