@@ -6,7 +6,8 @@ CATEGORIES = (
     ("material", "مواد الهی", "Divine materials"),
     ("potion", "اکسیرهای الهی", "Divine elixirs"),
     ("armor", "زره‌های الهی", "Divine armor"),
-    ("accessory", "زیورآلات الهی", "Divine accessories"),
+    ("ring", "انگشترهای الهی", "Divine rings"),
+    ("necklace", "گردنبندهای الهی", "Divine necklaces"),
     ("kido_card", "کارت‌های کیدو الهی", "Divine Kidō cards"),
     ("book", "کتاب‌های الهی", "Divine tomes"),
     ("evolution", "هسته‌های تکامل الهی", "Divine evolution cores"),
@@ -20,7 +21,8 @@ NAMES = {
     "material": [("Soul-King Fragment", "خرده‌ی شاه ارواح"), ("Three-World Ash", "خاکستر سه جهان"), ("Primordial Reishi", "ریشی نخستین"), ("Royal Bone", "استخوان سلطنتی"), ("Still-Silver Thread", "رشته‌ی نقره‌ی خاموش")],
     "potion": [("Ichor of the Sealed Throne", "ایکور تخت مهرشده"), ("Urahara's First Elixir", "نخستین اکسیر اوراهارا"), ("Royal Reiatsu Draught", "جرعه‌ی ریاتسوی سلطنتی"), ("Still-Life Tonic", "نوشداروی حیات خاموش"), ("Hōgyoku Distillate", "عصاره‌ی هوگیوکو")],
     "armor": [("Mantle of the First Gotei", "ردای گوتی نخستین"), ("Soul King's Aegis", "سپر شاه ارواح"), ("Wahrwelt Sovereign Plate", "زره فرمانروای واهرولت"), ("Muken's Last Shroud", "کفن واپسین موکن"), ("Royal Guard Vestment", "جامه‌ی گارد سلطنتی")],
-    "accessory": [("Almighty Signet", "انگشتر آل‌مایتی"), ("Irazusando Loop", "حلقه‌ی ایرازوساندو"), ("Three Realms Pendant", "آویز سه قلمرو"), ("Reio's Tear", "اشک ریو"), ("Kyōka's Unseen Seal", "مهر نادیدنی کیوکا")],
+     "ring": [("Almighty Signet", "انگشتر آل‌مایتی"), ("Irazusando Loop", "حلقه‌ی ایرازوساندو"), ("Three Realms Seal", "مهر سه قلمرو"), ("Reio Tear Ring", "انگشتر اشک ریو"), ("Kyoka Unseen Seal", "مهر نادیدنی کیوکا")],
+    "necklace": [("Three Realms Pendant", "آویز سه قلمرو"), ("Soul Kings Chain", "زنجیر شاه ارواح"), ("Hogyoku Rosary", "تسبیح هوگیوکو"), ("Muken Reliquary", "آویز موکن"), ("Royal Reiatsu Torque", "گردنبند ریاتسوی سلطنتی")],
     "kido_card": [("Hadō of the Final Boundary", "کارت هادوی مرز نهایی"), ("Bakudō: Eternal Stillness", "باکودو: سکون ابدی"), ("Royal Kōjutsu", "کوجوتسوی سلطنتی"), ("Black Coffin: Zero Verse", "تابوت سیاه: آیه‌ی صفر"), ("Hadō of the Severed Sky", "هادوی آسمان شکافته")],
     "book": [("The Royal Institute Codex", "رمزنامه‌ی مؤسسه‌ی سلطنتی"), ("Forbidden Kidō Sutra", "سوترای کیدوی ممنوعه"), ("Book of Reishi Equilibrium", "کتاب تعادل ریشی"), ("Muken's Black Archive", "بایگانی سیاه موکن"), ("The Unwritten Zanpakutō", "زانپاکتوی نانوشته")],
     "evolution": [("Core of the Boundless Hollow", "هسته‌ی هالوی بی‌کران"), ("Vasto Sovereign Heart", "قلب فرمانروای واستو"), ("Royal Quincy Crest", "نشان کوئینسی سلطنتی"), ("Hōgyoku Seed", "بذر هوگیوکو"), ("First Blade Essence", "جوهره‌ی تیغه‌ی نخستین")],
@@ -51,8 +53,8 @@ def _make(category: str, index: int) -> dict:
         effect = {"type": "buff", "stat": stat, "pct": round(.18 + .01 * (index % 8), 3), "minutes": 60}
     elif category == "armor":
         slot, stats = "armor", {"def": 220 + 18 * index}
-    elif category == "accessory":
-        slot, subtype = "accessory", ("ring" if index % 2 == 0 else "necklace")
+    elif category in ("ring", "necklace"):
+        slot, subtype = "accessory", category
         stats = {"stat": ("zanjutsu", "kido", "hakuda", "hoho", "reiatsu")[index % 5], "bonus": 90 + 8 * index}
     elif category == "kido_card":
         effect = {"type": "kido", "branch": "had" if index % 2 == 0 else "bak", "num": (index % 99) + 1}
@@ -80,7 +82,7 @@ def _make(category: str, index: int) -> dict:
     desc_en = f"Divine tier; {pn_en}. Base effect: {effect.get('stat', effect.get('kind', 'unique power'))}. This effect is resolved by the item's native system."
     return {
         "_id": f"it_div_{category}_{n:02d}", "item_id": f"it_div_{category}_{n:02d}",
-        "category": "accessory" if category == "accessory" else category, "subtype": subtype,
+        "category": "accessory" if category in ("ring", "necklace") else category, "subtype": subtype,
         "name_en": f"{en} · Divine", "name_fa": f"{fa} · الهی",
         "desc_en": desc_en, "desc_fa": desc_fa, "rarity": "Divine",
         "stats": stats, "effect": effect, "slot": slot, "level_req": 250 + index * 2,
@@ -93,6 +95,6 @@ def _make(category: str, index: int) -> dict:
 DIVINE_ITEMS = [_make(cat, i) for cat, *_ in CATEGORIES for i in range(20)]
 DIVINE_BY_ID = {x["_id"]: x for x in DIVINE_ITEMS}
 DIVINE_BY_CATEGORY = {cat: [x for x in DIVINE_ITEMS if x["subtype"] == cat or x["category"] == cat] for cat, *_ in CATEGORIES}
-assert len(DIVINE_ITEMS) == 240
+assert len(DIVINE_ITEMS) == 260
 assert len(DIVINE_BY_ID) == len(DIVINE_ITEMS)
-assert all(sum(x["category"] == cat or (cat == "accessory" and x["category"] == "accessory") for x in DIVINE_ITEMS) >= 20 for cat, *_ in CATEGORIES)
+assert all(sum((x["subtype"] == cat) if cat in ("ring", "necklace") else (x["category"] == cat) for x in DIVINE_ITEMS) == 20 for cat, *_ in CATEGORIES)
