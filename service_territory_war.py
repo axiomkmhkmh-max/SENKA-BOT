@@ -1,4 +1,5 @@
 """Guild territory sieges layered over the existing weekly territory score system."""
+import logging
 import time
 import uuid
 
@@ -6,6 +7,8 @@ from database import bump_counter, col, game_settings
 from data_world import day_id
 from data_races import LOCATIONS
 from service_worldcore import chronicle
+
+log = logging.getLogger("senka.territory_war")
 
 SIEGE_SECONDS = 3 * 3600
 SIEGE_ACTION_POINTS = {"explore": 1, "pve_win": 2, "elite_win": 4, "dungeon_clear": 6, "boss_hit": 3}
@@ -38,6 +41,8 @@ async def start_siege(uid: int, loc: str):
     expired = await col("territory_sieges").find_one({"loc": loc, "status": "active", "end_at": {"$lte": int(time.time())}})
     if expired:
         await settle_expired(limit=1, loc=loc)
+        if await col("territory_sieges").find_one({"loc": loc, "status": "active", "end_at": {"$lte": int(time.time())}}):
+            return "busy", None
     owner = await col("territories").find_one({"_id": loc})
     defender = (owner or {}).get("owner")
     if not defender:
@@ -121,14 +126,25 @@ async def settle_expired(limit: int = 30, loc: str = None):
         new_owner = claimed["attacker"] if winner == "attack" else claimed["defender"]
         if winner == "attack":
             g = await col("guilds").find_one({"_id": new_owner})
-            if g:
-                await col("territories").update_one(
-                    {"_id": claimed["loc"]},
-                    {"$set": {"owner": new_owner, "owner_fa": g.get("name_fa", "?"),
-                              "owner_en": g.get("name_en", "?"), "since": now,
-                              "week": __import__("data_world").week_id()}}, upsert=True)
-                await chronicle("terr_take", guild_fa=g.get("name_fa", "?"), guild_en=g.get("name_en", "?"),
-                                loc_fa=LOCATIONS[claimed["loc"]]["fa"], loc_en=LOCATIONS[claimed["loc"]]["en"])
+            if not g:
+                winner, new_owner = "defend", claimed["defender"]
+            else:
+                try:
+                    await col("territories").update_one(
+                        {"_id": claimed["loc"]},
+                        {"$set": {"owner": new_owner, "owner_fa": g.get("name_fa", "?"),
+                                  "owner_en": g.get("name_en", "?"), "since": now,
+                                  "week": __import__("data_world").week_id()}}, upsert=True)
+                except Exception:
+                    log.exception("territory siege ownership transfer failed: %s", claimed["_id"])
+                    await col("territory_sieges").update_one(
+                        {"_id": claimed["_id"], "status": "settling"}, {"$set": {"status": "active"}})
+                    continue
+                try:
+                    await chronicle("terr_take", guild_fa=g.get("name_fa", "?"), guild_en=g.get("name_en", "?"),
+                                    loc_fa=LOCATIONS[claimed["loc"]]["fa"], loc_en=LOCATIONS[claimed["loc"]]["en"])
+                except Exception:
+                    log.exception("territory siege chronicle write failed: %s", claimed["_id"])
         await col("territory_sieges").update_one(
             {"_id": claimed["_id"], "status": "settling"},
             {"$set": {"status": "done", "winner": winner, "ended_at": now,
