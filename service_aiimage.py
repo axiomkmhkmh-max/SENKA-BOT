@@ -493,7 +493,7 @@ async def deliver(cb, ctx, out, kb, code: Optional[str], arg: str) -> bool:
         return False
     is_photo = bool(getattr(msg, "photo", None))
     spec = None
-    if enabled() and caption_ok(out.text) and (ctx.private or out.new):
+    if enabled() and caption_ok(out.text):
         spec = await pick(code, arg, ctx.uid)
     pic = await _ensure_with_action(cb.bot, msg.chat.id, spec[0], spec[1]) if spec else None
     if not pic:
@@ -526,7 +526,7 @@ async def deliver(cb, ctx, out, kb, code: Optional[str], arg: str) -> bool:
 
 async def send_new(message, ctx, out, kb, code: Optional[str], arg: str) -> bool:
     """Text-command path (a new message). True = sent as a picture."""
-    if not enabled() or not out.text or message.chat.type != "private" or not caption_ok(out.text):
+    if not enabled() or not out.text or not caption_ok(out.text):
         return False
     spec = await pick(code, arg, ctx.uid)
     if not spec:
