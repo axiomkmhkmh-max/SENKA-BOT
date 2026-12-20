@@ -10,7 +10,7 @@ from pymongo import ReturnDocument
 from database import col, try_cooldown
 from service_combat import duel_accept, duel_challenge
 from service_world import group_doc
-from ui import Out, make_button
+from ui import Out, action, make_button
 from security import make_cb
 
 
