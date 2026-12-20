@@ -23,7 +23,7 @@ const Ambience: React.FC = () => {
       x.clearRect(0, 0, w, h);
       for (const m of motes) {
         const y = (((m.y - t * 0.00003 * m.s) % 1) + 1) % 1;
-        x.fillStyle = m.p > 4.5 ? '#ff7a1a55' : '#e3b95a55';
+        x.fillStyle = m.p > 4.5 ? '#b8c3d155' : '#e5eaf255';
         x.beginPath(); x.arc(m.x * w + Math.sin(t / 900 + m.p) * 12, y * h, m.s * 1.6, 0, 7); x.fill();
       }
       raf = requestAnimationFrame(draw);
