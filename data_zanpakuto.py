@@ -478,10 +478,10 @@ BLADE_ULT = {
     "haineko": {"fa": "هاینکو: خاکستر خفه‌کننده", "en": "Haineko: Choking Ash", "mult": 4.4, "pierce": 0.40, "fx": "weaken", "cd": 5},
     "minazuki": {"fa": "مینازوکی: تیغه‌ی شفابخش", "en": "Minazuki: Bleeding Moon", "mult": 4.8, "pierce": 0.30, "fx": "bleed", "cd": 5},
     # Nov 26: Benihime's second use is DEFENCE: a barrier and a mend instead of a big blow (shield / heal = share of the old HP pool).
-    "benihime": {"fa": "بنی‌هیمه: سد سرخ", "en": "Benihime: Crimson Ward", "mult": 2.6, "pierce": 0.30, "shield": 0.45, "heal": 0.18, "cd": 4, "cost": 0.20,
-                 # Bankai: the same button becomes Kannonbiraki Benihime Aratame (bigger blow, barrier and mend, and it cleanses your wounds)
+    "benihime": {"fa": "بنی‌هیمه: سد سرخ", "en": "Benihime: Crimson Ward", "mult": 2.6, "pierce": 0.30, "shield": 0.45, "heal": 0.18, "hot": (0.05, 3), "cd": 4, "cost": 0.20,
+                 # Bankai: Kannonbiraki also sustains the wielder with stronger ongoing reconstruction.
                  "bk": {"fa": "کانون‌بیراکی بنی‌هیمه آراتامه", "en": "Kannonbiraki Benihime Aratame", "mult": 3.6, "pierce": 0.40,
-                        "shield": 0.65, "heal": 0.28, "cleanse": True}},
+                        "shield": 0.65, "heal": 0.28, "hot": (0.08, 4), "cleanse": True}},
     "katen_kyokotsu": {"fa": "کاتن کیوکوتسو: دو شمشیر، یک بازی", "en": "Katen Kyōkotsu: Two Blades, One Game", "mult": 2.9, "hits": 3, "pierce": 0.30, "fx": "weaken", "cd": 5,
                        # Nov 27: Mythic. In Bankai the finisher becomes Karamatsu Shinjū (a harder-hitting three-cut game)
                        "bk": {"fa": "کاتن کیوکوتسو: کاراماتسو شینجو", "en": "Katen Kyōkotsu: Karamatsu Shinjū", "mult": 3.7, "hits": 3,
