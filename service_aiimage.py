@@ -529,7 +529,12 @@ async def _generate(key: str, prompt: str, ph: str) -> Optional[Pic]:
                 log.exception("AI image crashed for account %s", account["account_id"][:8])
 
         _fail_streak += 1
-        if _fail_streak >= 3:
+        quota_exhausted = isinstance(last_error, CFError) and (
+            last_error.status == 429 or any(word in last_error.text.lower() for word in ("neuron", "quota", "allocation", "limit"))
+        )
+        if quota_exhausted:
+            _trip(_next_utc_midnight() - time.time(), "all configured Cloudflare image accounts exhausted their quota")
+        elif _fail_streak >= 3:
             _trip(600, f"all Cloudflare accounts failed ({last_error})")
         return None
 
