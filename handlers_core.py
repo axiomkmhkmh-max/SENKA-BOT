@@ -211,7 +211,7 @@ COMMANDS = {"home": "home", "profile": "profile", "explore": "explore", "battle"
             "party": "party", "trade": "trdhub", "ترید": "trdhub", "mentor": "mnt", "respec": "resp", "soul": "soul", "ریست استت": "resp", "تغییر نژاد": "resp", "settings": "settings", "help": "help", "world": "world", "craft": "craft", "season": "season", "commands": "commands",
             "zanpakuto": "zanpakuto", "znp": "zanpakuto", "kido": "kido", "racepath": "racepath", "faction": "faction", "bleach": "bleach_hub", "senkaimon": "senkaimon", "portal": "senkaimon", "tower": "tower", "dispatch": "dispatch", "wheel": "wheel", "seat": "seat", "inner": "inner", "artifact": "artifact",
             "battlerank": "battle_rank", "upgrade": "upgrade", "weapon": "race_weapon", "division": "division", "hollow": "hollow", "event": "event", "race": "race", "rush": "race", "abyss": "abyss", "moon": "moonraid", "xmas": "xmas", "christmas": "xmas",
-            "chronicle": "chronicle", "territory": "territory", "bounty": "bounty", "relics": "gear", "evolve": "evolution", "livingworld": "lwv", "realms": "lwv", "trait": "ltr",
+            "chronicle": "chronicle", "territory": "territory", "bounty": "bounty", "relics": "gear", "evolve": "evolution", "livingworld": "living_world", "realms": "living_world", "trait": "trait",
             "exchange": "artifact_mkt", "registry": "artifact_reg", "admin": "admin",
             "shop": "shop", "listings": "listings", "auction": "auction", "mylistings": "mylistings", "pets": "pets", "cosmetics": "cosmetics",
             "potions": "potions", "keys": "keys", "armor": "armor", "towertop": "towertop", "here": "here",
