@@ -799,7 +799,20 @@ def boss_kb(sid: str, mode: str = "fa"):
     return InlineKeyboardMarkup(inline_keyboard=[[make_button("⚔️ " + gl(mode, "حمله", "Attack"), make_cb("bh", sid, 0), "bh")]])
 
 
-async def _send_groups(bot, text_fn, kb=None, limit: int = 300, want_ids: bool = False, pic=None, pic_caption=None):
+async def _world_announcement_pic(code: str):
+    """Return one stable cached illustration for a world announcement; never block gameplay on art."""
+    try:
+        from service_aiimage import pick as image_pick, ensure
+        spec = await image_pick(code, "", 0)
+        return await ensure(spec[0], spec[1], wait=25) if spec else None
+    except Exception:
+        log.exception("world announcement art failed for %s", code)
+        return None
+
+
+async def _send_groups(bot, text_fn, kb=None, limit: int = 300, want_ids: bool = False, pic=None, pic_caption=None, art_code=None):
+    if pic is None and art_code:
+        pic = await _world_announcement_pic(art_code)
     ids = {}
     for g in await broadcast_groups(limit):
         try:
@@ -837,7 +850,7 @@ def _herald_text(L, minutes: int) -> str:
 
 
 async def announce_herald(bot, minutes: int):
-    await _send_groups(bot, lambda L: _herald_text(L, minutes))
+    await _send_groups(bot, lambda L: _herald_text(L, minutes), art_code="wb_arena")
 
 
 async def _world_boss_pic(doc):
@@ -976,7 +989,7 @@ async def announce_territory_sieges(bot, sieges):
             lambda L, nf=name_fa, ne=name_en, sf=status_fa, se=status_en, loc=siege["loc"], sc=siege["score"]:
                 (f"⚔️ <b>{esc(nf if L == 'fa' else ne)}</b> {sf if L == 'fa' else se}\n"
                  f"{loc_name(loc, L)} · {sc['attack']} — {sc['defend']}")
-        )
+            , art_code="ter")
 
 
 async def announce_territories(bot, changes):
@@ -1029,7 +1042,12 @@ async def post_quincy(bot, doc):
     from service_world import group_doc
     lang = glang(await group_doc(doc["chat_id"]))
     try:
-        msg = await bot.send_message(doc["chat_id"], quincy_text(lang, doc, "open"), reply_markup=quincy_kb(lang))
+        pic = await _world_announcement_pic("hra")
+        if pic:
+            from service_aiimage import send_panel_pic
+            msg = await send_panel_pic(bot, doc["chat_id"], pic, quincy_text(lang, doc, "open"), quincy_kb(lang))
+        else:
+            msg = await bot.send_message(doc["chat_id"], quincy_text(lang, doc, "open"), reply_markup=quincy_kb(lang))
     except TelegramForbiddenError:
         await col("groups").update_one({"chat_id": doc["chat_id"]}, {"$set": {"blocked": True}})
         await quincy_abort(doc["_id"])
