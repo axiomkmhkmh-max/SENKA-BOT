@@ -804,15 +804,21 @@ async def _send_groups(bot, text_fn, kb=None, limit: int = 300, want_ids: bool =
     for g in await broadcast_groups(limit):
         try:
             mode = glang(g)
-            if pic is not None:  # AI art goes out as its own photo just above the message; the message itself is edited as before
+            body = both(mode, text_fn)
+            markup = kb(mode) if callable(kb) else kb
+            if pic is not None:
                 try:
-                    from service_aiimage import send_pic
-                    await send_pic(bot, g["chat_id"], pic, pic_caption(mode) if callable(pic_caption) else (pic_caption or ""))
+                    from service_aiimage import send_panel_pic
+                    # Keep the artwork, live boss stats and attack button in one Telegram photo message.
+                    # Long captions automatically retain the existing photo + text fallback.
+                    msg = await send_panel_pic(bot, g["chat_id"], pic, body, markup)
                 except TelegramForbiddenError:
                     raise
                 except Exception:
-                    log.warning("boss picture failed for %s", g["chat_id"])
-            msg = await bot.send_message(g["chat_id"], both(mode, text_fn), reply_markup=kb(mode) if callable(kb) else kb)
+                    log.warning("boss picture failed for %s; falling back to text", g["chat_id"])
+                    msg = await bot.send_message(g["chat_id"], body, reply_markup=markup)
+            else:
+                msg = await bot.send_message(g["chat_id"], body, reply_markup=markup)
             ids[str(g["chat_id"])] = (msg.message_id, mode)
         except TelegramForbiddenError:
             await col("groups").update_one({"chat_id": g["chat_id"]}, {"$set": {"blocked": True}})
@@ -834,21 +840,22 @@ async def announce_herald(bot, minutes: int):
     await _send_groups(bot, lambda L: _herald_text(L, minutes))
 
 
-async def post_global_boss(bot, doc):
-    st = await game_settings()
-    pic, pic_cap = None, None
-    try:  # AI picture of the boss (drawn once, then cached); any failure just means no picture
+async def _world_boss_pic(doc):
+    """Return the stable cached artwork for this boss; never block the text announcement on image failure."""
+    try:
         from service_aiimage import boss_prompt, ensure
-        from data_bosses import EPITHET
-        prompt = boss_prompt(doc.get("boss_id") or "")
-        if prompt:
-            pic = await ensure(f"boss:{doc['boss_id']}", prompt, wait=30)
-            ep = EPITHET.get(doc.get("name_en") or "")
-            pic_cap = lambda L: (f"👹 <b>{esc(doc.get('name_fa' if L == 'fa' else 'name_en') or '')}</b>"
-                                 + (f"\n<i>{esc(ep[0 if L == 'fa' else 1])}</i>" if ep else ""))
+        boss_id = doc.get("boss_id") or ""
+        prompt = boss_prompt(boss_id)
+        return await ensure(f"boss:{boss_id}", prompt, wait=30) if prompt else None
     except Exception:
         log.exception("boss picture skipped")
-    ids = await _send_groups(bot, lambda L: boss_text(L, doc), (lambda m, _s=doc["_id"]: boss_kb(_s, m)), int(st["boss_broadcast_cap"]), pic=pic, pic_caption=pic_cap)
+        return None
+
+
+async def post_global_boss(bot, doc):
+    st = await game_settings()
+    pic = await _world_boss_pic(doc)
+    ids = await _send_groups(bot, lambda L: boss_text(L, doc), (lambda m, _s=doc["_id"]: boss_kb(_s, m)), int(st["boss_broadcast_cap"]), pic=pic)
     await col("boss_sessions").update_one({"_id": doc["_id"]}, {"$set": {"msgs": {k: v[0] for k, v in ids.items()}, "refresh_at": int(time.time())}})
     # private, sound-on alert to the players who play in each announced group
     from html import escape as _h
@@ -875,14 +882,17 @@ async def announce_boss_phase(bot, doc, phase_no):
     from i18n import t
     if phase_no not in (2, 3):
         return
-    await _send_groups(bot, lambda L: t(L, "boss_phase_alert_" + str(phase_no), boss=esc(doc["name_fa" if L == "fa" else "name_en"])), (lambda m, _s=doc["_id"]: boss_kb(_s, m)))
+    pic = await _world_boss_pic(doc)
+    await _send_groups(bot, lambda L: t(L, "boss_phase_alert_" + str(phase_no), boss=esc(doc["name_fa" if L == "fa" else "name_en"])),
+                       (lambda m, _s=doc["_id"]: boss_kb(_s, m)), pic=pic)
 
 
 async def announce_boss_burst(bot, doc, name):
     """Group message when one huge hit puts the boss in its special state."""
     from i18n import t
+    pic = await _world_boss_pic(doc)
     await _send_groups(bot, lambda L: t(L, "boss_burst_alert", boss=esc(doc["name_fa" if L == "fa" else "name_en"]), n=esc(name)),
-                       (lambda m, _s=doc["_id"]: boss_kb(_s, m)))
+                       (lambda m, _s=doc["_id"]: boss_kb(_s, m)), pic=pic)
 
 
 async def refresh_global_boss(bot, doc):
