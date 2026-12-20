@@ -163,6 +163,9 @@ async def bounty_place(uid: int, target: int, amount: int):
     me, tg = await get_char(uid), await get_char(target)
     if not tg:
         return "gone", None
+    from service_hunters import is_gotei_hunter
+    if await is_gotei_hunter(target):
+        return "protected", None
     if me["level"] < int(st["aid_min_level"]) or is_new_account(me, st):
         return "young", None
     if amount < int(st["bounty_min"]):
@@ -244,7 +247,8 @@ async def claim_bounty(hunter: int, victim: int):
                          "Veteran Bounty Hunter", "Veteran Bounty Hunter",
                          {"claims": int(stats.get("claims", 0)), "victims": 1})
     except Exception:
-        log.exception("bounty hunter career record failed for %s", hunter)
+        import logging
+        logging.getLogger("senka.bounty").exception("bounty hunter career record failed for %s", hunter)
     await chronicle("bounty_claim", name=hc["name"], target=(vc or {}).get("name", "?"), n=pay)
     return pay
 
@@ -257,4 +261,6 @@ async def expire_bounties():
         b = await col("bounties").find_one_and_update({"status": "active", "end_at": {"$lte": now}}, {"$set": {"status": "expired"}})
         if not b:
             break
-        await add_coins(b["placer"], int(b["amount"] * (1 - float(st["bounty_fee"]))), "bounty_refund")
+        refund_uid = int(b.get("target", 0)) if b.get("source") == "ranked_crime" else int(b["placer"])
+        if refund_uid:
+            await add_coins(refund_uid, int(b["amount"] * (1 - float(st["bounty_fee"]))), "bounty_refund")
