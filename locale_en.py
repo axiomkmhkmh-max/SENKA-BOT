@@ -592,3 +592,18 @@ TEXT.update({
     "org_season_empty": "No points have been recorded this season yet.",
     "org_season_reward": "Top-three rewards are deposited into the organization bank after month-end.",
 })
+
+# ---- Bleach realm identity pass (Dec 20) ----
+TEXT.update({
+    "ttl_wrd": "Pulse of the Spirit Realms", "ttl_map": "Map of the Three Realms", "m_map": "Realm Atlas", "m_home": "Soul Society",
+    "map_body": "📍 You are currently in <b>{loc}</b>.\nThe realms are linked by Senkaimon gates and dimensional breaches. Crossing between realms takes one minute.",
+    "ttl_evt": "Inter-Realm Crisis", "ttl_ter": "Contested Territories", "ttl_hre": "Presence in This District", "ttl_bty": "Hollow Warrants", "ttl_chr": "Soul Society Records",
+    "wrd_line": "☠️ Hollow unrest {threat} · 🏯 Seireitei stability {stab} · ✨ Reishi {rei}",
+    "wrd_event_line": "⚠️ {ev} — {p}% progress · {m} min remaining",
+    "wrd_vars": "📍 <b>{loc}</b>\n☠️ Hollow threat {threat} {tbar}\n🏯 Seireitei stability {stab} {sbar}\n✨ Reishi density {rei} {rbar}",
+    "wrd_effects": "Regional effects: enemy strength {enemy}% · drops {drop}% · XP {xp}% · shop prices {price}%",
+    "wrd_boss_on": "⚠️ <b>{name}</b> has crossed the rift: {p}% HP · {m} min remaining",
+    "wrd_boss_next": "Signs of immense reiatsu have surfaced; the next threat may emerge in {m} min.",
+    "wrd_chron_title": "📜 <b>Recorded World Incidents</b>", "chr_empty": "The realms are quiet for now. That silence will not last.",
+    "hunter_contracts_button": "Hollow Warrants", "org_season_title": "Organization Season",
+})

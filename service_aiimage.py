@@ -74,8 +74,8 @@ _STATIC_GROUPS = [
     ("menu", "A monumental Japanese spirit-world gateway with open timber doors, stone steps and distant architecture visible beyond, cinematic high-detail MMORPG environment concept art, balanced natural light, no text, no numbers, no interface", ["menu2", "cmd", "worn"]),
     ("settings", "An elegant secluded Japanese room with a low wooden desk, folded scrolls, a small lantern and a view over a quiet spirit-world garden, cinematic high-detail MMORPG environment concept art, no writing, no interface", ["set"]),
     ("help", "A vast ancient archive hall with tall shelves, suspended scroll cases and shafts of daylight cutting through dust, cinematic high-detail MMORPG environment concept art, no readable writing, no interface", ["hlp"]),
-    ("map", "A sweeping aerial fantasy map-like landscape showing a walled spirit capital, distant mountain ranges, forests and a pale desert under a broad sky, cinematic high-detail MMORPG environment concept art, no labels, no writing, no interface", ["map"]),
-    ("world", "A grand spirit-world panorama with several distinct regions connected by winding roads, rivers and mountain passes, tiny settlements in the distance, cinematic high-detail MMORPG environment concept art, no labels or writing", ["wrd"]),
+    ("map", "A panoramic atlas of Bleach realms: Seireitei and Rukongai, the white desert of Hueco Mundo, Karakura Town at twilight, and a dark Garganta between them; four distinct regions, cinematic anime key art, cinematic high-detail MMORPG environment concept art, no labels, no writing, no interface", ["map"]),
+    ("world", "A Bleach world panorama with Seireitei towers, Gotei 13 fortress, Rukongai rooftops and a distant Garganta opening toward Hueco Mundo, cinematic high-detail MMORPG environment concept art, no labels or writing", ["wrd"]),
     ("character", "A lone black-robed Soul Reaper standing on a high balcony above the spirit capital, full environment visible and face not emphasized, cinematic high-detail MMORPG environment concept art, no text, no interface", ["chr"]),
     ("profile", "A refined Bleach-inspired Soul Society character profile setting: a solitary Soul Reaper in a black shihakusho standing in a quiet Seireitei courtyard, full figure placed to the right with open architectural space on the left, white stone walls, dark timber, drifting spiritual mist, restrained silver-gray lighting, crisp manga ink linework and polished anime cel shading, elegant premium composition, no text, no letters, no numbers, no interface, no watermark", ["prof"]),
     ("season_calendar", "A quiet Japanese courtyard with four monumental seasonal trees surrounding a stone path, petals and leaves drifting through the air, cinematic high-detail MMORPG environment concept art, no writing or numbers", ["ssn"]),
@@ -213,7 +213,28 @@ def loc_prompt(loc_id: str) -> Optional[str]:
         desc = (LOC_DESC.get(loc_id) or ("", ""))[1]
     except Exception:
         desc = ""
-    return f"{loc['en']}, a location in the spirit-world, wide establishing shot, empty of characters, {desc}"
+    realm_scenes = {
+        'soul_society': 'Soul Society, layered Rukongai rooftops and distant white walls of Seireitei',
+        'seireitei': 'Seireitei, monumental white fortress walls, tiled rooftops, watchtowers and Gotei 13 barracks',
+        'rukongai': 'the outer districts of Rukongai, traditional Japanese homes and narrow dirt lanes',
+        'karakura': 'Karakura Town in the World of the Living, Japanese suburban streets and school buildings at twilight',
+        'hueco_mundo': 'Hueco Mundo, endless white sand dunes beneath a black sky and cold moon',
+        'las_noches': 'Las Noches, immense white palace rising from the Hueco Mundo desert',
+        'dangai': 'the Dangai, surreal dimensional passage between worlds, dark walls and luminous reishi current',
+        'garganta_tunnel': 'inside the Garganta, torn black dimensional space with fractured white openings',
+        'wandenreich': 'the hidden Wandenreich, austere white Quincy architecture beneath a dark spiritual sky',
+        'silbern_palace': 'Silbern, monumental white Quincy palace and severe gothic geometry',
+        'royal_palace': 'the Royal Palace above clouds, floating sacred platforms and celestial architecture',
+        'soul_king': 'the Soul King Realm, sacred palace suspended above clouds and pale spiritual light',
+        'valley_screams': 'the Valley of Screams, fractured dimension of floating rock and drifting spirit lights',
+        'muken': 'Muken, lowest underground prison, endless black stone corridors',
+        'shinigami_academy': 'the Shin’o Academy in Seireitei, traditional training halls and quiet courtyards',
+        'sokyoku_hill': 'Sōkyoku Hill, towering execution ground inside Seireitei, immense stone steps',
+        'forest_menos': 'the Forest of Menos beneath Hueco Mundo, colossal pale trees and distant Gillian silhouettes',
+        'fake_karakura': 'Fake Karakura Town, deserted mirrored Japanese city under a storm-lit sky',
+    }
+    scene = realm_scenes.get(loc_id, f"{loc['en']} in the Bleach spirit realms, {desc}")
+    return f"{scene}, wide establishing shot, no foreground character, cinematic Bleach anime environment key art, bold manga ink linework, polished cel shading, restrained silver-gray colors, no text, no labels, no numbers, no interface"
 
 
 def loc_specs() -> dict:
