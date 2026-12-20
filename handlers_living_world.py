@@ -42,22 +42,22 @@ async def living_world(ctx, arg):
     buildings = home.get("buildings") or {}
     for key, spec in BUILDINGS.items():
         lines.append(f"▪️ {spec['fa' if fa else 'en']}: {int(buildings.get(key, 0))}/3")
-    rows = [[(("کاوش منطقه", "lwd", ""), ("جمع‌آوری منابع", "lwg", ""))],
-            [(("ارتقای آرشیو", "lwu", "archive"), ("ارتقای کارگاه", "lwu", "forge"))],
-            [(("ارتقای باغ روح", "lwu", "garden"), ("دفتر اکتشافات", "lwa", ""))],
-            [(("تسلط زانپاکتو", "znp", ""), ("بیداری قدرت", "awk", ""))],
-            [(("بازار بازیکنان", "mkt", ""), ("مزایده", "mka", ""))],
-            [(("قلمروها", "ter", ""), ("رقابت سازمان‌ها", "os", ""))],
-            [(("تورنمنت", "tour", ""), ("سالنامه جهان", "chr", ""))],
+    rows = [[("کاوش منطقه", "lwd", ""), ("جمع‌آوری منابع", "lwg", "")],
+            [("ارتقای آرشیو", "lwu", "archive"), ("ارتقای کارگاه", "lwu", "forge")],
+            [("ارتقای باغ روح", "lwu", "garden"), ("دفتر اکتشافات", "lwa", "")],
+            [("تسلط زانپاکتو", "znp", ""), ("بیداری قدرت", "awk", "")],
+            [("بازار بازیکنان", "mkt", ""), ("مزایده", "mka", "")],
+            [("قلمروها", "ter", ""), ("رقابت سازمان‌ها", "os", "")],
+            [("تورنمنت", "tour", ""), ("سالنامه جهان", "chr", "")],
             nav(ctx)]
     if not fa:
-        rows = [[(("Explore Region", "lwd", ""), ("Gather Resources", "lwg", ""))],
-                [(("Upgrade Archive", "lwu", "archive"), ("Upgrade Forge", "lwu", "forge"))],
-                [(("Upgrade Spirit Garden", "lwu", "garden"), ("Discovery Log", "lwa", ""))],
-                [(("Zanpakuto Mastery", "znp", ""), ("Awakening", "awk", ""))],
-                [(("Player Market", "mkt", ""), ("Auction", "mka", ""))],
-                [(("Territories", "ter", ""), ("Organization Rivalry", "os", ""))],
-                [(("Tournament", "tour", ""), ("World Chronicle", "chr", ""))],
+        rows = [[("Explore Region", "lwd", ""), ("Gather Resources", "lwg", "")],
+                [("Upgrade Archive", "lwu", "archive"), ("Upgrade Forge", "lwu", "forge")],
+                [("Upgrade Spirit Garden", "lwu", "garden"), ("Discovery Log", "lwa", "")],
+                [("Zanpakuto Mastery", "znp", ""), ("Awakening", "awk", "")],
+                [("Player Market", "mkt", ""), ("Auction", "mka", "")],
+                [("Territories", "ter", ""), ("Organization Rivalry", "os", "")],
+                [("Tournament", "tour", ""), ("World Chronicle", "chr", "")],
                 nav(ctx)]
     return Out("\n".join(lines), rows)
 
