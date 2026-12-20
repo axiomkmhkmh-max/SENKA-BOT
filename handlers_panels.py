@@ -53,11 +53,17 @@ async def home(ctx, arg):
                   re=fnum(re, L), loc=loc_name(ch["location"], L), en=fnum(en, L), enmax=fnum(st["energy_max"], L),
                   coins=fnum(ch["coins"], L), pts=fnum(ch.get("points", 0), L)))
     if ch["level"] < 6 and ch.get("wins", 0) < 10:  # newcomers: one line that says what to do next
-        text += "\n\n" + ctx.t("home_tip")
+        text += "
+
+" + ctx.t("home_tip")
     else:
-        text += "\n\n" + await world_line(ctx, ch)
-    banner = "🌑 ━━━━━━━━━━━━━━━━━━ 🌑\n"
-    text = banner + text + "\n🌑 ━━━━━━━━━━━━━━━━━━ 🌑"
+        text += "
+
+" + await world_line(ctx, ch)
+    banner = "🌑 ━━━━━━━━━━━━━━━━━━ 🌑
+"
+    text = banner + text + "
+🌑 ━━━━━━━━━━━━━━━━━━ 🌑"
     # home: the things people use every minute, in a 2-column grid; everything else lives in "More", grouped
     rows = [[(ctx.t("m_exp"), "exp", ""), (ctx.t("m_bt"), "bt", "")],
             [(ctx.t("m_dgn"), "dgn", ""), (ctx.t("m_gch"), "gch", "")],
@@ -77,7 +83,8 @@ async def menu2(ctx, arg):
             [(ctx.t("m_set"), "set", ""), (ctx.t("m_hlp"), "hlp", "")],
             [("پشتیبانی هوشمند" if ctx.lang == "fa" else "AI Support", "ais", ""),
              ("ارسال ایده" if ctx.lang == "fa" else "Send an Idea", "ide", "")],
-            [("جهان هوشمند AI" if ctx.lang == "fa" else "AI World", "aiw", "")],\n            [("جهان زنده و اکتشاف" if ctx.lang == "fa" else "Living World & Exploration", "lwv", "")], nav(ctx)]
+            [("جهان هوشمند AI" if ctx.lang == "fa" else "AI World", "aiw", "")],
+            [("جهان زنده و اکتشاف" if ctx.lang == "fa" else "Living World & Exploration", "lwv", "")], nav(ctx)]
     return Out(head(ctx, "ttl_menu") + ctx.t("menu_body"), rows)
 
 
@@ -116,7 +123,10 @@ async def profile(ctx, arg):
                    pw=fnum(ch["pvp_w"], L), pl=fnum(ch["pvp_l"], L), power=fnum(power(ch), L)),
              stats_block(ctx, ch["stats"]),
              "🧿 " + bonus_line(ctx, player_bonus(ch, ALL, await game_settings())),
-             f"⚔️ {nm(ch['weapon_id'], L)}\n🛡️ {nm(ch.get('armor_id'), L)}\n💍 {nm(ch.get('acc_id'), L)}\n📿 {nm(ch.get('charm_id'), L)}"]
+             f"⚔️ {nm(ch['weapon_id'], L)}
+🛡️ {nm(ch.get('armor_id'), L)}
+💍 {nm(ch.get('acc_id'), L)}
+📿 {nm(ch.get('charm_id'), L)}"]
     from handlers_battlerank import rank_title
     lines.insert(3, ctx.t("prof_rank_line", t=await rank_title(ch, L)))  # the battle-rank title, beside the race title
     if ch.get("artifact"):
@@ -147,7 +157,8 @@ async def profile(ctx, arg):
             lbl = "🔁 Boss attack: " + ("Hadō" if kido else "Zanpakutō")
         rows.append([(lbl, "bsp", "")])
     rows.append(nav(ctx))
-    return Out("\n".join(lines), rows)
+    return Out("
+".join(lines), rows)
 
 
 @action("bsp")
@@ -208,8 +219,12 @@ async def upgrade(ctx, arg):
             for s in STATS]
     body = ctx.t("upg_body", pts=fnum(ch.get("points", 0), L))
     if int(ch["level"]) >= AWK_LEVEL:
-        body += ("\n\n🌟 <b>استت بیدار</b>: از لول ۳۰۰ دو استت انتخاب کن؛ سقف آن‌ها به ازای هر لول بالای ۳۰۰ یکی بالا می‌رود."
-                 if L == "fa" else "\n\n🌟 <b>Awakened stats</b>: from level 300 pick two stats; their cap rises by 1 for every level past 300.")
+        body += ("
+
+🌟 <b>استت بیدار</b>: از لول ۳۰۰ دو استت انتخاب کن؛ سقف آن‌ها به ازای هر لول بالای ۳۰۰ یکی بالا می‌رود."
+                 if L == "fa" else "
+
+🌟 <b>Awakened stats</b>: from level 300 pick two stats; their cap rises by 1 for every level past 300.")
         if len(awk) < AWK_SLOTS:
             pick = [(f"🌟 {ctx.t('stat_' + s)}", "upg", "awk:" + s) for s in STATS if s not in awk]
             rows += [pick[i:i + 3] for i in range(0, len(pick), 3)]
@@ -236,7 +251,8 @@ async def world_map(ctx, arg):
         body.append(f"{mark} {loc_name(lid, L)} — {('دشمن‌ها' if L == 'fa' else 'foes')} {band}{extra}")
         if lid != ch["location"]:
             rows.append((f"{band_mark(lid, ch['level'], ch.get('race'))} {loc_name(lid, L)}", "tr", lid))
-    return Out(head(ctx, "ttl_map") + "\n".join(body), chunk(rows, 2) + [nav(ctx)])
+    return Out(head(ctx, "ttl_map") + "
+".join(body), chunk(rows, 2) + [nav(ctx)])
 
 
 @action("tr")
@@ -269,7 +285,9 @@ async def explore(ctx, arg):
     if arg != "go":
         cur, nxt, _ = energy_now(ch, st)
         rows = [[(ctx.t("b_go"), "exp", "go")], [(ctx.t("m_map"), "map", "")], nav(ctx)]
-        atmosphere = f"<i>{esc(LOC_DESC[ch['location']][0 if L == 'fa' else 1])}</i>\n\n"
+        atmosphere = f"<i>{esc(LOC_DESC[ch['location']][0 if L == 'fa' else 1])}</i>
+
+"
         return Out(head(ctx, "ttl_exp") + atmosphere + ctx.t("exp_body", loc=loc_name(ch["location"], L), en=fnum(cur, L), cost=fnum(st["explore_cost"], L)), rows)
     if ch.get("bx_hunt"):  # an unfinished hunt is resumed, not paid for again
         from handlers_hunt import start as hunt_start
@@ -287,7 +305,8 @@ async def explore(ctx, arg):
     if hatched and isinstance(out, Out):
         nm_ = PETS[hatched["sp"] % len(PETS)][0 if L == "en" else 1]
         note = (f"🐾 یک همراه ({nm_}) از تخم بیرون اومد!" if L == "fa" else f"🐾 A companion ({nm_}) hatched from the egg!")
-        out.alert = f"{note}\n{out.alert}" if out.alert else note
+        out.alert = f"{note}
+{out.alert}" if out.alert else note
     return out
 
 
@@ -322,7 +341,9 @@ async def konso(ctx, arg):
     if n % 10 == 0:  # every tenth soul: a small keepsake
         iid = await roll_drop(ctx.uid, source_mult=1.5, floor_idx=1)
         got = await inv_add(ctx.uid, iid, 1)
-        text += "\n" + ctx.t("exp_konso_milestone", n=fnum(n, L), item=nm(iid, L)) + ("" if got else "\n" + ctx.t("bag_full"))
+        text += "
+" + ctx.t("exp_konso_milestone", n=fnum(n, L), item=nm(iid, L)) + ("" if got else "
+" + ctx.t("bag_full"))
     return Out(head(ctx, "ttl_exp") + text, again)
 
 
@@ -349,7 +370,8 @@ async def ranking(ctx, arg):
     medals = ["🥇", "🥈", "🥉"] + [f"{i}." for i in range(4, 11)]
     lines = [f"{medals[i]} {cosmetic_tag(x, ALL)} {esc(x['name'])} — " + (f"{rank_letter(x['rating'])} {fnum(x['rating'], L)}" if mode == "pvp" else f"{ctx.t('lbl_level')} {fnum(x['level'], L)}") for i, x in enumerate(top)]
     rows = [[(ctx.t("rk_lvl"), "rnk", "lvl"), (ctx.t("rk_pvp"), "rnk", "pvp")], [(ctx.t("m_ssn"), "ssn", "")], nav(ctx)]
-    return Out(head(ctx, "ttl_rnk") + ("\n".join(lines) or ctx.t("empty")), rows)
+    return Out(head(ctx, "ttl_rnk") + ("
+".join(lines) or ctx.t("empty")), rows)
 
 
 # ---- daily -------------------------------------------------------------------------------
@@ -357,7 +379,8 @@ async def ranking(ctx, arg):
 async def daily(ctx, arg):
     r = await claim_daily(ctx.uid)
     L = ctx.lang
-    text = ctx.t("dly_done") if r is None else ctx.t("dly_ok", coins=fnum(r["coins"], L), streak=fnum(r["streak"], L)) + (("\n" + streak_line(r["streak"], L)) if streak_line(r["streak"], L) else "")
+    text = ctx.t("dly_done") if r is None else ctx.t("dly_ok", coins=fnum(r["coins"], L), streak=fnum(r["streak"], L)) + (("
+" + streak_line(r["streak"], L)) if streak_line(r["streak"], L) else "")
     return Out(head(ctx, "ttl_dly") + text, [nav(ctx)])
 
 
@@ -382,7 +405,8 @@ async def quests(ctx, arg):
             lines.append("   <i>" + esc(q["desc_fa" if L == "fa" else "desc_en"]) + "</i>")
         if s["done"] and not s["claimed"]:
             rows.append([(f"🎁 {esc(q['name_fa' if L == 'fa' else 'name_en'])}", "qc", f"{q['_id']}.{page}")])
-    foot = f"\n{'صفحه' if L == 'fa' else 'Page'} {fnum(page + 1, L)}/{fnum(pages, L)}"
+    foot = f"
+{'صفحه' if L == 'fa' else 'Page'} {fnum(page + 1, L)}/{fnum(pages, L)}"
     if ready:
         foot += f" · 🎁 {fnum(ready, L)} " + ("جایزه‌ی آماده" if L == "fa" else "rewards ready")
     if pages > 1:
@@ -393,7 +417,8 @@ async def quests(ctx, arg):
         if size > 3500:
             break
         body.append(ln)
-    return Out(head(ctx, "ttl_qst") + "\n".join(body) + foot, rows + [nav(ctx)])
+    return Out(head(ctx, "ttl_qst") + "
+".join(body) + foot, rows + [nav(ctx)])
 
 
 @action("qc")
@@ -465,7 +490,8 @@ def _hh_board(ctx, gid, guesses, hints, left):
     from data_hollow_hunt import GRID
     hist = " · ".join(f"{g + 1} {'🔥' if h == 'hot' else '❄️'}" for g, h in zip(guesses, hints))
     rows = [[(str(r * GRID + c + 1), "hhp", f"{gid}.{r * GRID + c}") for c in range(GRID)] for r in range(GRID)]
-    text = head(ctx, "ttl_mgm") + ctx.t("hh_board", left=left) + (("\n" + hist) if hist else "")
+    text = head(ctx, "ttl_mgm") + ctx.t("hh_board", left=left) + (("
+" + hist) if hist else "")
     return Out(text, rows + [nav(ctx)])
 
 
@@ -526,14 +552,22 @@ async def guilds(ctx, arg):
             icon = {"leader": "👑", "officer": "⭐", "quartermaster": "💠"}
             lines = [f"{icon.get(m.get('guild_role'), '•')} {esc(m.get('name') or m.get('username') or str(m['user_id']))} · {ctx.t('lbl_level')} {fnum(int(m.get('level', 1)), L)} · {ctx.t('role_' + m.get('guild_role', 'member'))}" for m in mem]
             if lines:
-                body += "\n\n" + ("👥 <b>اعضا</b>\n" if L == "fa" else "👥 <b>Members</b>\n") + "\n".join(lines)
+                body += "
+
+" + ("👥 <b>اعضا</b>
+" if L == "fa" else "👥 <b>Members</b>
+") + "
+".join(lines)
                 if int(g.get("members", 0)) > len(mem):
-                    body += f"\n… +{fnum(int(g['members']) - len(mem), L)}"
+                    body += f"
+… +{fnum(int(g['members']) - len(mem), L)}"
             rows = [[(ctx.t("b_deposit") + " 500", "gdp", "500"), (ctx.t("b_deposit") + " 5000", "gdp", "5000")]]
             if g.get("kind") == "clan":
                 from service_organizations import org_profile
                 org = await org_profile(ch["guild_id"])
-                body += "\n\n" + ctx.t("org_progress", level=fnum(org.get("org_level", 1), L),
+                body += "
+
+" + ctx.t("org_progress", level=fnum(org.get("org_level", 1), L),
                                           xp=fnum(org.get("org_xp", 0), L),
                                           next=fnum(org.get("org_next_xp", 0), L),
                                           weekly=fnum(org.get("org_week_points", 0), L))
@@ -562,13 +596,15 @@ async def guilds(ctx, arg):
 async def organization_rivalry(ctx, arg):
     from service_organizations import weekly_rivals
     rows = await weekly_rivals(10)
-    lines = [head(ctx, "ttl_gld") + ctx.t("org_rivalry") + "\n"]
+    lines = [head(ctx, "ttl_gld") + ctx.t("org_rivalry") + "
+"]
     if not rows:
         lines.append(ctx.t("org_no_rivals"))
     for i, g in enumerate(rows, 1):
         name = g.get("name_fa" if ctx.lang == "fa" else "name_en") or "—"
         lines.append(f"{i}. <b>{esc(name)}</b> · Lv {fnum(g.get('org_level', 1), ctx.lang)} · {fnum(g.get('org_week_points', 0), ctx.lang)}")
-    return Out("\n".join(lines), [nav(ctx, ("gld", ""))])
+    return Out("
+".join(lines), [nav(ctx, ("gld", ""))])
 
 
 @action("orole")
@@ -652,8 +688,10 @@ async def help_panel(ctx, arg):
         return Out(TOPICS[arg][2][lang], back)
     if arg == "races":
         rows = [[(("🧬 " + r["name_fa"]) if lang == "fa" else ("🧬 " + r["name_en"]), "hlp", "race:" + k)] for k, r in RACES.items()]
-        text = ("🧬 <b>نژادها</b>\nروی هر نژاد بزن تا راهنمای کاملش را ببینی." if lang == "fa"
-                else "🧬 <b>Races</b>\nTap a race to see its full guide.")
+        text = ("🧬 <b>نژادها</b>
+روی هر نژاد بزن تا راهنمای کاملش را ببینی." if lang == "fa"
+                else "🧬 <b>Races</b>
+Tap a race to see its full guide.")
         return Out(text, rows + back)
     if arg.startswith("race:") and arg[5:] in RACES:
         from data_guides import race_guide
@@ -679,7 +717,8 @@ async def worn_panel(ctx, arg):
     st = await game_settings()
     # the profile button sends an empty arg; int("") used to raise here, so "تن من" never opened
     page = int(arg) if str(arg or "").strip() in ("0", "1", "2") else 0
-    H = lambda t: f"\n<b>{t}</b>"  # noqa: E731
+    H = lambda t: f"
+<b>{t}</b>"  # noqa: E731
 
     if page == 0:
         parts = ["🧍 <b>" + ("تن من — جنگ‌افزار و پوشش" if fa else "What I wear — gear") + "</b>  (1/3)"]
@@ -698,9 +737,11 @@ async def worn_panel(ctx, arg):
                 if plus:  # tempering adds temper_def_pct of the base defence per level
                     pct = round(float(st["temper_def_pct"]) * 100 * plus)
                     extra.append(f"🔨 +{fnum(plus, L)} (+{fnum(pct, L)}٪ {'دفاع' if fa else 'defence'})")
-            parts.append(H(f"{label} " + ("" if not extra else " ".join(extra))) + "\n" + item_card(ctx, iid))
+            parts.append(H(f"{label} " + ("" if not extra else " ".join(extra))) + "
+" + item_card(ctx, iid))
         bn = player_bonus(ch, ALL, st)
-        parts.append(H("🧿 " + ("بونوس کل" if fa else "Total bonuses")) + "\n" + _bl(ctx, bn))
+        parts.append(H("🧿 " + ("بونوس کل" if fa else "Total bonuses")) + "
+" + _bl(ctx, bn))
         rows = [[("➡️ " + ("ادامه" if fa else "Next"), "worn", "1")], nav(ctx, ("prof", ""))]
     elif page == 2:
         parts = ["🧍 <b>" + ("تن من — تحلیل عددی" if fa else "What I wear — numbers") + "</b>  (3/3)"]
@@ -758,11 +799,14 @@ async def worn_panel(ctx, arg):
             mult = relic_level_mult(ch, iid)
             parts.append(f"• <b>{nm(iid, L)}</b> — {'سطح' if fa else 'Lv.'} {fnum(lvl, L)}/{fnum(RELIC_MAX_LVL, L)} · "
                          f"{'قدرت' if fa else 'power'} ×{round(mult, 2)}"
-                         + (f"\n   <i>{effect_text(ctx, ALL[iid])}</i>" if iid in ALL else ""))
+                         + (f"
+   <i>{effect_text(ctx, ALL[iid])}</i>" if iid in ALL else ""))
         cs = ch.get("cosmetic") or {}
         parts.append(H("✨ " + ("ظاهر" if fa else "Look")))
-        shown = [f"• <b>{nm(cs[k], L)}</b>" + (f"\n   <i>{effect_text(ctx, ALL[cs[k]])}</i>" if cs[k] in ALL else "") for k in ("aura", "trail", "banner") if cs.get(k)]
-        parts.append("\n".join(shown) or "—")
+        shown = [f"• <b>{nm(cs[k], L)}</b>" + (f"
+   <i>{effect_text(ctx, ALL[cs[k]])}</i>" if cs[k] in ALL else "") for k in ("aura", "trail", "banner") if cs.get(k)]
+        parts.append("
+".join(shown) or "—")
         pets = ch.get("pets") or []
         parts.append(H("🐾 " + ("همراه" if fa else "Companion")))
         if pets:
@@ -775,14 +819,16 @@ async def worn_panel(ctx, arg):
             parts.append("—")
         if ch.get("artifact"):
             from data_artifacts import art_name
-            parts.append(H("🔱 " + ("آرتیفکت" if fa else "Artifact")) + "\n• " + art_name(ch["artifact"], L))
+            parts.append(H("🔱 " + ("آرتیفکت" if fa else "Artifact")) + "
+• " + art_name(ch["artifact"], L))
         if ch.get("hogyoku"):
             parts.append(H("🔮 " + ("هوگیوکو" if fa else "Hōgyoku")))
         stage = int(ch.get("evo", 0) or 0)
         if stage:
             parts.append(H("⬆️ " + ("تکامل" if fa else "Evolution")) + f" {fnum(stage, L)}")
         rows = [[("⬅️ " + ("قبلی" if fa else "Back"), "worn", "0"), ("➡️ " + ("ادامه" if fa else "Next"), "worn", "2")], nav(ctx, ("prof", ""))]
-    text = "\n".join(parts)
+    text = "
+".join(parts)
     if len(text) > 3900:
         text = text[:3900] + "…"
     return Out(text, rows)
