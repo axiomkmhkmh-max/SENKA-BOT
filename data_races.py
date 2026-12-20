@@ -423,3 +423,29 @@ from data_dec08 import DUNGEONS8  # noqa: E402
 for _k, (_fa, _en, _lv, _st, _boss, _foes, _c) in DUNGEONS8.items():
     DUNGEONS[_k] = {"fa": _fa, "en": _en, "level": _lv, "stages": _st}
     DUNGEON_ENEMIES[_k] = {"race": None, "boss": _boss, "enemies": _foes}
+
+
+# ---- Infinite Fantasy dungeon expansion: six fully keyed multi-stage expeditions ----
+DUNGEONS.update({
+    "royal_archive": {"fa": "آرشیو ممنوعه‌ی قصر سلطنتی", "en": "Forbidden Royal Archive", "level": 105, "stages": 8},
+    "shattered_muken": {"fa": "زندان شکسته‌ی موکن", "en": "Shattered Muken", "level": 150, "stages": 9},
+    "garganta_maw": {"fa": "کامِ گارگانتا", "en": "The Garganta Maw", "level": 118, "stages": 8},
+    "wandenreich_catacombs": {"fa": "گور دخمه‌های وندن‌رایش", "en": "Wandenreich Catacombs", "level": 172, "stages": 9},
+    "soulking_abyss": {"fa": "ژرفای بی‌انتها زیر تخت شاه ارواح", "en": "Abyss Beneath the Soul King's Throne", "level": 205, "stages": 10},
+    "primordial_hollow": {"fa": "آشیانه‌ی نخستین هالو", "en": "The Primordial Hollow Nest", "level": 225, "stages": 10},
+})
+DUNGEON_ENEMIES.update({
+    "royal_archive": {"race": None, "boss": ("کتابدار بی‌نام ریئوکیو", "Nameless Reiōkyū Archivist"),
+        "enemies": [("نگهبان طومار سلطنتی", "Royal Scroll Warden"), ("سایه‌ی نام‌های ممنوع", "Forbidden Name Shade"), ("مهر زنده‌ی قصر", "Living Palace Seal")]},
+    "shattered_muken": {"race": None, "boss": ("زندانبان بی‌مرز", "The Boundless Jailer"),
+        "enemies": [("زندانی بی‌زمان", "Timeless Prisoner"), ("زنجیرشکن موکن", "Muken Chainbreaker"), ("نگهبان خاموش", "Silent Warden")]},
+    "garganta_maw": {"race": "hollow", "boss": ("بلعنده‌ی شکاف‌ها", "Rift Maw Devourer"),
+        "enemies": [("هالوی شکاف‌زی", "Rift-Dwelling Hollow"), ("منوس گرسنه‌ی خلأ", "Void-Starved Menos"), ("شکارچی گارگانتا", "Garganta Stalker")]},
+    "wandenreich_catacombs": {"race": "quincy", "boss": ("فرمانده‌ی مدفون شوتس‌اشتافل", "Buried Schutzstaffel Commander"),
+        "enemies": [("سولدات دخمه‌بان", "Catacomb Soldat"), ("کوئینسی مهرشکن", "Sealbreaker Quincy"), ("کماندار سایه", "Shadow Archer")]},
+    "soulking_abyss": {"race": None, "boss": ("نگهبان تهیِ قلب شاه", "Hollowed Guardian of the King's Heart"),
+        "enemies": [("پژواک میمی‌هاگی", "Mimihagi Echo"), ("نگهبان رگ ریشی", "Reishi Vein Sentinel"), ("تکه‌ی بی‌قرار روح", "Restless Soul Fragment")]},
+    "primordial_hollow": {"race": "hollow", "boss": ("نخستین گرسنگی", "The First Hunger"),
+        "enemies": [("هالوی ازلی", "Primordial Hollow"), ("واستو لورد بی‌نام", "Nameless Vasto Lorde"), ("شکارچی پیش از زمان", "Prehistoric Stalker")]},
+})
+DUNGEONS = dict(sorted(DUNGEONS.items(), key=lambda kv: kv[1]["level"]))
