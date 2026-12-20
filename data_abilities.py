@@ -243,6 +243,15 @@ for _fid, _extra in EXTRA_TYPES.items():
         if _t["id"] not in _have:
             FAMILIES[_fid]["types"].append(_t)
 
+# Dec 26 counterplay pack: register the already-defined Shunpo / Hirenkyaku / Reishi mine types.
+# Append only, preserving every existing family order and card ID.
+from data_abilities_pack2 import COUNTER_TYPES  # noqa: E402
+for _fid, _extra in COUNTER_TYPES.items():
+    _have = {t["id"] for t in FAMILIES[_fid]["types"]}
+    for _t in _extra:
+        if _t["id"] not in _have:
+            FAMILIES[_fid]["types"].append(_t)
+
 for _fid, _fam in FAMILIES.items():
     _fam["id"] = _fid
     _fam["by"] = {t["id"]: t for t in _fam["types"]}
