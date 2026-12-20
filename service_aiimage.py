@@ -132,7 +132,7 @@ _STATIC_GROUPS = [
     ("awaken", "A lone warrior awakening a powerful spiritual form as a wave of energy lifts dust and fragments from the ground, cinematic high-detail MMORPG environment concept art, no text", ["awk", "awkgo"]),
     ("soul", "Two warriors facing each other across an endless mirror-like lake inside a surreal inner world, distant mountains suspended beneath a vast sky, cinematic high-detail MMORPG environment concept art, no text", ["soul", "sinr", "suh", "suhc", "shw", "shwc", "sgk", "sgkc", "sdg", "sdgm", "scl"]),
     ("inner", "A vast inner soul landscape of floating islands, a mirror lake and distant mountains beneath a layered sky, cinematic high-detail MMORPG environment concept art, no writing or interface", ["inr", "inc", "in2", "in2c", "els", "elb", "pup"]),
-    ("abilities", "A warrior standing within a circular training ground as several distinct spiritual forces gather around them, cinematic high-detail MMORPG environment concept art, natural restrained light, no icons or text", ["abl", "abf", "abt", "abp", "abq", "abk", "abu", "abc"]),
+    ("abilities", "A warrior standing within a circular training ground as several distinct spiritual forces gather around them, cinematic high-detail MMORPG environment concept art, natural restrained light, no icons or text", ["abl", "abp", "abq", "abu", "abc"]),
     ("allegiance", "Three rival spirit-world factions represented by separate distant fortresses across a broad valley, banners moving in the wind, cinematic high-detail MMORPG environment concept art, no insignia or writing", ["div", "dvi", "dvy"]),
     ("hollowfy", "A Soul Reaper standing in a ruined shrine as a pale Hollow mask forms beside their face, spiritual mist curling around the scene, cinematic high-detail MMORPG environment concept art, no text", ["hlf", "hlg"]),
     ("respec", "A lone warrior at a forked stone path inside a spirit-world forest, two contrasting trails disappearing into mist, cinematic high-detail MMORPG environment concept art, no text or symbols", ["resp", "rspst", "rspr", "rspc", "rspx"]),
@@ -192,6 +192,64 @@ for _key, _scene, _codes in _STATIC_GROUPS:
 
 RACE_CODES = {"prof", "upg"}  # portrait of the player's own race
 EVO_CODES = {"evo", "evs", "revo", "rpath"}  # that race's ascended form
+
+# Ability detail panels resolve artwork from the actual family/type argument.
+ABILITY_ART = {
+    "shunpo": "a Soul Reaper using Shunpo across Seireitei rooftops, several precise afterimages trailing behind",
+    "getsuga": "a black-robed Soul Reaper releasing a broad crescent Getsuga Tenshō wave from a katana",
+    "cero": "an Arrancar gathering a dense crimson Cero sphere before releasing a focused beam in Hueco Mundo",
+    "mask": "a Visored with a bone-white Hollow mask forming over the face, spiritual pressure curling around the shoulders",
+    "hiren": "a Quincy executing Hirenkyaku over pale stone rooftops, reishi currents flowing beneath the feet",
+    "arrow": "a Quincy archer drawing a luminous reishi bow, a precise spirit arrow forming at the string",
+    "lblade": "a Quincy holding the Seele Schneider light blade, fine reishi particles spiralling around its edge",
+    "ginto": "a Quincy arranging silver Gintō capsules as a measured spiritual technique activates",
+    "devour": "a Hollow absorbing drifting spirit particles in the white desert of Hueco Mundo",
+    "regen": "an Arrancar surrounded by a restrained pale regeneration aura, damaged armor reforming",
+    "pesq": "an Arrancar sensing distant spiritual signatures across the white dunes of Hueco Mundo",
+    "hierro": "an Arrancar bracing behind hardened spiritual skin as a sword strike meets the guard",
+    "bring": "a Fullbringer awakening the soul of an ordinary keepsake, the object transforming with subtle spirit light",
+    "fullbring": "a Fullbringer drawing power from a personal object in a Karakura street at twilight",
+    "soul": "a warrior confronting the manifestation of their inner soul across a mirror-like inner-world lake",
+    "shield": "a Quincy forming a layered reishi barrier, precise geometric light planes catching the ambient glow",
+    "heal": "a restrained spiritual recovery technique in a quiet Soul Society training chamber",
+    "sk_shikai": "a Shinigami releasing Shikai, a katana changing form as a controlled wave of reiatsu spreads",
+    "sk_mask": "a Visored Shinigami with a Hollow mask and Shikai active, balanced sword stance",
+    "blade": "a signature Zanpakutō spirit and its wielder standing in a surreal inner world",
+    "rel": "an Arrancar beginning Resurrección, the released form emerging through a controlled spiritual aura",
+    "gen": "a Shinigami using a precise general combat technique in a stone Seireitei courtyard",
+    "bala": "an Arrancar firing a compact Bala projectile from one finger",
+    "ironfist": "an Arrancar striking with a hardened Hierro fist in a ruined Las Noches courtyard",
+    "vene": "a Quincy forming Blut Vene beneath the skin as a translucent defensive reishi pattern",
+    "arterie": "a Quincy activating Blut Arterie, concentrated reishi flowing through the arm before a strike",
+    "neg": "a towering Negación light column descending around a distant figure in Hueco Mundo",
+    "garg": "a dark Garganta portal opening between the white desert and a distant spirit realm",
+    "blight": "a distinct Hollow spiritual technique forming in the dark atmosphere of Hueco Mundo",
+}
+ABILITY_FAMILY_NAMES = {
+    "shunpo": "Shunpo", "getsuga": "Getsuga", "cero": "Cero", "mask": "Hollow Mask",
+    "hiren": "Hirenkyaku", "arrow": "Quincy Arrows", "lblade": "Seele Schneider", "ginto": "Gintō",
+    "devour": "Hollow Devouring", "regen": "Regeneration", "pesq": "Pesquisa", "hierro": "Hierro",
+    "bring": "Fullbring", "fullbring": "Fullbring", "soul": "Inner Soul", "shield": "Reishi Shield",
+    "heal": "Spiritual Recovery", "sk_shikai": "Shikai", "sk_mask": "Visored Mask",
+    "blade": "Zanpakutō", "rel": "Resurrección", "gen": "General Technique", "bala": "Bala",
+    "ironfist": "Hierro Fist", "vene": "Blut Vene", "arterie": "Blut Arterie",
+    "neg": "Negación", "garg": "Garganta", "blight": "Hollow Technique",
+}
+
+def ability_panel_spec(code: str, arg: str):
+    """Return family-specific key art for ability detail and Kidō spell pages."""
+    family = (arg or "").split(".", 1)[0] if code == "abt" else (arg or "")
+    if code == "abk":
+        branch = (arg or "").split(".", 1)[0]
+        scene = ("a destructive Hadō spell exploding from a Soul Reaper's hand, a focused blast and shattered stone"
+                 if branch == "had" else
+                 "a Bakudō binding spell forming luminous restraints around a distant silhouette in a Soul Society courtyard")
+        return f"ability:kido:{branch}", f"{scene}, Bleach anime visual language, crisp ink linework, restrained cinematic cel shading, no text, no letters, no numbers, no interface"
+    if code not in {"abf", "abt"} or family not in ABILITY_ART:
+        return None
+    kind = ABILITY_FAMILY_NAMES.get(family, family)
+    scene = ABILITY_ART[family]
+    return f"ability:{family}", f"{scene}, clear visual identity for {kind}, Bleach anime and manga visual language, precise ink linework, polished cel shading, mature cinematic composition, restrained silver-gray atmosphere, no text, no letters, no numbers, no interface"
 
 
 def static_specs() -> dict:
@@ -352,6 +410,9 @@ async def pick(code: Optional[str], arg: str, uid: int) -> Optional[tuple]:
     if not code:
         return None
     try:
+        dynamic_ability = ability_panel_spec(code, arg)
+        if dynamic_ability:
+            return dynamic_ability
         if code in STATIC:
             key, scene = STATIC[code]
             return key, scene
