@@ -483,6 +483,8 @@ async def _pve_result(ctx, doc, ev, o):
         lines.append(ctx.t("bt_drop", item=nm(o["drop"], L)))
     for xid in o.get("extra_drops") or []:
         lines.append(ctx.t("bt_drop", item=nm(xid, L)))
+    if o.get("rift_bonus_drop"):
+        lines.append(ctx.t("bt_drop", item=nm(o["rift_bonus_drop"], L)))
     if o.get("bonus_drop"):
         lines.append(ctx.t("bt_drop", item=nm(o["bonus_drop"], L)))
     if o.get("dg_heal"):
