@@ -60,7 +60,25 @@ def discipline_available(ch: dict) -> bool:
 
 
 def realm_for_location(location: str) -> str:
-    return REGION_BY_LOCATION.get(str(location or ""), "soul_society")
+    key = str(location or "")
+    if key in REALMS:
+        return key
+    return REGION_BY_LOCATION.get(key, "soul_society")
+
+
+def realm_for_dungeon(dungeon_id: str) -> str:
+    key = str(dungeon_id or "").lower()
+    if any(x in key for x in ("quincy", "silbern", "schatten", "sternritter")):
+        return "wandenreich"
+    if any(x in key for x in ("hollow", "menos", "noches", "espada", "vasto", "hueco", "valley", "jigoku", "hogyoku", "bount")):
+        return "hueco_mundo"
+    if any(x in key for x in ("karakura", "riverbank", "clinic", "fullbring")):
+        return "human_world"
+    if any(x in key for x in ("dangai", "precipice", "garganta")):
+        return "dangai"
+    if any(x in key for x in ("palace", "zero", "soulking", "reioukyuu")):
+        return "royal_palace"
+    return "soul_society"
 
 
 def frontier_points(ch: dict, realm: str) -> int:
