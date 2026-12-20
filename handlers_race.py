@@ -154,10 +154,17 @@ async def announce_race_start(bot, doc):
     from render import glang
     from security import make_cb
     from service_pace import bulk_slot
+    from handlers_world import _world_announcement_pic
+    from service_aiimage import send_panel_pic
+    pic = await _world_announcement_pic("rce")
     sent_g = sent_u = 0
     async for g in col("groups").find({"blocked": {"$ne": True}}):
         try:
-            await bot.send_message(g["chat_id"], _start_text(doc, glang(g)))
+            body = _start_text(doc, glang(g))
+            if pic:
+                await send_panel_pic(bot, g["chat_id"], pic, body)
+            else:
+                await bot.send_message(g["chat_id"], body)
             sent_g += 1
         except TelegramForbiddenError:
             await col("groups").update_one({"chat_id": g["chat_id"]}, {"$set": {"blocked": True}})
@@ -171,7 +178,11 @@ async def announce_race_start(bot, doc):
         L = u.get("lang") if u.get("lang") in ("fa", "en") else "fa"
         kb = InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text=btn[L], callback_data=make_cb("rce", "", u["telegram_id"]))]])
         try:
-            await bot.send_message(u["telegram_id"], _start_text(doc, L), reply_markup=kb)
+            body = _start_text(doc, L)
+            if pic:
+                await send_panel_pic(bot, u["telegram_id"], pic, body, kb)
+            else:
+                await bot.send_message(u["telegram_id"], body, reply_markup=kb)
             sent_u += 1
         except TelegramForbiddenError:
             await col("users").update_one({"telegram_id": u["telegram_id"]}, {"$set": {"blocked_bot": True}})
@@ -202,7 +213,7 @@ async def announce_race_end(bot, doc):
                    f"🏁 <b>Soul Rush is over!</b> {kind_name(doc['kind'], L)}\n" + (f"🏆 {esc(podium[0]['name'])} hit the target in {took} min and won!" if win
                                                                                       else "Time ran out; the leaders take the prizes."))
         return head_ + "\n" + board + "\n" + _T(L, f"👥 {fnum(len(rows), L)} نفر جایزه گرفتند.", f"👥 {len(rows)} players were rewarded.")
-    await _send_groups(bot, fn)
+    await _send_groups(bot, fn, art_code="rce")
     for r in rows[:400]:
         try:
             tl = await _user_lang(r["uid"])

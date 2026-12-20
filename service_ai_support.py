@@ -1,5 +1,6 @@
 """Cloudflare Workers AI text support for SENKA players."""
 import asyncio
+import hashlib
 import logging
 
 import aiohttp
@@ -77,6 +78,10 @@ async def answer(uid: int, question: str) -> str:
     player_context = await _player_context(uid)
     game_context = await _game_context(question)
     context = player_context + "\n\nVerified catalog matches:\n" + game_context
+    digest = hashlib.sha256((str(uid) + "|" + question.strip().casefold() + "|" + context).encode("utf8")).hexdigest()
+    cached = await col("ai_support_answers").find_one({"_id": digest, "expires_at": {"$gt": __import__("time").time()}})
+    if cached and cached.get("answer"):
+        return cached["answer"]
     messages = [{"role": "system", "content": SYSTEM_PROMPT + "\n\n" + context}]
     messages.extend(history)
     messages.append({"role": "user", "content": question[:3000]})
@@ -102,8 +107,12 @@ async def answer(uid: int, question: str) -> str:
                         continue
                     history.extend([{"role": "user", "content": question[:3000]},
                                     {"role": "assistant", "content": reply}])
+                    now = __import__("time").time()
                     await col("ai_support_sessions").update_one(
-                        {"_id": uid}, {"$set": {"messages": history[-MAX_HISTORY:], "updated_at": __import__("time").time()}}, upsert=True)
+                        {"_id": uid}, {"$set": {"messages": history[-MAX_HISTORY:], "updated_at": now}}, upsert=True)
+                    await col("ai_support_answers").replace_one(
+                        {"_id": digest}, {"_id": digest, "user_id": uid, "question": question[:3000],
+                        "answer": reply, "created_at": now, "expires_at": now + 30 * 86400}, upsert=True)
                     return reply
         except Exception as exc:
             last_error = type(exc).__name__

@@ -2,6 +2,7 @@
 CMD_EN = [
     ('home', 'Open your world panel'),
     ('support', 'Chat with SENKA AI support'),
+    ('aiworld', 'Open seven AI world systems'),
     ('idea', 'Send a game idea to the owner'),
     ('profile', 'Your Soul Reaper profile'),
     ('explore', 'Hunt Hollows'),
@@ -75,6 +76,7 @@ CMD_EN = [
 CMD_FA = [
     ('home', 'پنل دنیای من'),
     ('support', 'گفتگو با پشتیبانی هوشمند'),
+    ('aiworld', 'هفت سامانه هوشمند جهان SENKA'),
     ('idea', 'ارسال ایده به مالک بازی'),
     ('profile', 'پروفایل شینیگامی'),
     ('explore', 'شکار در جهان'),

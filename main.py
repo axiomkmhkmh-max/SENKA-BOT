@@ -172,12 +172,14 @@ async def main():
     import handlers_grouplinks  # noqa: F401
     from handlers_miniapp import router as miniapp_router  # /app: opens the Mini App (must come before the text router)
     from handlers_ai_support import router as ai_support_router  # AI support + player idea inbox (before the generic text router)
+    from handlers_ai_world import router as ai_world_router  # seven cached AI world systems (before generic text router)
     import handlers_final_judgment  # noqa: F401  (The Final Judgment solo gauntlet)  (/groups: links of the groups the bot is in + join/leave tracking)
     import scheduler
     dp = Dispatcher()
     dp.include_router(admin_cmd_router)
     dp.include_router(miniapp_router)
     dp.include_router(ai_support_router)
+    dp.include_router(ai_world_router)
     dp.include_router(router)
     stop = asyncio.Event()
     import service_log

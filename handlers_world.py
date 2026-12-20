@@ -799,7 +799,20 @@ def boss_kb(sid: str, mode: str = "fa"):
     return InlineKeyboardMarkup(inline_keyboard=[[make_button("⚔️ " + gl(mode, "حمله", "Attack"), make_cb("bh", sid, 0), "bh")]])
 
 
-async def _send_groups(bot, text_fn, kb=None, limit: int = 300, want_ids: bool = False, pic=None, pic_caption=None):
+async def _world_announcement_pic(code: str):
+    """Return one stable cached illustration for a world announcement; never block gameplay on art."""
+    try:
+        from service_aiimage import pick as image_pick, ensure
+        spec = await image_pick(code, "", 0)
+        return await ensure(spec[0], spec[1], wait=25) if spec else None
+    except Exception:
+        log.exception("world announcement art failed for %s", code)
+        return None
+
+
+async def _send_groups(bot, text_fn, kb=None, limit: int = 300, want_ids: bool = False, pic=None, pic_caption=None, art_code=None):
+    if pic is None and art_code:
+        pic = await _world_announcement_pic(art_code)
     ids = {}
     for g in await broadcast_groups(limit):
         try:
@@ -837,7 +850,7 @@ def _herald_text(L, minutes: int) -> str:
 
 
 async def announce_herald(bot, minutes: int):
-    await _send_groups(bot, lambda L: _herald_text(L, minutes))
+    await _send_groups(bot, lambda L: _herald_text(L, minutes), art_code="wb_arena")
 
 
 async def _world_boss_pic(doc):
@@ -908,7 +921,8 @@ async def announce_event_start(bot, ev):
     from i18n import t
     from handlers_war import war_line
     await _send_groups(bot, lambda L: t(L, "ev_announce", ev=ev_name(L, ev["kind"]), desc=t(L, "ev_" + ev["kind"] + "_desc"), goal=fnum(ev["goal"], L),
-                                        m=fnum(_mins(ev["end_at"] - time.time()), L)) + ("\n\n" + war_line(L, ev["kind"]) if war_line(L, ev["kind"]) else ""))
+                                        m=fnum(_mins(ev["end_at"] - time.time()), L)) + ("\n\n" + war_line(L, ev["kind"]) if war_line(L, ev["kind"]) else ""),
+                       art_code="war" if ev["kind"] in ("siege","wandenreich","winter_war","shinigami_drill") else "evt")
 
 
 async def announce_event_end(bot, summary):
@@ -925,7 +939,7 @@ async def announce_event_end(bot, summary):
             from handlers_war import war_end_line
             txt += "\n\n" + war_end_line(L, war)
         return txt
-    await _send_groups(bot, fn)
+    await _send_groups(bot, fn, art_code="war" if war else "evt")
     if war:  # each fighter of the battlefield gets their share in private
         from handlers_war import war_dm
         for r in war["rows"][:400]:
@@ -975,14 +989,14 @@ async def announce_territory_sieges(bot, sieges):
             bot,
             lambda L, nf=name_fa, ne=name_en, sf=status_fa, se=status_en, loc=siege["loc"], sc=siege["score"]:
                 (f"⚔️ <b>{esc(nf if L == 'fa' else ne)}</b> {sf if L == 'fa' else se}\n"
-                 f"{loc_name(loc, L)} · {sc['attack']} — {sc['defend']}")
-        )
+                 f"{loc_name(loc, L)} · {sc['attack']} — {sc['defend']}"),
+            art_code="ter")
 
 
 async def announce_territories(bot, changes):
     from i18n import t
     for c in changes[:12]:
-        await _send_groups(bot, lambda L, c=c: t(L, "ter_announce", g=esc(c["guild_fa" if L == "fa" else "guild_en"]), loc=loc_name(c["loc"], L)))
+        await _send_groups(bot, lambda L, c=c: t(L, "ter_announce", g=esc(c["guild_fa" if L == "fa" else "guild_en"]), loc=loc_name(c["loc"], L)), art_code="ter")
 
 
 async def announce_season(bot, summary):
@@ -1029,7 +1043,12 @@ async def post_quincy(bot, doc):
     from service_world import group_doc
     lang = glang(await group_doc(doc["chat_id"]))
     try:
-        msg = await bot.send_message(doc["chat_id"], quincy_text(lang, doc, "open"), reply_markup=quincy_kb(lang))
+        pic = await _world_announcement_pic("hra")
+        if pic:
+            from service_aiimage import send_panel_pic
+            msg = await send_panel_pic(bot, doc["chat_id"], pic, quincy_text(lang, doc, "open"), quincy_kb(lang))
+        else:
+            msg = await bot.send_message(doc["chat_id"], quincy_text(lang, doc, "open"), reply_markup=quincy_kb(lang))
     except TelegramForbiddenError:
         await col("groups").update_one({"chat_id": doc["chat_id"]}, {"$set": {"blocked": True}})
         await quincy_abort(doc["_id"])

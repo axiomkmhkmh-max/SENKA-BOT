@@ -46,6 +46,11 @@ async def _on_action(uid: int, action: str, loc: str):
     ch = await get_char(uid)
     if not ch:
         return
+    try:
+        from service_ai_world import track_progress
+        await track_progress(uid, action)
+    except Exception:
+        log.exception("AI world objective tracking failed for %s", uid)
     st = await game_settings()
     loc = loc or ch["location"]
     now = int(time.time())
