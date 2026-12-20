@@ -1,4 +1,5 @@
 """Player-facing AI support chat and idea submission."""
+import html
 import logging
 import time
 
@@ -128,9 +129,9 @@ async def pending_support_text(message: Message):
                "text": text[:4000], "created_at": time.time(), "status": "sent"}
         result = await col("player_ideas").insert_one(doc)
         owner_text = ("پیشنهاد جدید برای SENKA\n"
-            f"از: {message.from_user.full_name} (@{message.from_user.username or 'بدون‌آیدی'})\n"
+            f"از: {html.escape(message.from_user.full_name)} (@{html.escape(message.from_user.username or 'بدون‌آیدی')})\n"
             f"شناسه: <code>{uid}</code>\n"
-            f"کد پیشنهاد: <code>{result.inserted_id}</code>\n\n{text[:4000]}")
+            f"کد پیشنهاد: <code>{result.inserted_id}</code>\n\n{html.escape(text[:4000])}")
         try:
             await message.bot.send_message(settings.owner_id, owner_text)
         except Exception:
