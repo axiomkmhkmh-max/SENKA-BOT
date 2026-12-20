@@ -15,6 +15,19 @@ RESOURCE_BY_REALM = {
     "forest_menos": "hollow_essence", "fake_karakura": "hollow_essence",
     "wandenreich": "quincy_crystal", "silbern_palace": "quincy_crystal",
     "royal_palace": "royal_fragment", "soul_king": "royal_fragment",
+    "zaraki_district": "spirit_wood", "sokyoku_hill": "reishi", "shinigami_academy": "reishi",
+    "inuzuri": "spirit_wood", "urahara_training": "reishi", "senzaikyu": "reishi",
+    "maggot_nest": "reishi", "garganta_tunnel": "hollow_essence", "muken": "reishi",
+    "kurosaki_clinic": "spirit_wood", "seireitei_gate": "reishi", "kuchiki_manor": "reishi",
+    "shiba_estate": "spirit_wood", "visored_warehouse": "hollow_essence",
+    "research_institute": "reishi", "las_noches_throne": "hollow_essence",
+    "schatten_bereich": "quincy_crystal", "junrinan": "spirit_wood",
+    "karakura_high": "spirit_wood", "urahara_shop": "reishi", "relief_station": "reishi",
+    "captains_hall": "reishi", "jigoku": "hollow_essence", "sternritter_hall": "quincy_crystal",
+    "hogyoku_chamber": "hollow_essence", "riverbank": "spirit_wood",
+    "kusajishi_district": "spirit_wood", "bount_mansion": "hollow_essence",
+    "xcution_hideout": "spirit_wood", "orihime_chamber": "reishi",
+    "precipice_world": "reishi", "seireitei_ruins": "reishi", "zero_division_hall": "royal_fragment",
 }
 RESOURCE_NAMES = {
     "reishi": ("ریشی فشرده", "Condensed Reishi"),
@@ -52,11 +65,13 @@ async def gather(uid: int):
     left = await try_cooldown(f"world_gather:{uid}", 15 * 60)
     if left:
         return "cooldown", {"seconds": left}
-    if not await _daily_cap(uid, "gather", 8):
+    home = await col("player_hideouts").find_one({"_id": int(uid)}) or {}
+    buildings = home.get("buildings") or {}
+    if not await _daily_cap(uid, "gather", 8 + int(buildings.get("garden", 0))):
         return "cap", {}
     loc = ch.get("location", "soul_society")
     resource = RESOURCE_BY_REALM.get(loc, "reishi")
-    amount = random.randint(2, 4) + (1 if int(ch.get("level", 1)) >= 50 else 0)
+    amount = random.randint(2, 4) + (1 if int(ch.get("level", 1)) >= 50 else 0) + int(buildings.get("forge", 0))
     await col("world_materials").update_one({"_id": int(uid)},
         {"$inc": {f"items.{resource}": amount}, "$set": {"updated_at": int(time.time())}}, upsert=True)
     return "ok", {"resource": resource, "amount": amount, "location": loc}
@@ -69,12 +84,14 @@ async def discover(uid: int):
     left = await try_cooldown(f"world_discover:{uid}", 30 * 60)
     if left:
         return "cooldown", {"seconds": left}
-    if not await _daily_cap(uid, "discover", 3):
+    home = await col("player_hideouts").find_one({"_id": int(uid)}) or {}
+    buildings = home.get("buildings") or {}
+    if not await _daily_cap(uid, "discover", 3 + int(buildings.get("archive", 0))):
         return "cap", {}
     loc = ch.get("location", "soul_society")
     title = random.choice(DISCOVERY_NAMES)
     resource = RESOURCE_BY_REALM.get(loc, "reishi")
-    amount = random.randint(3, 6)
+    amount = random.randint(3, 6) + int(buildings.get("archive", 0))
     now = int(time.time())
     doc = {"uid": int(uid), "loc": loc, "kind": "site", "fa": title[0], "en": title[1],
            "resource": resource, "amount": amount, "at": now, "day": day_id(now)}
