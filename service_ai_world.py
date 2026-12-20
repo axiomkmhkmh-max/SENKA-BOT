@@ -127,6 +127,32 @@ async def puzzle(lang="fa"):
       86400,{"question_fa":"چیزی که هرچه بیشتر از آن برداری، بزرگ‌تر می‌شود چیست؟","question_en":"What grows larger the more you take away?","answer_fa":"گودال","answer_en":"A hole","explain_fa":"با برداشتن خاک، گودال بزرگ‌تر می‌شود.","explain_en":"Removing more material makes the hole larger."})
     return data
 
+async def track_progress(uid: int, action: str):
+    """Progress only advances from verified server-side gameplay actions."""
+    now = int(time.time())
+    for kind in ("mission", "bounty"):
+        doc = await col("ai_world_content").find_one({"_id": f"{kind}:{uid}:{time.strftime('%Y-%m-%d', time.gmtime())}"})
+        if not doc or doc.get("completed"):
+            continue
+        data = doc.get("data") or {}
+        if data.get("objective") != action:
+            continue
+        goal = max(1, min(100, int(data.get("goal", 1))))
+        state_id = f"{kind}:{uid}:{time.strftime('%Y-%m-%d', time.gmtime())}"
+        state = await col("ai_world_progress").find_one_and_update(
+            {"_id": state_id, "completed": {"$ne": True}},
+            {"$inc": {"progress": 1}, "$set": {"updated_at": now, "objective": action, "goal": goal},
+             "$setOnInsert": {"created_at": now}}, upsert=True, return_document=True)
+        progress = min(goal, int((state or {}).get("progress", 0)))
+        if progress >= goal:
+            await col("ai_world_progress").update_one({"_id": state_id}, {"$set": {"completed": True, "completed_at": now}})
+
+
+async def progress(uid: int, kind: str):
+    state_id = f"{kind}:{uid}:{time.strftime('%Y-%m-%d', time.gmtime())}"
+    return await col("ai_world_progress").find_one({"_id": state_id}) or {"progress": 0, "completed": False}
+
+
 async def status():
     return {"cached":await col("ai_world_content").count_documents({}),"missions":await col("ai_world_content").count_documents({"kind":"mission"}),
             "events":await col("ai_world_content").count_documents({"kind":"event"})}
