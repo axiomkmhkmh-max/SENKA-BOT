@@ -6,6 +6,8 @@ It adapts encounter pressure and loot quality from a player's recent PvE results
 """
 from __future__ import annotations
 
+from datetime import datetime, timezone
+
 from database import col
 from data_bleach_frontier import frontier_tier, realm_for_location
 
@@ -49,6 +51,23 @@ def _clamp(value: float, low: float, high: float) -> float:
     return max(low, min(high, float(value)))
 
 
+DAILY_CONDITIONS = (
+    {"id": "reishi_bloom", "enemy": 0.98, "loot": 1.12, "xp": 1.05},
+    {"id": "hollow_surge", "enemy": 1.05, "loot": 1.05, "xp": 1.08},
+    {"id": "spirit_tide", "enemy": 0.97, "loot": 1.05, "xp": 1.10},
+    {"id": "quincy_eclipse", "enemy": 1.03, "loot": 1.10, "xp": 1.00},
+    {"id": "quiet_reishi", "enemy": 1.00, "loot": 0.98, "xp": 1.02},
+)
+
+
+def realm_condition(realm: str, day: int = None) -> dict:
+    """A deterministic realm weather cycle: all players see the same daily condition."""
+    if day is None:
+        day = datetime.now(timezone.utc).date().toordinal()
+    seed = sum((i + 1) * ord(ch) for i, ch in enumerate(str(realm)))
+    return dict(DAILY_CONDITIONS[(int(day) + seed) % len(DAILY_CONDITIONS)])
+
+
 def encounter_director(ch: dict, location: str = None, dungeon: dict = None,
                        rift_affix: str = None) -> dict:
     """Build a bounded encounter profile from recent wins/losses and realm mastery."""
@@ -59,13 +78,16 @@ def encounter_director(ch: dict, location: str = None, dungeon: dict = None,
     tier = frontier_tier(ch or {}, realm)
     pressure = _clamp(1.0 + max(0, wins - 2) * 0.012 - losses * 0.018, 0.92, 1.10)
     style = STYLE_BY_REALM.get(realm, "duelist")
-    loot = _clamp(1.0 + min(0.10, wins * 0.012) + tier * 0.008
-                  + (0.035 if rift_affix else 0.0), 1.0, 1.22)
+    condition = realm_condition(realm)
+    loot = _clamp((1.0 + min(0.10, wins * 0.012) + tier * 0.008
+                   + (0.035 if rift_affix else 0.0)) * condition["loot"], 0.95, 1.25)
     return {
         "realm": realm, "style": style,
-        "enemy_mult": pressure,
-        "enemy_dmg": _clamp(pressure, 0.94, 1.08),
+        "enemy_mult": _clamp(pressure * condition["enemy"], 0.90, 1.14),
+        "enemy_dmg": _clamp(pressure * condition["enemy"], 0.90, 1.14),
         "loot_mult": loot,
+        "xp_mult": float(condition["xp"]),
+        "condition": condition["id"],
         "mastery_tier": tier,
         "signal": "recovery" if losses >= 2 else "challenge" if wins >= 4 else "steady",
     }
