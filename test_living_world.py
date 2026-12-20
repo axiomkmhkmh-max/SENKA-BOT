@@ -1,5 +1,7 @@
 """Regression tests for Living World location materials and passive traits."""
+import re
 import unittest
+from pathlib import Path
 
 
 class LivingWorldStaticTests(unittest.TestCase):
@@ -22,6 +24,28 @@ class LivingWorldStaticTests(unittest.TestCase):
         self.assertAlmostEqual(duelist["dmg"] - base["dmg"], 0.02, places=6)
         self.assertAlmostEqual(guardian["def"] - base["def"], 0.02, places=6)
         self.assertAlmostEqual(focus["crit"] - base["crit"], 0.015, places=6)
+
+    def test_living_world_locales_have_matching_keys_and_placeholders(self):
+        root = Path(__file__).parent
+
+        def read(path):
+            source = (root / path).read_text(encoding="utf-8")
+            return {
+                key: value
+                for key, value in re.findall(r'"(living_[a-z_]+)"\\s*:\\s*"([^"]*)"', source)
+            }
+
+        fa = read("locale_fa.py")
+        en = read("locale_en.py")
+        self.assertEqual(set(fa), set(en))
+        for key in fa:
+            fa_args = sorted(re.findall(r"\\{([a-zA-Z_][a-zA-Z0-9_]*)\\}", fa[key]))
+            en_args = sorted(re.findall(r"\\{([a-zA-Z_][a-zA-Z0-9_]*)\\}", en[key]))
+            self.assertEqual(fa_args, en_args, key)
+
+        handler = (root / "handlers_living_world.py").read_text(encoding="utf-8")
+        used = set(re.findall(r'ctx\\.t\\("(living_[a-z_]+)"', handler))
+        self.assertTrue(used.issubset(set(fa)), sorted(used - set(fa)))
 
 
 if __name__ == "__main__":
