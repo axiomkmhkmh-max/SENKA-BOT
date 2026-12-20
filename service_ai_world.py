@@ -116,13 +116,14 @@ async def coach(uid, question, lang="fa"):
     ch=await _player(uid)
     day=time.strftime("%Y-%m-%d",time.gmtime())
     digest=hashlib.sha1((str(uid)+day+question.strip().casefold()).encode()).hexdigest()[:20]
-    old=await col("ai_world_content").find_one({"_id":"coach:"+digest})
-    if old: return old["data"].get("answer_fa" if lang=="fa" else "answer_en"),False
-    data=await _call("Give practical progression guidance based only on this SENKA character snapshot and player question. Do not invent game mechanics or claim actions. JSON: {answer_fa,answer_en}. Snapshot: "+json.dumps(ch,ensure_ascii=False)+"\nQuestion: "+question[:1000],240)
-    if not isinstance(data,dict):
-        data={"answer_fa":"اطلاعات کافی برای پیشنهاد دقیق ندارم؛ پنل مهارت‌ها و تجهیزاتت را بررسی کن.","answer_en":"I don't have enough verified information for a precise recommendation; review your skills and equipment panels."}
-    await col("ai_world_content").insert_one({"_id":"coach:"+digest,"kind":"coach","data":data,"created_at":int(time.time()),"expires_at":int(time.time())+86400})
-    return data.get("answer_fa" if lang=="fa" else "answer_en",""),True
+    async with _lock:
+        old=await col("ai_world_content").find_one({"_id":"coach:"+digest})
+        if old: return old["data"].get("answer_fa" if lang=="fa" else "answer_en"),False
+        data=await _call("Give practical progression guidance based only on this SENKA character snapshot and player question. Do not invent game mechanics or claim actions. JSON: {answer_fa,answer_en}. Snapshot: "+json.dumps(ch,ensure_ascii=False)+"\nQuestion: "+question[:1000],240)
+        if not isinstance(data,dict):
+            data={"answer_fa":"اطلاعات کافی برای پیشنهاد دقیق ندارم؛ پنل مهارت‌ها و تجهیزاتت را بررسی کن.","answer_en":"I don't have enough verified information for a precise recommendation; review your skills and equipment panels."}
+        await col("ai_world_content").replace_one({"_id":"coach:"+digest},{"_id":"coach:"+digest,"kind":"coach","data":data,"created_at":int(time.time()),"expires_at":int(time.time())+86400},upsert=True)
+        return data.get("answer_fa" if lang=="fa" else "answer_en",""),True
 
 async def chronicle():
     day=time.strftime("%Y-%m-%d",time.gmtime())
