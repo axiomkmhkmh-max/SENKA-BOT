@@ -496,6 +496,16 @@ _account_cooldowns: dict = {}
 _account_cursor = 0
 
 
+async def _invoke_cf_generate(prompt: str, account: dict) -> bytes:
+    """Keep compatibility with legacy one-argument generators used by extensions/tests."""
+    import inspect
+    try:
+        inspect.signature(_cf_generate).bind(prompt, account)
+    except (TypeError, ValueError):
+        return await _cf_generate(prompt)
+    return await _cf_generate(prompt, account)
+
+
 async def _generate(key: str, prompt: str, ph: str) -> Optional[Pic]:
     global _fail_streak, _account_cursor
     if time.time() < _off_until:
@@ -522,7 +532,7 @@ async def _generate(key: str, prompt: str, ph: str) -> Optional[Pic]:
         last_error = None
         for account in available:
             try:
-                raw = await _cf_generate(prompt, account)
+                raw = await _invoke_cf_generate(prompt, account)
                 jpg = await asyncio.to_thread(_shrink, raw)
                 _fail_streak = 0
                 pic = Pic(key, ph, None, jpg)
