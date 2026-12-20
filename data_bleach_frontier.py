@@ -36,6 +36,51 @@ REALMS = {
     "dangai": {"fa": "دنگای", "en": "Dangai", "thresholds": (0, 20, 60, 140, 280)},
     "royal_palace": {"fa": "قلمرو سلطنتی", "en": "Royal Realm", "thresholds": (0, 20, 60, 140, 280)},
 }
+
+# Expanded frontier: the six macro-realms now contain distinct sub-realms with
+# independent mastery tracks. Existing realm keys remain valid for old saves.
+_EXPANDED_REALMS = {
+    "seireitei_core": ("هسته‌ی سیرایتی", "Seireitei Core"),
+    "rukongai_frontier": ("مرزهای روکونگای", "Rukongai Frontier"),
+    "academy_grounds": ("محوطه‌ی آکادمی شینیگامی", "Shin'ō Academy Grounds"),
+    "hueco_desert": ("بیابان سفید هوئکو", "White Desert of Hueco Mundo"),
+    "las_noches": ("قصر لاس‌نوچس", "Las Noches"),
+    "karakura": ("ناحیه‌ی کاراکورا", "Karakura District"),
+    "xcution_hideout": ("پناهگاه اکسکیوشن", "Xcution Hideout"),
+    "silbern": ("سیلبرن", "Silbern"),
+    "shadow_territory": ("قلمرو سایه‌ها", "Schatten Bereich"),
+    "dangai_precipice": ("پرتگاه دنگای", "Dangai Precipice"),
+    "muken": ("موکن", "Muken"),
+    "hell": ("دوزخ", "Hell"),
+}
+REALMS.update({
+    key: {"fa": names[0], "en": names[1], "thresholds": (0, 20, 60, 140, 280)}
+    for key, names in _EXPANDED_REALMS.items()
+})
+REGION_BY_LOCATION.update({
+    "seireitei": "seireitei_core", "seireitei_gate": "seireitei_core",
+    "captains_hall": "seireitei_core", "kuchiki_manor": "seireitei_core",
+    "sokyoku_hill": "seireitei_core", "seireitei_ruins": "seireitei_core",
+    "rukongai": "rukongai_frontier", "zaraki_district": "rukongai_frontier",
+    "kusajishi_district": "rukongai_frontier", "inuzuri": "rukongai_frontier",
+    "junrinan": "rukongai_frontier",
+    "shinigami_academy": "academy_grounds", "urahara_training": "academy_grounds",
+    "urahara_shop": "academy_grounds",
+    "hueco_mundo": "hueco_desert", "forest_menos": "hueco_desert",
+    "valley_screams": "hueco_desert", "garganta_tunnel": "hueco_desert",
+    "las_noches": "las_noches", "las_noches_throne": "las_noches",
+    "orihime_chamber": "las_noches",
+    "karakura": "karakura", "fake_karakura": "karakura",
+    "riverbank": "karakura", "kurosaki_clinic": "karakura",
+    "karakura_high": "karakura", "shiba_estate": "karakura",
+    "xcution_hideout": "xcution_hideout",
+    "wandenreich": "silbern", "silbern_palace": "silbern",
+    "sternritter_hall": "silbern",
+    "schatten_bereich": "shadow_territory",
+    "dangai": "dangai_precipice", "precipice_world": "dangai_precipice",
+    "muken": "muken", "jigoku": "hell",
+})
+
 FRONTIER_POINTS = {"explore": 1, "pve_win": 1, "elite_win": 2, "dungeon_clear": 4, "boss_hit": 1}
 FRONTIER_DAILY_CAP = 30
 RIFT_AFFIXES = {
@@ -68,8 +113,20 @@ def realm_for_location(location: str) -> str:
 
 def realm_for_dungeon(dungeon_id: str) -> str:
     key = str(dungeon_id or "").lower()
-    if any(x in key for x in ("quincy", "silbern", "schatten", "sternritter")):
-        return "wandenreich"
+    if "muken" in key:
+        return "muken"
+    if "jigoku" in key or "hell" in key:
+        return "hell"
+    if "las_noches" in key or "noches" in key:
+        return "las_noches"
+    if "academy" in key or "urahara" in key:
+        return "academy_grounds"
+    if "quincy" in key or "silbern" in key or "sternritter" in key:
+        return "silbern"
+    if "schatten" in key:
+        return "shadow_territory"
+    if "dangai" in key or "precipice" in key or "garganta" in key:
+        return "dangai_precipice"
     if any(x in key for x in ("hollow", "menos", "noches", "espada", "vasto", "hueco", "valley", "jigoku", "hogyoku", "bount")):
         return "hueco_mundo"
     if any(x in key for x in ("karakura", "riverbank", "clinic", "fullbring")):
