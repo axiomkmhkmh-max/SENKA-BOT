@@ -4,7 +4,7 @@ import time
 from data_races import LOCATIONS
 from service_player import get_char
 from service_living_world import (
-    BUILDINGS, RESOURCE_NAMES, archive, discover, gather, hideout_upgrade, world_status,
+    BUILDINGS, RESOURCE_NAMES, TRAITS, archive, discover, gather, hideout_upgrade, set_trait, world_status,
 )
 from ui import Out, action, head, nav
 
@@ -62,7 +62,7 @@ async def living_world(ctx, arg):
             [("بازار بازیکنان", "mkt", ""), ("مزایده", "mka", "")],
             [("قلمروها", "ter", ""), ("رقابت سازمان‌ها", "os", "")],
             [("تورنمنت", "tour", ""), ("سالنامه جهان", "chr", "")],
-            [("تالار افتخارات", "hof", "")],
+            [("ویژگی ذاتی", "ltr", ""), ("تالار افتخارات", "hof", "")],
             nav(ctx),
         ]
     else:
@@ -74,7 +74,7 @@ async def living_world(ctx, arg):
             [("Player Market", "mkt", ""), ("Auction", "mka", "")],
             [("Territories", "ter", ""), ("Organization Rivalry", "os", "")],
             [("Tournament", "tour", ""), ("World Chronicle", "chr", "")],
-            [("Hall of Fame", "hof", "")],
+            [("Passive Trait", "ltr", ""), ("Hall of Fame", "hof", "")],
             nav(ctx),
         ]
     return Out("\n".join(lines), rows)
@@ -159,3 +159,53 @@ async def living_archive(ctx, arg):
     if not records:
         lines.append("هنوز مکانی کشف نکرده‌ای." if fa else "You have not discovered any sites yet.")
     return Out("\n".join(lines), [nav(ctx, ("lwv", ""))])
+
+
+
+@action("ltr")
+async def living_trait_panel(ctx, arg):
+    ch = await get_char(ctx.uid)
+    if not ch:
+        return Out(ctx.t("not_registered"))
+    fa = ctx.lang == "fa"
+    current = ch.get("living_trait")
+    lines = [
+        head(ctx, "ttl_wrd"),
+        "<b>ویژگی ذاتی</b>" if fa else "<b>Passive Trait</b>",
+        "از سطح ۳۰ می‌توانی یک ویژگی را فعال کنی. تغییر ویژگی پس از انتخاب اول ۱۰٬۰۰۰ سکه هزینه دارد."
+        if fa else "Unlocks at level 30. Your first choice is free; changing it later costs 10,000 coins.",
+        "",
+        ("ویژگی فعلی: " if fa else "Equipped trait: ") + (TRAITS[current]["fa" if fa else "en"] if current in TRAITS else ("نداری" if fa else "None")),
+    ]
+    rows = []
+    for key, spec in TRAITS.items():
+        name = spec["fa" if fa else "en"]
+        desc = spec["desc_fa" if fa else "desc_en"]
+        mark = "✓ " if current == key else ""
+        rows.append([(f"{mark}{name} — {desc}", "lta", key)])
+    rows.append(nav(ctx, ("lwv", "")))
+    return Out("\\n".join(lines), rows)
+
+
+@action("lta")
+async def living_trait_choose(ctx, arg):
+    status, data = await set_trait(ctx.uid, arg)
+    fa = ctx.lang == "fa"
+    if status == "ok":
+        name = TRAITS[arg]["fa" if fa else "en"]
+        msg = f"ویژگی {name} فعال شد." if fa else f"{name} trait equipped."
+        if data.get("cost"):
+            msg += f" هزینه: {data['cost']} سکه." if fa else f" Cost: {data['cost']} coins."
+    elif status == "locked":
+        msg = "برای انتخاب ویژگی باید به سطح ۳۰ برسی." if fa else "Reach level 30 to unlock passive traits."
+    elif status == "coins":
+        msg = f"برای تغییر ویژگی به {data['cost']} سکه نیاز داری." if fa else f"You need {data['cost']} coins to change traits."
+    elif status == "same":
+        msg = "این ویژگی از قبل فعال است." if fa else "That trait is already equipped."
+    elif status == "cooldown":
+        msg = "چند لحظه صبر کن." if fa else "Please wait a moment."
+    else:
+        msg = "ویژگی نامعتبر است." if fa else "Invalid trait."
+    out = await living_trait_panel(ctx, "")
+    out.alert = msg
+    return out
