@@ -1674,6 +1674,10 @@ def _do_action(state, action, rng, max_turns=MAX_TURNS):
                 if P["stun"] and rng.random() < P["stun"] * (0.5 if o.get("foe") == "boss" else 1.0):  # bosses shrug it off half as often
                     add_fx(o, "skip", 1)
                     ev.append({"k": "fx", "a": f["name"], "d": o["name"], "fx": "stun"})
+                if P.get("fx") and rng.random() < P.get("fx_p", 1.0):
+                    _ab_fx(state, side, P["fx"], P.get("fx_turns", 1), ev)
+                if P.get("push"):
+                    state["dist"] = min(ZONE_MAX, dist_of(state) + int(P["push"]))
     elif action == "bk":
         n = best_kido(f, "bak")
         P = KD.bakudo_params(n)
@@ -1702,6 +1706,8 @@ def _do_action(state, action, rng, max_turns=MAX_TURNS):
             ev.append({"k": "fx", "a": f["name"], "d": o["name"], "fx": "stun"})
         if P["weaken"]:
             add_fx(o, "weaken", 3)
+        if P.get("fx") and rng.random() < P.get("fx_p", 1.0):
+            _ab_fx(state, side, P["fx"], P["turns"], ev)
     elif action == "df":
         f["guard"] = True
         f["re"] = min(f["max_re"], f["re"] + int(f["max_re"] * GUARD_RE_GAIN))
