@@ -115,6 +115,43 @@ class SpellEffects(unittest.TestCase):
                 KD.HADO[4] = saved
         self.assertGreater(hits[0.5], hits[0.0])
 
+    def test_daichi_tenyo_roots_and_tenran_pushes(self):
+        rooted = battle()
+        rooted["a"]["kido"]["had"] = [57]
+        cast(rooted, "kd:57", seed=1)
+        self.assertTrue(E.bhas(rooted["b"], "root"))
+        rooted["cur"] = "b"
+        rooted["awaiting"] = True
+        old_dist = rooted["dist"]
+        blocked = E.do_action(rooted, "mvs", random.Random(2))
+        self.assertEqual(rooted["dist"], old_dist)
+        self.assertTrue(any(event.get("fx") == "root" for event in blocked))
+
+        pushed = battle()
+        pushed["a"]["kido"]["had"] = [58]
+        pushed["dist"] = 1
+        cast(pushed, "kd:58")
+        self.assertEqual(pushed["dist"], 3)
+
+    def test_sekienton_creates_distance_and_kyokko_evades(self):
+        smoke = battle()
+        smoke["a"]["kido"]["bak"] = [21]
+        smoke["dist"] = 1
+        cast(smoke, "bk:21")
+        self.assertEqual(smoke["dist"], 3)
+
+        hidden = battle()
+        hidden["a"]["kido"]["bak"] = [26]
+        cast(hidden, "bk:26")
+        self.assertEqual(E._x(hidden["a"])["ev"]["n"], 1)
+        self.assertTrue(E._x(hidden["a"])["ev"]["all"])
+
+    def test_gochutekkan_applies_control(self):
+        pillars = battle()
+        pillars["a"]["kido"]["bak"] = [75]
+        cast(pillars, "bk:75", seed=1)
+        self.assertTrue(E.has_fx(pillars["b"], "skip"))
+
     def test_rikujokoro_always_binds_sai_often(self):
         st = battle()
         cast(st, "bk:61")
@@ -171,7 +208,7 @@ class SpellEffects(unittest.TestCase):
         p = KD.bakudo_params(23)
         self.assertEqual((p["shield"], p["turns"]), (1.0, 1))
         self.assertAlmostEqual(p["bind"], min(0.6, 0.10 + 0.05 * 23))
-        self.assertEqual(KD.hado_params(23), {"mult": 1.0, "pierce": 0.0, "burn": False, "weaken": False, "stun": 0.0, "cost_k": 1.0})
+        self.assertEqual(KD.hado_params(23), {"mult": 1.0, "pierce": 0.0, "burn": False, "weaken": False, "stun": 0.0, "fx": None, "fx_turns": 1, "fx_p": 1.0, "push": 0, "cost_k": 1.0})
 
     def test_every_named_spell_is_in_the_name_table(self):
         from data_misc import KIDO_NAMES
