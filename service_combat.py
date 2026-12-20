@@ -935,8 +935,8 @@ async def pve_settle(doc: dict):
             else:
                 from service_crafting import evo_complete
                 out["evo"] = await evo_complete(uid, doc["trial"]["stage"])
-        action_loc = (doc.get("dungeon") or {}).get("region") or doc["loc"]
-        _bg(on_action(uid, "dungeon_clear" if out["dungeon_done"] else "elite_win" if doc["elite"] else "pve_win", action_loc))
+        frontier_realm = (doc.get("dungeon") or {}).get("region")
+        _bg(on_action(uid, "dungeon_clear" if out["dungeon_done"] else "elite_win" if doc["elite"] else "pve_win", doc["loc"], frontier_realm))
     else:
         await col("characters").update_one({"user_id": uid}, {"$inc": {"losses": 1}})
         from service_fightfx import result as fx_result
