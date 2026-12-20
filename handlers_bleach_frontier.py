@@ -71,7 +71,7 @@ async def frontier_panel(ctx, arg):
     lines += ["", ctx.t("bfr_rift_info", runs=2), ctx.t("bfr_convergence_ready" if data["can_converge"] else "bfr_convergence_locked")]
     rows = [[(ctx.t("bfr_rift_button"), "bfrun", "")], [(ctx.t("bfr_convergence_button"), "bfcv", "")],
             [(ctx.t("bfd_menu"), "bfd", "")], nav(ctx, ("lwv", ""))]
-    return Out("\\n".join(lines), rows)
+    return Out("\n".join(lines), rows)
 
 
 @action("bfrun")
@@ -82,7 +82,7 @@ async def frontier_rift_start(ctx, arg):
         from data_bleach_frontier import RIFT_AFFIXES
         affix = RIFT_AFFIXES[data["affix"]]["fa" if ctx.lang == "fa" else "en"]
         out = await battle_panel(ctx, data["battle"], [])
-        out.text = ctx.t("bfr_rift_started", dungeon=data["name_fa" if ctx.lang == "fa" else "name_en"], affix=affix) + "\\n\\n" + out.text
+        out.text = ctx.t("bfr_rift_started", dungeon=data["name_fa" if ctx.lang == "fa" else "name_en"], affix=affix) + "\n\n" + out.text
         return out
     messages = {
         "daily": ctx.t("bfr_rift_daily"), "busy": ctx.t("bt_busy"), "level": ctx.t("bfr_rift_locked"),
