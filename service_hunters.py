@@ -42,6 +42,13 @@ async def record_claim(uid: int, name: str, victim: int, reward: int) -> dict:
     return doc
 
 
+async def is_gotei_hunter(uid: int) -> bool:
+    """Only Shinigami assigned to one of the 13 Gotei squads are bounty hunters."""
+    from service_player import get_char
+    ch = await get_char(uid)
+    return bool(ch and ch.get("race") == "shinigami" and str(ch.get("division") or "").startswith("g"))
+
+
 async def profile(uid: int) -> dict:
     doc = await col("hunter_stats").find_one({"_id": int(uid)}) or {
         "_id": int(uid), "name": "—", "claims": 0, "earned": 0, "xp": 0}
