@@ -11,6 +11,7 @@ from aiogram.exceptions import TelegramAPIError, TelegramForbiddenError
 from aiogram.types import InlineKeyboardMarkup
 
 import handlers_combat
+import handlers_random_duel
 import handlers_drops
 import handlers_world
 from database import acquire_lease, col, game_settings, try_cooldown
