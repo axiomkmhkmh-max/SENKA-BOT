@@ -9,6 +9,7 @@ from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMar
 from config import settings
 from database import col
 from service_player import user_lang
+from ui import Out, action
 import service_ai_support
 
 router = Router()
@@ -17,6 +18,24 @@ log = logging.getLogger("senka.ai_support.handlers")
 
 def _fa(lang):
     return lang == "fa"
+
+
+@action("ais")
+async def open_ai_support(ctx, arg):
+    await col("inputs").update_one({"user_id": ctx.uid},
+        {"$set": {"kind": "ai_support", "at": time.time()}}, upsert=True)
+    return Out("پشتیبانی هوشمند SENKA فعال شد. سوالت درباره بازی رو در پیام بعدی بفرست. برای خروج /endsupport را بزن."
+               if _fa(ctx.lang) else
+               "SENKA AI Support is active. Send your game question in the next message. Use /endsupport to leave.")
+
+
+@action("ide")
+async def open_idea_submission(ctx, arg):
+    await col("inputs").update_one({"user_id": ctx.uid},
+        {"$set": {"kind": "idea_submission", "at": time.time()}}, upsert=True)
+    return Out("ایده‌ات رو در پیام بعدی کامل بنویس تا برای مالک SENKA ارسال بشه."
+               if _fa(ctx.lang) else
+               "Write your idea in the next message. It will be forwarded to the SENKA owner.")
 
 
 def _home_kb(lang):
