@@ -659,3 +659,10 @@ TEXT.update({
     "living_trait_same": "That trait is already equipped.",
     "living_trait_invalid": "Invalid trait.",
 })
+
+
+TEXT.update({
+    "hunter_role": "🏯 Your role: official Gotei 13 hunter. Defeat wanted criminals in ranked duels to collect their posted bounty.",
+    "criminal_role": "⚠️ Your role: outside the Gotei 13. Winning a ranked duel can place a funded bounty on you.",
+    "bty_rules": "Automatic bounties are funded from the criminal player's own coins. The per-target cap is 5,000,000 coins. Only members of a Gotei squad can claim them.",
+})
