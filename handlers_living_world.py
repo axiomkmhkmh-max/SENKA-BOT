@@ -85,6 +85,7 @@ async def living_world(ctx, arg):
             [(ctx.t("living_btn_territory"), "ter", ""), (ctx.t("living_btn_organization"), "os", "")],
             [(ctx.t("living_btn_tournament"), "tour", ""), (ctx.t("living_btn_chronicle"), "chr", "")],
             [(ctx.t("living_btn_trait"), "ltr", ""), (ctx.t("living_btn_rank"), "brk", "")],
+            [(ctx.t("bfd_menu"), "bfd", "")],
             [(ctx.t("living_btn_hof"), "hof", "")],
             nav(ctx),
         ]
