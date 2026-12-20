@@ -51,7 +51,15 @@ async def living_world(ctx, arg):
     ])
     buildings = home.get("buildings") or {}
     for key, spec in BUILDINGS.items():
-        lines.append(f"▪️ {spec['fa' if fa else 'en']}: {int(buildings.get(key, 0))}/3")
+        level = int(buildings.get(key, 0))
+        lines.append(f"▪️ {spec['fa' if fa else 'en']}: {level}/3")
+        if key == "archive":
+            effect = f"+{level} سهمیه‌ی اکتشاف و +{level} منبع در هر کشف" if fa else f"+{level} daily discoveries and +{level} resource per discovery"
+        elif key == "forge":
+            effect = f"+{level} منبع در هر جمع‌آوری" if fa else f"+{level} resource per gathering"
+        else:
+            effect = f"+{level} جمع‌آوری روزانه" if fa else f"+{level} daily gathering attempts"
+        lines.append(f"   <i>{effect}</i>")
 
     if fa:
         rows = [
