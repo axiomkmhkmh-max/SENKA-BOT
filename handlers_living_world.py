@@ -136,11 +136,8 @@ async def living_upgrade(ctx, arg):
         spec = BUILDINGS[arg]
         msg = ctx.t("living_upgrade_success", name=spec["fa" if fa else "en"], level=data["level"])
     elif status == "materials":
-        msg = (
-            f"منابع کافی نیست؛ {data['need']} عدد {_resource(data['resource'], ctx.lang)} لازم است."
-            if fa else
-            f"Not enough materials; need {data['need']} {_resource(data['resource'], ctx.lang)}."
-        )
+        msg = ctx.t("living_need_materials", need=data["need"],
+                    resource=_resource(data["resource"], ctx.lang))
     elif status == "coins":
         msg = ctx.t("living_need_coins", cost=data["cost"])
     elif status == "max":
@@ -182,8 +179,7 @@ async def living_trait_panel(ctx, arg):
     lines = [
         head(ctx, "ttl_wrd"),
         ctx.t("living_trait_title"),
-        "از سطح ۳۰ می‌توانی یک ویژگی را فعال کنی. تغییر ویژگی پس از انتخاب اول ۱۰٬۰۰۰ سکه هزینه دارد."
-        if fa else "Unlocks at level 30. Your first choice is free; changing it later costs 10,000 coins.",
+        ctx.t("living_trait_unlock"),
         "",
         ctx.t("living_trait_current", name=TRAITS[current]["fa" if fa else "en"] if current in TRAITS else ctx.t("living_trait_none")),
     ]
