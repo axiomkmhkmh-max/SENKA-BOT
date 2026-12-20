@@ -280,6 +280,14 @@ def player_bonus(ch: dict, catalog: dict, st: dict, now: float = None) -> dict:
     for key, v in (ch.get("inner2") or {}).items():  # Inner World 2: small permanent pure bonuses (capped per path)
         if key in b:
             b[key] += float(v)
+    # Living World passive trait: one selected specialization, deliberately small and mutually exclusive.
+    trait_bonus = {
+        "duelist": ("dmg", 0.02),
+        "guardian": ("def", 0.02),
+        "focus": ("crit", 0.015),
+    }.get(ch.get("living_trait"))
+    if trait_bonus:
+        b[trait_bonus[0]] += trait_bonus[1]
     for k in ("xp", "drop", "coin", "dmg", "def"):
         b[k] = min(b[k], 0.60)
     b["calm"] = min(b["calm"], 1.0)

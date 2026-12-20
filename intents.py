@@ -44,6 +44,8 @@ RAW = {
     "party": ("pty", "0", ["تیم", "پارتی", "همراهان", "party", "team", "companions"]),
     "commands": ("cmd", "", ["دستورات", "لیست دستورات", "فرمان ها", "فرمان‌ها", "commands", "command list", "cmds", "words"]),
     "world": ("wrd", "", ["دنیا", "جهان زنده", "وضعیت دنیا", "world", "world state", "realm"]),
+    "living_world": ("lwv", "", ["جهان زنده و اکتشاف", "اکتشاف قلمروها", "living world", "exploration", "realms"]),
+    "trait": ("ltr", "", ["ویژگی ذاتی", "ویژگی مبارزه", "passive trait", "combat trait"]),
     "craft": ("crf", "", ["ساخت", "کرافت", "craft", "crafting", "workshop"]),
     "season": ("ssn", "", ["فصل", "season", "seasons"]),
     "chronicle": ("chr", "", ["تاریخچه", "وقایع", "chronicle", "news"]),
