@@ -776,6 +776,7 @@ async def pve_settle(doc: dict):
         return out
     if win:
         xp, coins = _rewards(doc["lvl"], doc["scale"], gs)
+        xp = int(xp * float((doc.get("director") or {}).get("xp_mult", 1.0)))
         d = doc.get("dungeon")
         plain = not d and not doc.get("trial")
         # Battle Rank, win chain, world modifiers and the character are independent: fetched together (one wait, not four)
@@ -900,6 +901,17 @@ async def pve_settle(doc: dict):
                     out["drop"] = iid
                 else:
                     out["drop_full"] = iid
+        if d and d.get("rift_affix") and d["stage"] == d["total"] and random.random() < 0.18:
+            # A completed rift has a small chance to expose a second, Uncommon-or-better cache.
+            from data_world import day_id
+            from database import bump_counter
+            if await bump_counter(f"dgdrop:{uid}:{day_id()}", 1, int(gs.get("dg_drop_day_cap", 40))):
+                bonus_iid = await roll_drop(uid, source_mult=1.35 * float((doc.get("director") or {}).get("loot_mult", 1.0)),
+                                            floor_idx=1)
+                if await inv_add(uid, bonus_iid, 1):
+                    out["rift_bonus_drop"] = bonus_iid
+                else:
+                    out["drop_full"] = out.get("drop_full") or bonus_iid
         if d and d["stage"] < d["total"]:
             f = st["a"]
             hp_frac = f["hp"] / f["max_hp"]
