@@ -94,7 +94,15 @@ async def support_buttons(call: CallbackQuery):
         await call.answer("گفتگو پاک شد." if _fa(lang) else "Conversation cleared.")
 
 
-@router.message(F.text)
+class PendingSupportFilter:
+    async def __call__(self, message: Message) -> bool:
+        if message.chat.type != "private" or not message.from_user or not message.text or message.text.startswith("/"):
+            return False
+        pending = await col("inputs").find_one({"user_id": message.from_user.id}, {"kind": 1})
+        return bool(pending and pending.get("kind") in {"ai_support", "idea_submission"})
+
+
+@router.message(F.text, PendingSupportFilter())
 async def pending_support_text(message: Message):
     if message.chat.type != "private" or not message.from_user or message.text.startswith("/"):
         return
