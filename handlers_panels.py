@@ -76,7 +76,8 @@ async def menu2(ctx, arg):
             [(("✨ امکانات" if ctx.lang == "fa" else "✨ Extras"), "xf", "")],
             [(ctx.t("m_set"), "set", ""), (ctx.t("m_hlp"), "hlp", "")],
             [("پشتیبانی هوشمند" if ctx.lang == "fa" else "AI Support", "ais", ""),
-             ("ارسال ایده" if ctx.lang == "fa" else "Send an Idea", "ide", "")], nav(ctx)]
+             ("ارسال ایده" if ctx.lang == "fa" else "Send an Idea", "ide", "")],
+            [("جهان هوشمند AI" if ctx.lang == "fa" else "AI World", "aiw", "")], nav(ctx)]
     return Out(head(ctx, "ttl_menu") + ctx.t("menu_body"), rows)
 
 
