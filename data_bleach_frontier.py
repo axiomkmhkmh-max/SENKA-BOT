@@ -79,6 +79,9 @@ REGION_BY_LOCATION.update({
     "schatten_bereich": "shadow_territory",
     "dangai": "dangai_precipice", "precipice_world": "dangai_precipice",
     "muken": "muken", "jigoku": "hell",
+    "royal_archive": "royal_palace", "shattered_muken": "muken",
+    "garganta_maw": "dangai_precipice", "wandenreich_catacombs": "silbern",
+    "soulking_abyss": "royal_palace", "primordial_hollow": "hueco_desert",
 })
 
 FRONTIER_POINTS = {"explore": 1, "pve_win": 1, "elite_win": 2, "dungeon_clear": 4, "boss_hit": 1}
