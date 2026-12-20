@@ -36,9 +36,15 @@ guides). Anything not in a source is marked as a design choice, not as canon.
 - Hollow and Arrancar Garganta (gar): a tunnel that puts the full distance between the fighters, shared cooldown.
 - Visored signature is now Cero (was Shunpo). Shunpo stays available as normal movement.
 
-## Gaps against canon (still open)
-- Quincy Ginto as a mechanic: exists only as an artifact.
-- Blade-specific bonuses never fire (blade IDs are not items; see CHANGES_RACE_REBALANCE.md).
+## Status rechecked against the current combat implementation (Dec 20)
+The two gaps listed in the earlier audit are no longer accurate:
+- **Quincy Gintō:** it is represented by the Gintō ability family and its combat types in `data_abilities.py`; the combat engine resolves its healing, shielding and offensive effects. It is not limited to an artifact.
+- **Blade-specific bonuses:** `service_combat.build_player` applies the selected blade's Shikai/Bankai release bonuses and `BLADE_STYLE` modifiers; blade techniques, extra actions and finishers are also loaded into the fighter when the blade's abilities are unlocked.
+
+## Remaining scope limitations
+- Garganta currently changes distance inside a fight; cross-world travel through Garganta is not implemented.
+- Negación is currently a personal shield; protecting allies is not implemented because combat is one-on-one.
+- The canon audit is a reference document, not a claim that every named ability in the Bleach universe exists in SENKA. New techniques still need their own data, engine behaviour, race/form gates, bilingual text and regression tests before being described as implemented.
 
 ## Sources used (URLs as found)
 - bleachmedia.fandom.com/wiki/Quincy
