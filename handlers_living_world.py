@@ -184,7 +184,7 @@ async def living_trait_panel(ctx, arg):
         mark = "✓ " if current == key else ""
         rows.append([(f"{mark}{name} — {desc}", "lta", key)])
     rows.append(nav(ctx, ("lwv", "")))
-    return Out("\\n".join(lines), rows)
+    return Out("\n".join(lines), rows)
 
 
 @action("lta")
