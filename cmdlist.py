@@ -48,7 +48,7 @@ CMD_EN = [
     ('xmas', 'The Last Christmas'),
     ('chronicle', 'World chronicle'),
     ('territory', 'Territories'),
-    ('bounty', 'Bounty board'),
+    ('bounty', 'Wanted board, Gotei hunters and criminal bounties'),
     ('relics', 'Relics & pets'),
     ('evolve', 'Evolution'),
     ('exchange', 'Artifact market'),
