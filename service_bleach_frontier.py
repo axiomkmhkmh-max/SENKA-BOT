@@ -1,7 +1,7 @@
 """Persistence rules for Bleach combat disciplines; no parallel race or release progression."""
 import time
 
-from database import col, try_cooldown
+from database import bump_counter, col, try_cooldown
 from service_player import get_char
 from data_bleach_frontier import DISCIPLINES, DISCIPLINE_CHANGE_COST, DISCIPLINE_LEVEL
 
