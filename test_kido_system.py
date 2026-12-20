@@ -119,7 +119,7 @@ class SpellEffects(unittest.TestCase):
         rooted = battle()
         rooted["a"]["kido"]["had"] = [57]
         cast(rooted, "kd:57", seed=1)
-        self.assertTrue(any(b.get("root") for b in (rooted["b"].get("bf") or [])))
+        self.assertTrue(E.bhas(rooted["b"], "root"))
 
         pushed = battle()
         pushed["a"]["kido"]["had"] = [58]
@@ -131,7 +131,7 @@ class SpellEffects(unittest.TestCase):
         smoke = battle()
         smoke["a"]["kido"]["bak"] = [21]
         cast(smoke, "bk:21")
-        self.assertTrue(any(b.get("miss", 0) > 0 for b in (smoke["b"].get("bf") or [])))
+        self.assertTrue(any(b.get("miss", 0) > 0 for b in E._bfl(smoke["b"])))
 
         pillars = battle()
         pillars["a"]["kido"]["bak"] = [75]
@@ -194,7 +194,7 @@ class SpellEffects(unittest.TestCase):
         p = KD.bakudo_params(23)
         self.assertEqual((p["shield"], p["turns"]), (1.0, 1))
         self.assertAlmostEqual(p["bind"], min(0.6, 0.10 + 0.05 * 23))
-        self.assertEqual(KD.hado_params(23), {"mult": 1.0, "pierce": 0.0, "burn": False, "weaken": False, "stun": 0.0, "cost_k": 1.0})
+        self.assertEqual(KD.hado_params(23), {"mult": 1.0, "pierce": 0.0, "burn": False, "weaken": False, "stun": 0.0, "fx": None, "fx_turns": 1, "fx_p": 1.0, "push": 0, "cost_k": 1.0})
 
     def test_every_named_spell_is_in_the_name_table(self):
         from data_misc import KIDO_NAMES
