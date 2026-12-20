@@ -90,8 +90,8 @@ def frontier_tier(ch: dict, realm: str) -> int:
     return max(i for i, gate in enumerate(REALMS.get(realm, REALMS["soul_society"])["thresholds"]) if points >= gate)
 
 
-def frontier_combat_bonus(ch: dict) -> dict:
-    realm = realm_for_location((ch or {}).get("location"))
+def frontier_combat_bonus(ch: dict, realm_override: str = None) -> dict:
+    realm = realm_for_location(realm_override or (ch or {}).get("location"))
     tier = frontier_tier(ch, realm)
     return {"dmg": tier * 0.015, "def": tier * 0.01, "tier": tier, "realm": realm}
 
