@@ -1,6 +1,8 @@
 """Telegram '/' menu: the command lists (everything here also works as a typed word)."""
 CMD_EN = [
     ('home', 'Open your world panel'),
+    ('support', 'Chat with SENKA AI support'),
+    ('idea', 'Send a game idea to the owner'),
     ('profile', 'Your Soul Reaper profile'),
     ('explore', 'Hunt Hollows'),
     ('battle', 'Fight Hollows'),
@@ -72,6 +74,8 @@ CMD_EN = [
 
 CMD_FA = [
     ('home', 'پنل دنیای من'),
+    ('support', 'گفتگو با پشتیبانی هوشمند'),
+    ('idea', 'ارسال ایده به مالک بازی'),
     ('profile', 'پروفایل شینیگامی'),
     ('explore', 'شکار در جهان'),
     ('battle', 'نبرد با هالوها'),
