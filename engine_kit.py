@@ -81,7 +81,7 @@ _KT_BASE = {
     "b4": _sp("ضربه‌ی غافلگیرکننده", "Unexpected Strike", 0.10, 3, mult=2.0, crit=0.25),
 }
 _KT_SHIKAI = {
-    "bt": _bt("کاگه‌اونی: بازی سایه", "Kageoni: Shadow Tag", 0.10, 3, "کاتن کیوکوتسو", "Katen Kyōkotsu", mult=2.8, pierce=0.25),
+    "bt": _bt("کاگه‌اونی: بازی سایه", "Kageoni: Shadow Tag", 0.10, 3, "کاتن کیوکوتسو", "Katen Kyōkotsu", mult=1.8333333333, pierce=0.25),
     "b2": _sp("ایرواونی: بازی رنگ‌ها", "Irooni: Colour Tag", 0.12, 3, mult=3.5, colour=True),
     "b3": _sp("داروما‌سان گا کورونده: بازی داروما", "Daruma-san ga Koronda: Daruma Game", 0.12, 4, daruma=True,
               txt=("🎎 «داروما‌سان گا کورونده!» اگه حریف تو نوبت بعدش تکون بخوره، ۳۰۰٪ آسیب می‌گیره و ۳۰٪ شانس داره نوبتش رو از دست بده!",
