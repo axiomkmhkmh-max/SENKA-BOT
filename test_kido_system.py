@@ -116,10 +116,20 @@ class SpellEffects(unittest.TestCase):
         self.assertGreater(hits[0.5], hits[0.0])
 
     def test_daichi_tenyo_roots_and_tenran_pushes(self):
-        rooted = battle()
-        rooted["a"]["kido"]["had"] = [57]
-        cast(rooted, "kd:57", seed=1)
-        self.assertTrue(E.bhas(rooted["b"], "root"))
+        # Daichi Tenyō has a 55% root chance; test its probability over many seeds
+        # instead of assuming one arbitrary random stream must land the effect.
+        rooted = None
+        landed = 0
+        for seed in range(200):
+            candidate = battle()
+            candidate["a"]["kido"]["had"] = [57]
+            cast(candidate, "kd:57", seed=seed)
+            if E.bhas(candidate["b"], "root"):
+                landed += 1
+                if rooted is None:
+                    rooted = candidate
+        self.assertIsNotNone(rooted)
+        self.assertAlmostEqual(landed / 200, 0.55, delta=0.12)
         rooted["cur"] = "b"
         rooted["awaiting"] = True
         old_dist = rooted["dist"]
