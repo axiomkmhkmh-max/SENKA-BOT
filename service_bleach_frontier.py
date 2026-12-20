@@ -106,6 +106,8 @@ async def start_rift(uid: int, lang: str):
         eligible = [(key, spec) for key, spec in DUNGEONS.items() if int(spec["level"]) <= level]
     if not eligible:
         return "locked", None
+    if await try_cooldown(f"bleach_rift_start:{int(uid)}", 3):
+        return "busy", None
     if not await bump_counter(f"bleach_rift:{int(uid)}:{day_id()}", 1, RIFT_DAILY_RUNS, ttl_hours=30):
         return "daily", None
     dungeon_id, spec = random.choice(eligible)
