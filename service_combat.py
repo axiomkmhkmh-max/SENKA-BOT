@@ -139,6 +139,16 @@ async def build_player(ch: dict, name: str = None):
     mods["kido"] = mods.get("kido", 1.0) * (1 + pb.get("kido", 0))
     mods["crit"] = mods.get("crit", 0) + bn["crit"]
     mods["regen"] = bn["regen"] + evb.get("regen", 0.0) + perks.get("regen", 0.0)
+    # Bleach-native combat discipline: a single chosen school modifies the real fighter build.
+    from data_bleach_frontier import discipline_mods
+    discipline = discipline_mods(ch)
+    for key in ("dmg", "def", "kido", "hp"):
+        if discipline.get(key):
+            mods[key] = mods.get(key, 1.0) * (1.0 + float(discipline[key]))
+    if discipline.get("dodge"):
+        mods["dodge"] = mods.get("dodge", 0.0) + float(discipline["dodge"])
+    if discipline.get("reiatsu"):
+        stats["reiatsu"] *= 1.0 + float(discipline["reiatsu"])
     hp = max_hp(ch["level"], soft_stat(stats["hakuda"]), mods.get("hp", 1.0))
     re = max_reiatsu(ch["level"], soft_stat(stats["reiatsu"]))
     wid = ch.get("weapon_id") or ""

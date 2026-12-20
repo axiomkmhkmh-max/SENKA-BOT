@@ -59,6 +59,7 @@ import handlers_war  # noqa: F401  (event battlefield)
 import handlers_items
 import handlers_panels
 import handlers_living_world  # noqa: F401 (exploration, regional resources and personal hideouts)
+import handlers_bleach_frontier  # noqa: F401 (Bleach-native combat disciplines)
 import handlers_world
 import handlers_registration as reg
 from config import settings
