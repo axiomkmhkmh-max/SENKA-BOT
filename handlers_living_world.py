@@ -48,7 +48,7 @@ async def living_world(ctx, arg):
             [("تسلط زانپاکتو", "znp", ""), ("بیداری قدرت", "awk", "")],
             [("بازار بازیکنان", "mkt", ""), ("مزایده", "mka", "")],
             [("قلمروها", "ter", ""), ("رقابت سازمان‌ها", "os", "")],
-            [("تورنمنت", "tour", ""), ("سالنامه جهان", "chr", "")],
+            [("تورنمنت", "tour", ""), ("سالنامه جهان", "chr", "")],\n            [("تالار افتخارات", "hof", "")],
             nav(ctx)]
     if not fa:
         rows = [[("Explore Region", "lwd", ""), ("Gather Resources", "lwg", "")],
@@ -57,7 +57,7 @@ async def living_world(ctx, arg):
                 [("Zanpakuto Mastery", "znp", ""), ("Awakening", "awk", "")],
                 [("Player Market", "mkt", ""), ("Auction", "mka", "")],
                 [("Territories", "ter", ""), ("Organization Rivalry", "os", "")],
-                [("Tournament", "tour", ""), ("World Chronicle", "chr", "")],
+                [("Tournament", "tour", ""), ("World Chronicle", "chr", "")],\n                [("Hall of Fame", "hof", "")],
                 nav(ctx)]
     return Out("\n".join(lines), rows)
 
