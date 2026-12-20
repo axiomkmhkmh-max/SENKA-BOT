@@ -103,7 +103,8 @@ async def world_hub(ctx, arg):
     rows = [[(ctx.t("m_boss"), "bossinfo", ""), (ctx.t("m_evt"), "evt", "")],
             [(ctx.t("m_ter"), "ter", ""), (ctx.t("m_hre"), "hre", "")],
             [(ctx.t("m_bty"), "bty", ""), (ctx.t("m_ssn"), "ssn", "")],
-            [(ctx.t("m_chr"), "chr", "")],\n            [("جهان زنده و اکتشاف" if L == "fa" else "Living World & Exploration", "lwv", "")], nav(ctx)]
+            [(ctx.t("m_chr"), "chr", "")],
+            [("جهان زنده و اکتشاف" if L == "fa" else "Living World & Exploration", "lwv", "")], nav(ctx)]
     return Out("\n".join(lines), rows)
 
 
