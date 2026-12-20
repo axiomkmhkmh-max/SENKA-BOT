@@ -53,6 +53,11 @@ async def _on_action(uid: int, action: str, loc: str):
         log.exception("AI world objective tracking failed for %s", uid)
     st = await game_settings()
     loc = loc or ch["location"]
+    try:
+        from service_bleach_frontier import record_frontier_action
+        await record_frontier_action(uid, action, loc)
+    except Exception:
+        log.exception("Bleach frontier progress failed for %s %s", uid, action)
     now = int(time.time())
     await col("characters").update_one({"user_id": uid}, {"$set": {"seen_at": now}, "$inc": {"act_total": 1}})  # lifetime activity (play-time proxy)
     # 1) shared variables. Isolated on purpose: if anything here fails for one player's gear/data, his event,
