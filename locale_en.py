@@ -704,3 +704,27 @@ TEXT.update({
     "bfd_wait": "Wait a moment and try again.",
     "bfd_retry": "The selection failed; please try again.",
 })
+
+TEXT.update({
+    "bfr_menu": "Bleach Realms & Rifts",
+    "bfr_title": "Progress Across the Bleach Realms",
+    "bfr_current": "Current realm: {name}",
+    "bfr_current_rank": "Mastery rank: {rank} · Exploration points: {points}",
+    "bfr_current_bonus": "Realm bonus: +{dmg}% damage · +{defense}% defence",
+    "bfr_rank_points": "Rank {rank} · {points} points",
+    "bfr_next": "Next rank: {points}",
+    "bfr_max": "Mastery complete",
+    "bfr_rift_info": "Two random rifts per day. Each rift has a special affix that persists through every stage.",
+    "bfr_rift_button": "Enter a Garganta Rift",
+    "bfr_rift_started": "Rift opened: {dungeon} · Rift affix: {affix}",
+    "bfr_rift_daily": "Your daily rift entries are used up.",
+    "bfr_rift_locked": "No level-appropriate dungeon is currently available for a rift run.",
+    "bfr_rift_failed": "The rift could not be opened. Try again.",
+    "bfr_convergence_button": "Final Reiatsu Convergence",
+    "bfr_convergence_ready": "You meet the requirements for Final Convergence.",
+    "bfr_convergence_locked": "Final Convergence requires level 190, race Awakening stage 3, and full mastery of your current realm.",
+    "bfr_convergence_need_realm": "Complete mastery of your current realm before converging.",
+    "bfr_convergence_success": "Final Convergence awakened: permanent +5% damage and +5% Reiatsu. Cost: {cost} coins.",
+    "bfr_convergence_owned": "Final Convergence is already active.",
+    "bfr_convergence_coins": "You need {cost} coins for Final Convergence.",
+})

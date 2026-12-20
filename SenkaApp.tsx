@@ -4,6 +4,7 @@ import { CharacterView, ShopView } from './HubViews.js';
 import { SocialView } from './SocialViews.js';
 import { isMuted, play, setMuted } from './sfx.js';
 import { InventoryView } from './InventoryView.js';
+import { FrontierView } from './FrontierView.js';
 import { StudioPanel } from './StudioPanel.js';
 import hero from './hero_soul_society_1796622413726.jpg';
 import arena from './world_boss_arena_1796622414420.jpg';
@@ -47,6 +48,7 @@ export const SenkaApp: React.FC = () => {
   const [reveal, setReveal] = useState(false);
   const [muted, setMute] = useState(isMuted());
   const [hub, setHub] = useState<any>(null);
+  const [frontier, setFrontier] = useState<any>(null);
   const fa = me?.lang !== 'en';
   const t = (f: string, e: string) => (fa ? f : e);
   const num = (n: number) => Number(n || 0).toLocaleString(fa ? 'fa-IR' : 'en-US');
@@ -86,7 +88,7 @@ export const SenkaApp: React.FC = () => {
   const openCodex = () => guard(async () => { setCodex(await api('codex')); setScreen(null); setView('codex'); });
 
   useEffect(() => {
-    tg()?.ready?.(); tg()?.expand?.(); tg()?.setHeaderColor?.('#080b09'); tg()?.setBackgroundColor?.('#080b09');
+    tg()?.ready?.(); tg()?.expand?.(); tg()?.setHeaderColor?.('#080a0e'); tg()?.setBackgroundColor?.('#080a0e');
     void load();
   }, []);
   useEffect(() => {
@@ -94,6 +96,22 @@ export const SenkaApp: React.FC = () => {
     api('hub').then(setHub).catch(() => say(t('داده‌ی این صفحه دریافت نشد', 'Could not load this page')));
   }, [view, screen]);
   const loadSocial = () => api('social').then(setSocial).catch(() => say(t('داده‌ی این صفحه دریافت نشد', 'Could not load this page')));
+  useEffect(() => { if (view === 'frontier') api('frontier').then(setFrontier).catch(() => say(t('اطلاعات قلمرو دریافت نشد', 'Could not load frontier data'))); }, [view]);
+  const runRift = () => guard(async () => {
+    const result = await api('frontier/rift', {});
+    if (result.status !== 'ok') throw new Error(result.status);
+    setMe(await api('me'));
+    const battle = await api('act', { entry: 'bs' });
+    setView('bs'); setScreen(battle); window.scrollTo(0, 0);
+    say(t('شکاف باز شد: ' + result.dungeon + ' · ' + result.affix, 'Rift opened: ' + result.dungeon + ' · ' + result.affix));
+  });
+  const awakenConvergence = () => guard(async () => {
+    const result = await api('frontier/convergence', {});
+    if (result.status !== 'ok' && result.status !== 'owned') throw new Error(result.status);
+    setMe(await api('me'));
+    setFrontier(await api('frontier'));
+    say(result.status === 'ok' ? t('همگرایی نهایی فعال شد', 'Final Convergence awakened') : t('قبلاً فعال شده', 'Already awakened'));
+  });
   useEffect(() => { if (!screen && ['gld', 'rnk', 'ach'].includes(view)) void loadSocial(); }, [view, screen]);
   useEffect(() => { document.documentElement.lang = fa ? 'fa' : 'en'; document.documentElement.dir = fa ? 'rtl' : 'ltr'; }, [fa]);
   useEffect(() => {
@@ -160,10 +178,13 @@ export const SenkaApp: React.FC = () => {
           <button className="daily" disabled={busy || me.dailyDone} onClick={() => void daily()}>{me.dailyDone ? t('پاداش امروز دریافت شد', 'Daily reward claimed') : t('دریافت پاداش روزانه', 'Claim daily reward')}</button>
           <div className="grid three">
             <Tile img={hall} title={t('گیلد', 'Guild')} onClick={() => go('gld')} />
-            <Tile img={human} title={t('جهان', 'World')} onClick={() => void act({ entry: 'wrd' })} />
+            <Tile img={human} title={t('جهان', 'World')} onClick={() => go('frontier')} />
             <Tile img={arena} title={t('دستاوردها', 'Achievements')} onClick={() => go('ach')} />
           </div>
         </>
+      ) : view === 'frontier' ? (
+        frontier ? <FrontierView data={frontier} fa={fa} busy={busy} onRun={runRift} onConverge={awakenConvergence} />
+          : <section className="panel"><p>{t('در حال دریافت اطلاعات قلمروها…', 'Loading realm data…')}</p><button onClick={() => void api('frontier').then(setFrontier).catch(() => say(t('خطا', 'Error')))}>{t('تلاش دوباره', 'Retry')}</button></section>
       ) : view === 'bag' ? (
         <InventoryView items={me.items} fa={fa} busy={busy} onOpen={(data) => void act({ data })} />
       ) : ['znp', 'profile', 'shp'].includes(view) ? (

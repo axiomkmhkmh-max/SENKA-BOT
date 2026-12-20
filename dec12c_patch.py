@@ -94,10 +94,10 @@ def _install_lite_keys():
     # --- entering: a lite key stands in for the normal one for this call ---
     orig_sd = SC.start_dungeon
 
-    async def start_dungeon(uid, lang, dungeon_id, diff, elite=False):
+    async def start_dungeon(uid, lang, dungeon_id, diff, elite=False, **kwargs):
         pair = lite_of.get((dungeon_id, diff))
         if not pair:
-            return await orig_sd(uid, lang, dungeon_id, diff, elite)
+            return await orig_sd(uid, lang, dungeon_id, diff, elite, **kwargs)
         lid, nid = pair
         from service_economy import inv_add, inv_get, inv_remove
         items = (await inv_get(uid))["items"]

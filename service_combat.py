@@ -149,6 +149,12 @@ async def build_player(ch: dict, name: str = None):
         mods["dodge"] = mods.get("dodge", 0.0) + float(discipline["dodge"])
     if discipline.get("reiatsu"):
         stats["reiatsu"] *= 1.0 + float(discipline["reiatsu"])
+    from data_bleach_frontier import convergence_bonus, frontier_combat_bonus
+    frontier = frontier_combat_bonus(ch, ch.get("_frontier_realm"))
+    mods["dmg"] *= 1.0 + frontier["dmg"] + convergence_bonus(ch).get("dmg", 0.0)
+    mods["def"] *= 1.0 + frontier["def"]
+    if convergence_bonus(ch).get("reiatsu"):
+        stats["reiatsu"] *= 1.0 + convergence_bonus(ch)["reiatsu"]
     hp = max_hp(ch["level"], soft_stat(stats["hakuda"]), mods.get("hp", 1.0))
     re = max_reiatsu(ch["level"], soft_stat(stats["reiatsu"]))
     wid = ch.get("weapon_id") or ""
@@ -557,7 +563,11 @@ async def pve_start(uid: int, lang: str, scale: float = 1.0, dungeon: dict = Non
             scale, name = float(gs["evo_trial_scale"]) * (1 + 0.2 * (trial["stage"] - 1)), "🌀 " + name
     elif not tower and not fixed_dg and not war and not xm:  # dungeons and the battlefield stay fixed: no world-event scaling on top
         scale *= wm["enemy"]  # Hollow Threat + active world event strengthen every enemy
-    player = await build_player(ch)
+    from data_bleach_frontier import frontier_enemy_mult, rift_affix
+    scale *= frontier_enemy_mult(ch, (dungeon or {}).get("region") or ch.get("location"))
+    if dungeon and dungeon.get("rift_affix"):
+        scale *= float((rift_affix(dungeon["rift_affix"]) or {}).get("enemy", 1.0))
+    player = await build_player({**ch, "_frontier_realm": (dungeon or {}).get("region")})
     # soul stacks: plain PvE fights only (settled in pve_settle). Tower, battlefield, Final Judgment and trials start at 0,
     # so the Bount Seal can never be spammed in modes that do not settle stacks.
     _plain = not (tower or war or trial or (dungeon and (dungeon.get("final_judgment") or dungeon.get("hog"))))
@@ -792,6 +802,9 @@ async def pve_settle(doc: dict):
         elif d:  # dungeons pay no coins (and no items): XP and dungeon points instead, so the XP is doubled on every stage
             xp, coins = int(xp * DG_XP_MULT), 0
             xp = int(xp * max(0.0, float(gs.get("dungeon_xp_boost", 1.0))))  # Dec 1: dungeons pay extra on top of the battle boost
+            if d.get("rift_affix"):
+                from data_bleach_frontier import rift_affix
+                xp = int(xp * float((rift_affix(d["rift_affix"]) or {}).get("xp", 1.0)))
             sc = max(1.0, float(doc.get("scale") or 1.0))
             xp = int(xp / sc ** (1 - DG_SCALE_XP_EXP))  # the difficulty multiplier counts at sc ** DG_SCALE_XP_EXP (abyss x8 -> about x5.9 XP at 0.80)
             if d["stage"] == d["total"]:
@@ -867,7 +880,11 @@ async def pve_settle(doc: dict):
             if (last or random.random() < float(gs.get("dg_drop_chance", 0.30))) and \
                     await bump_counter(f"dgdrop:{uid}:{day_id()}", 1, int(gs.get("dg_drop_day_cap", 40))):
                 fl = min(usable_max_idx(int(doc.get("lvl", 1))), {"normal": 0, "hard": 1, "nightmare": 2, "abyss": 2, "legendary": 3}.get(diff, 0)) if last else 0
-                iid = await roll_drop(uid, source_mult={"normal": 1.0, "hard": 1.2, "nightmare": 1.5, "abyss": 1.8, "legendary": 2.2}.get(diff, 1.0), floor_idx=fl)
+                rift_drop = 1.0
+                if d.get("rift_affix"):
+                    from data_bleach_frontier import rift_affix
+                    rift_drop = float((rift_affix(d["rift_affix"]) or {}).get("drop", 1.0))
+                iid = await roll_drop(uid, source_mult={"normal": 1.0, "hard": 1.2, "nightmare": 1.5, "abyss": 1.8, "legendary": 2.2}.get(diff, 1.0) * rift_drop, floor_idx=fl)
                 if await inv_add(uid, iid, 1):
                     out["drop"] = iid
                 else:
@@ -918,7 +935,8 @@ async def pve_settle(doc: dict):
             else:
                 from service_crafting import evo_complete
                 out["evo"] = await evo_complete(uid, doc["trial"]["stage"])
-        _bg(on_action(uid, "dungeon_clear" if out["dungeon_done"] else "elite_win" if doc["elite"] else "pve_win", doc["loc"]))
+        frontier_realm = (doc.get("dungeon") or {}).get("region")
+        _bg(on_action(uid, "dungeon_clear" if out["dungeon_done"] else "elite_win" if doc["elite"] else "pve_win", doc["loc"], frontier_realm))
     else:
         await col("characters").update_one({"user_id": uid}, {"$inc": {"losses": 1}})
         from service_fightfx import result as fx_result
@@ -964,7 +982,7 @@ async def pve_flee(uid: int, sid: str):
     return "ok", res
 
 
-async def start_dungeon(uid: int, lang: str, dungeon_id: str, diff: str, elite: bool = False):
+async def start_dungeon(uid: int, lang: str, dungeon_id: str, diff: str, elite: bool = False, rift_affix: str = None):
     ch = await get_char(uid)
     d = DUNGEONS[dungeon_id]
     if ch["level"] < d["level"]:
@@ -976,9 +994,15 @@ async def start_dungeon(uid: int, lang: str, dungeon_id: str, diff: str, elite: 
                     and x["effect"]["dungeon"] == dungeon_id and x["effect"]["diff"] == diff), None)
         if not key or not await inv_remove(uid, key, 1):
             return "key", None
-    dg = {"id": dungeon_id, "stage": 1, "total": d["stages"], "diff": diff}
+    from data_bleach_frontier import realm_for_dungeon
+    dg = {"id": dungeon_id, "stage": 1, "total": d["stages"], "diff": diff, "region": realm_for_dungeon(dungeon_id)}
     if elite:
         dg["elite"] = True  # carried to every stage by pve_settle ({**d, "stage": n})
+    if rift_affix:
+        from data_bleach_frontier import RIFT_AFFIXES
+        if rift_affix not in RIFT_AFFIXES:
+            return "bad", None
+        dg["rift_affix"] = rift_affix  # persists through every stage of the rift run
     doc = await pve_start(uid, lang, dungeon=dg)
     return "ok", doc
 

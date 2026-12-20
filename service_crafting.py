@@ -131,7 +131,9 @@ async def temper(uid: int):
         await give_back_stones(uid, plus)
         return res, data
     await world_adjust(reishi_loc=ch["location"], reishi=float(st["world_reishi_craft"]))
-    if random.random() * 100 < r["chance"]:
+    from data_bleach_frontier import frontier_forge_bonus
+    temper_chance = min(100.0, float(r["chance"]) + frontier_forge_bonus(ch) * 100)
+    if random.random() * 100 < temper_chance:
         await col("characters").update_one({"user_id": uid, "armor_id": aid}, {"$set": {f"armor_plus.{aid}": plus + 1}})
         return "ok", plus + 1
     return "fail", plus

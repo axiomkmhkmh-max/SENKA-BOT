@@ -532,12 +532,15 @@ async def market_buy(uid: int, lid: str) -> str:
         {"$set": {"status": "sold", "buyer": uid, "sold_at": int(time.time())}}, return_document=ReturnDocument.AFTER)
     if not d:
         return "gone"
-    fee = math.ceil(d["price"] * float(st["market_buyer_fee"]))
+    buyer_ch = await get_char(uid)
+    from data_bleach_frontier import frontier_market_discount
+    buyer_fee_rate = max(0.0, float(st["market_buyer_fee"]) - frontier_market_discount(buyer_ch or {}))
+    fee = math.ceil(d["price"] * buyer_fee_rate)
 
     async def revert():
         await col("market_listings").update_one({"_id": lid, "status": "sold", "buyer": uid}, {"$set": {"status": "active"}, "$unset": {"buyer": ""}})
     item_race = (ALL.get(d["item_id"]) or {}).get("race")
-    if item_race and item_race != ((await get_char(uid)) or {}).get("race"):
+    if item_race and item_race != (buyer_ch or {}).get("race"):
         await revert()
         return "race"  # race armour / cards only go to a player of that race
     if not await add_coins(uid, -(d["price"] + fee), "market_buy"):
@@ -547,7 +550,9 @@ async def market_buy(uid: int, lid: str) -> str:
         await add_coins(uid, d["price"] + fee, "market_refund")
         await revert()
         return "full"
-    await add_coins(d["seller"], d["price"] - int(d["price"] * float(st["market_seller_fee"])), "market_sale")
+    seller_ch = await get_char(int(d["seller"]))
+    seller_fee_rate = max(0.0, float(st["market_seller_fee"]) - frontier_market_discount(seller_ch or {}))
+    await add_coins(d["seller"], d["price"] - int(d["price"] * seller_fee_rate), "market_sale")
     await col("market_demand").update_one({"_id": d["item_id"]}, {"$set": {"idx": min(3.0, (await demand_index(d["item_id"])) + 0.05), "at": time.time()}}, upsert=True)
     await bump_quest(uid, "market_buy", 1)
     log_event("market", uid, f"خرید از بازار: {iname(d['item_id'], 'fa')} به قیمت {d['price']:,} 🪙 (فروشنده: {d['seller']})", item=d["item_id"], price=d["price"], seller=d["seller"])
@@ -792,7 +797,9 @@ async def forge(uid: int):
             left -= take * val[i]
         if left <= 0:
             break
-    if random.random() * 100 < FORGE_CHANCE[plus]:
+    from data_bleach_frontier import frontier_forge_bonus
+    forge_chance = min(100.0, FORGE_CHANCE[plus] + frontier_forge_bonus(ch) * 100)
+    if random.random() * 100 < forge_chance:
         await col("characters").update_one({"user_id": uid}, {"$set": {f"weapon_plus.{wid}": plus + 1}})
         return "ok", plus + 1
     return "fail", plus

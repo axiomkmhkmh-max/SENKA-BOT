@@ -28,7 +28,7 @@ jobs:
           MONGODB_URI: "mongodb://localhost:27017/test"
           OWNER_ID: "1"
           HMAC_SECRET: "0123456789abcdef0123456789abcdef01234567"
-        run: python -m unittest -v test_senka_progressions test_senka_competitive
+        run: python -m unittest -v test_senka_progressions test_senka_competitive test_bleach_frontier
 
   tests:
     runs-on: ubuntu-latest
