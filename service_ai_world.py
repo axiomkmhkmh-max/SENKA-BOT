@@ -126,7 +126,7 @@ async def coach(uid, question, lang="fa"):
 
 async def chronicle():
     day=time.strftime("%Y-%m-%d",time.gmtime())
-    logs=await col("world_chronicle").find({},{"_id":0}).sort("at",-1).limit(18).to_list(length=18)
+    logs=await col("world_log").find({},{"_id":0}).sort("at",-1).limit(18).to_list(length=18)
     if not logs:
         logs=await col("world_events").find({},{"_id":0,"kind":1,"status":1,"progress":1,"goal":1,"start_at":1,"end_at":1}).sort("end_at",-1).limit(10).to_list(length=10)
     data,_=await cached("chronicle",day,
