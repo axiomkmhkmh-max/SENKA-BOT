@@ -44,7 +44,7 @@ class LivingWorldStaticTests(unittest.TestCase):
             self.assertEqual(fa_args, en_args, key)
 
         handler = (root / "handlers_living_world.py").read_text(encoding="utf-8")
-        used = set(re.findall(r'ctx\.t\\("(living_[a-z_]+)"', handler))
+        used = set(re.findall(r'ctx\.t\("(living_[a-z_]+)"', handler))
         self.assertTrue(used.issubset(set(fa)), sorted(used - set(fa)))
 
 
