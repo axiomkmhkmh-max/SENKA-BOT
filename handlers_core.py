@@ -57,6 +57,7 @@ import handlers_abilities  # noqa: F401  (⚔️ ability families panel, Nov 21)
 import handlers_war  # noqa: F401  (event battlefield)
 import handlers_items
 import handlers_panels
+import handlers_living_world  # noqa: F401 (exploration, regional resources and personal hideouts)
 import handlers_world
 import handlers_registration as reg
 from config import settings
@@ -210,7 +211,7 @@ COMMANDS = {"home": "home", "profile": "profile", "explore": "explore", "battle"
             "party": "party", "trade": "trdhub", "ترید": "trdhub", "mentor": "mnt", "respec": "resp", "soul": "soul", "ریست استت": "resp", "تغییر نژاد": "resp", "settings": "settings", "help": "help", "world": "world", "craft": "craft", "season": "season", "commands": "commands",
             "zanpakuto": "zanpakuto", "znp": "zanpakuto", "kido": "kido", "racepath": "racepath", "faction": "faction", "bleach": "bleach_hub", "senkaimon": "senkaimon", "portal": "senkaimon", "tower": "tower", "dispatch": "dispatch", "wheel": "wheel", "seat": "seat", "inner": "inner", "artifact": "artifact",
             "battlerank": "battle_rank", "upgrade": "upgrade", "weapon": "race_weapon", "division": "division", "hollow": "hollow", "event": "event", "race": "race", "rush": "race", "abyss": "abyss", "moon": "moonraid", "xmas": "xmas", "christmas": "xmas",
-            "chronicle": "chronicle", "territory": "territory", "bounty": "bounty", "relics": "gear", "evolve": "evolution",
+            "chronicle": "chronicle", "territory": "territory", "bounty": "bounty", "relics": "gear", "evolve": "evolution", "livingworld": "lwv", "realms": "lwv",
             "exchange": "artifact_mkt", "registry": "artifact_reg", "admin": "admin",
             "shop": "shop", "listings": "listings", "auction": "auction", "mylistings": "mylistings", "pets": "pets", "cosmetics": "cosmetics",
             "potions": "potions", "keys": "keys", "armor": "armor", "towertop": "towertop", "here": "here",
