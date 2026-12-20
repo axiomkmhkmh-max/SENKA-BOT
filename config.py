@@ -56,6 +56,14 @@ class Settings:
             self.cf_accounts = []
         if not self.cf_accounts and self.cf_account_id and self.cf_api_token:
             self.cf_accounts = [{"account_id": self.cf_account_id, "api_token": self.cf_api_token}]
+        # Numbered Railway variables are the simplest multi-account setup.
+        if not self.cf_accounts:
+            for i in range(1, 7):
+                account_id = os.getenv(f"CF_ACCOUNT_ID_{i}", "").strip()
+                api_token = os.getenv(f"CF_API_TOKEN_{i}", "").strip()
+                if account_id and api_token:
+                    self.cf_accounts.append({"account_id": account_id, "api_token": api_token})
+        self.cf_text_model = os.getenv("CF_TEXT_MODEL", "@cf/meta/llama-3.1-8b-instruct").strip()
         # Tokens for the same account share one quota; do not count duplicate IDs as extra accounts.
         unique_accounts = {}
         for account in self.cf_accounts:
