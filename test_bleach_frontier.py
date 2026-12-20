@@ -33,6 +33,7 @@ def test_bleach_realm_mastery_is_location_specific_and_bounded():
     assert frontier_tier(ch, "soul_society") == 4
     assert frontier_tier(ch, "hueco_mundo") == 2
     assert frontier_combat_bonus(ch) == {"dmg": 0.06, "def": 0.04, "tier": 4, "realm": "soul_society"}
+    assert frontier_combat_bonus(ch, "hueco_mundo") == {"dmg": 0.03, "def": 0.02, "tier": 2, "realm": "hueco_mundo"}
     assert frontier_enemy_mult(ch) == 0.90
     assert frontier_market_discount(ch) == 0.04
     assert frontier_forge_bonus(ch) == 0.06
