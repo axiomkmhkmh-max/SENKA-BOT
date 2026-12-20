@@ -76,6 +76,7 @@ class RankCupSettle(unittest.TestCase):
                  mock.patch("service_battlerank.apply", br_apply),
                  mock.patch("service_battlerank.current", lambda ch, now=None: (int(ch["br"]), [])),
                  mock.patch("service_interact.claim_bounty", mock.AsyncMock(return_value=0), create=True),
+                 mock.patch("service_interact.record_criminal_win", mock.AsyncMock(return_value=0), create=True),
                  mock.patch("service_hunters.is_gotei_hunter", mock.AsyncMock(return_value=False)),
                  mock.patch("service_worldstate.on_action_bg", lambda *a, **k: None, create=True)]
         for p in stack:
