@@ -54,7 +54,7 @@ async def ai_bounty(ctx,arg):
     state=await aiw.progress(ctx.uid,"bounty")
     goal=max(1,int(d.get("goal",1))); current=min(goal,int(state.get("progress",0)))
     status=_t(L,"تکمیل شد","Completed") if state.get("completed") else f"{current}/{goal}"
-    return Out(f"<b>{d.get('title_fa' if L=='fa' else 'title_en','')}</b>\n{_safe(d,'brief_fa' if L=='fa' else 'brief_en')}\n\n{_t(L,'پیشرفت','Progress')}: <b>{status}</b>\n{_t(L,'این قرارداد فعلاً روایی است و پاداش اقتصادی مستقل ندارد.','This contract is currently narrative-only and has no separate economy reward.')}",[nav(ctx,("aiw",""))])
+    return Out(f"<b>{_safe(d,'title_fa' if L=='fa' else 'title_en')}</b>\n{_safe(d,'brief_fa' if L=='fa' else 'brief_en')}\n\n{_t(L,'پیشرفت','Progress')}: <b>{status}</b>\n{_t(L,'این قرارداد فعلاً روایی است و پاداش اقتصادی مستقل ندارد.','This contract is currently narrative-only and has no separate economy reward.')}",[nav(ctx,("aiw",""))])
 
 @action("aic")
 async def ai_coach_prompt(ctx,arg):
@@ -64,11 +64,15 @@ async def ai_coach_prompt(ctx,arg):
 @action("aih")
 async def ai_chronicle(ctx,arg):
     d=await aiw.chronicle(); L=ctx.lang
-    return Out(f"<b>{d.get('title_fa' if L=='fa' else 'title_en','')}</b>\n{_safe(d,'body_fa' if L=='fa' else 'body_en')}",[nav(ctx,("aiw",""))])
+    return Out(f"<b>{_safe(d,'title_fa' if L=='fa' else 'title_en')}</b>\n{_safe(d,'body_fa' if L=='fa' else 'body_en')}",[nav(ctx,("aiw",""))])
 
 @action("aiz")
 async def ai_riddle(ctx,arg):
     d=await aiw.puzzle(); L=ctx.lang
+    attempt_id=f"{time.strftime('%Y-%m-%d',time.gmtime())}:{ctx.uid}"
+    prior=await col("ai_world_riddle_attempts").find_one({"_id":attempt_id})
+    if prior:
+        return Out(_t(L,"امروز قبلاً در این معما شرکت کرده‌ای.","You have already attempted today's riddle."),[nav(ctx,("aiw",""))])
     await col("inputs").update_one({"user_id":ctx.uid},{"$set":{"kind":"ai_riddle","at":time.time()}},upsert=True)
     text=f"<b>{_t(L,'معمای روز','Daily Riddle')}</b>\n{_safe(d,'question_fa' if L=='fa' else 'question_en')}\n\n{_t(L,'پاسخت را در پیام بعدی بفرست.','Send your answer in the next message.')}"
     return Out(text,[nav(ctx,("aiw",""))])
@@ -93,10 +97,10 @@ async def ai_coach_message(message:Message):
         supplied=message.text.strip().casefold()
         ok=bool(expected and supplied==expected)
         await col("ai_world_riddle_attempts").update_one({"_id":f"{time.strftime('%Y-%m-%d',time.gmtime())}:{message.from_user.id}"},{"$set":{"correct":ok,"answer":message.text[:200],"at":time.time()}},upsert=True)
-        explanation=d.get("explain_fa" if lang=="fa" else "explain_en","")
+        explanation=_safe(d,"explain_fa" if lang=="fa" else "explain_en")
         await message.answer(_t(lang,"درست بود." if ok else "این پاسخ درست نبود.", "Correct." if ok else "That answer was not correct.")+"\n"+explanation)
         return
     await col("inputs").delete_one({"user_id":message.from_user.id,"kind":"ai_coach"})
     lang=await user_lang(message.from_user.id) or "fa"
     answer,spent=await aiw.coach(message.from_user.id,message.text[:1000],lang)
-    await message.answer(answer)
+    await message.answer(html.escape(str(answer or ""), quote=False))
