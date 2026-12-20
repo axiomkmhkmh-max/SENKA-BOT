@@ -677,3 +677,13 @@ TEXT.update({
     "sync_awaken_locked": "Bankai and level 80 are required for awakening.",
     "sync_awaken_sync": "Reach Perfect Sync before awakening.",
 })
+
+ 
+TEXT.update({
+    "rdq_group_only": "Random duel matchmaking is available inside groups only.",
+    "rdq_wait": "Wait a moment and try again.",
+    "rdq_queued": "⚔️ You joined the random duel queue. If another player joins within {seconds} seconds, the ranked duel will begin.",
+    "rdq_matched": "⚔️ Opponent found: {a} vs {b}. The ranked duel has started.",
+    "rdq_event_gone": "This event is no longer active.",
+    "rdq_event_joined": "You joined the surprise duel event. Waiting for the second fighter.",
+})
