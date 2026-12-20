@@ -564,7 +564,7 @@ async def pve_start(uid: int, lang: str, scale: float = 1.0, dungeon: dict = Non
     elif not tower and not fixed_dg and not war and not xm:  # dungeons and the battlefield stay fixed: no world-event scaling on top
         scale *= wm["enemy"]  # Hollow Threat + active world event strengthen every enemy
     from data_bleach_frontier import frontier_enemy_mult, rift_affix
-    scale *= frontier_enemy_mult(ch, ch.get("location"))
+    scale *= frontier_enemy_mult(ch, (dungeon or {}).get("region") or ch.get("location"))
     if dungeon and dungeon.get("rift_affix"):
         scale *= float((rift_affix(dungeon["rift_affix"]) or {}).get("enemy", 1.0))
     player = await build_player(ch)
@@ -935,7 +935,8 @@ async def pve_settle(doc: dict):
             else:
                 from service_crafting import evo_complete
                 out["evo"] = await evo_complete(uid, doc["trial"]["stage"])
-        _bg(on_action(uid, "dungeon_clear" if out["dungeon_done"] else "elite_win" if doc["elite"] else "pve_win", doc["loc"]))
+        action_loc = (doc.get("dungeon") or {}).get("region") or doc["loc"]
+        _bg(on_action(uid, "dungeon_clear" if out["dungeon_done"] else "elite_win" if doc["elite"] else "pve_win", action_loc))
     else:
         await col("characters").update_one({"user_id": uid}, {"$inc": {"losses": 1}})
         from service_fightfx import result as fx_result
@@ -993,7 +994,8 @@ async def start_dungeon(uid: int, lang: str, dungeon_id: str, diff: str, elite: 
                     and x["effect"]["dungeon"] == dungeon_id and x["effect"]["diff"] == diff), None)
         if not key or not await inv_remove(uid, key, 1):
             return "key", None
-    dg = {"id": dungeon_id, "stage": 1, "total": d["stages"], "diff": diff}
+    from data_bleach_frontier import realm_for_dungeon
+    dg = {"id": dungeon_id, "stage": 1, "total": d["stages"], "diff": diff, "region": realm_for_dungeon(dungeon_id)}
     if elite:
         dg["elite"] = True  # carried to every stage by pve_settle ({**d, "stage": n})
     if rift_affix:
