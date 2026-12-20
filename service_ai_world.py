@@ -79,6 +79,7 @@ async def mission(uid, lang="fa"):
         data["goal"] = max(1, min(20, int(data.get("goal", 3))))
     except (TypeError, ValueError):
         data["goal"] = 3
+    await col("ai_world_content").update_one({"_id": f"mission:{key}"}, {"$set": {"data": data}})
     return data
 
 async def world_event():
@@ -108,6 +109,7 @@ async def bounty(uid, lang="fa"):
         data["goal"] = max(1, min(20, int(data.get("goal", 3))))
     except (TypeError, ValueError):
         data["goal"] = 3
+    await col("ai_world_content").update_one({"_id": f"bounty:{uid}:{day}"}, {"$set": {"data": data}})
     return data
 
 async def coach(uid, question, lang="fa"):
