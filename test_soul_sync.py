@@ -20,13 +20,24 @@ class SoulSyncTests(unittest.TestCase):
         self.assertTrue(combat_bonus(3)["hidden_unlocked"])
 
     def test_combat_passive_is_bounded(self):
-        self.assertEqual(combat_bonus(5), {"dmg": 0.05, "def": 0.03, "crit": 0.02, "pierce": 0.01, "hidden_unlocked": True})
+        self.assertEqual(combat_bonus(5), {"dmg": 0.05, "def": 0.03, "crit": 0.02, "pierce": 0.01, "hidden_unlocked": True, "awakened": False})
         fighter = {"mods": {"dmg": 1.0, "crit": 0.0, "pierce": 0.0}}
         ch = {"race": "shinigami", "zanpakuto": {"blade_id": "zangetsu", "shikai": True, "sync": {"zangetsu": {"xp": SYNC_THRESHOLDS[5]}}}}
         got = apply_to_fighter(fighter, ch)
         self.assertAlmostEqual(got["mods"]["dmg"], 1.05)
         self.assertAlmostEqual(got["mods"]["def"], 1.03)
         self.assertTrue(got["soul_sync"]["hidden_unlocked"])
+
+    def test_awakening_adds_exactly_forty_percent(self):
+        bonus = combat_bonus(5, awakened=True)
+        self.assertAlmostEqual(bonus["dmg"], 0.45)
+        self.assertTrue(bonus["awakened"])
+        fighter = {"mods": {"dmg": 1.0, "crit": 0.0, "pierce": 0.0}}
+        ch = {"race": "visored", "zanpakuto": {"blade_id": "zangetsu", "shikai": True,
+             "sync": {"zangetsu": {"xp": 2400, "awakened": True}}}}
+        got = apply_to_fighter(fighter, ch)
+        self.assertAlmostEqual(got["mods"]["dmg"], 1.45)
+        self.assertEqual(got["soul_sync"]["awakening_bonus"], 0.40)
 
 
 if __name__ == "__main__":
