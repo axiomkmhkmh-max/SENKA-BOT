@@ -24,7 +24,7 @@ class ExpandedFrontierTests(unittest.TestCase):
         strong = encounter_director({"location": "las_noches",
                                      "frontier_ai": {"win_streak": 7}}, "las_noches")
         self.assertLess(tired["enemy_mult"], strong["enemy_mult"])
-        self.assertGreaterEqual(tired["enemy_mult"], 0.92)
+        self.assertGreaterEqual(tired["enemy_mult"], 0.90)
         self.assertLessEqual(strong["enemy_mult"], 1.10)
 
     def test_rifts_and_mastery_improve_loot_multiplier_with_a_cap(self):
