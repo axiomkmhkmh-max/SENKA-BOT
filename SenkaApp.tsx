@@ -88,7 +88,7 @@ export const SenkaApp: React.FC = () => {
   const openCodex = () => guard(async () => { setCodex(await api('codex')); setScreen(null); setView('codex'); });
 
   useEffect(() => {
-    tg()?.ready?.(); tg()?.expand?.(); tg()?.setHeaderColor?.('#080b09'); tg()?.setBackgroundColor?.('#080b09');
+    tg()?.ready?.(); tg()?.expand?.(); tg()?.setHeaderColor?.('#080a0e'); tg()?.setBackgroundColor?.('#080a0e');
     void load();
   }, []);
   useEffect(() => {
