@@ -116,6 +116,8 @@ async def living_upgrade(ctx, arg):
         msg = f"به {data['cost']} سکه نیاز داری." if fa else f"You need {data['cost']} coins."
     elif status == "max":
         msg = "این بخش به بالاترین سطح رسیده." if fa else "This building is already at max level."
+    elif status == "cooldown":
+        msg = "چند لحظه صبر کن و دوباره تلاش کن." if fa else "Wait a moment before trying again."
     else:
         msg = "درخواست نامعتبر است." if fa else "Invalid upgrade."
     out = await living_world(ctx, "")
