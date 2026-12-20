@@ -150,7 +150,7 @@ async def build_player(ch: dict, name: str = None):
     if discipline.get("reiatsu"):
         stats["reiatsu"] *= 1.0 + float(discipline["reiatsu"])
     from data_bleach_frontier import convergence_bonus, frontier_combat_bonus
-    frontier = frontier_combat_bonus(ch)
+    frontier = frontier_combat_bonus(ch, ch.get("_frontier_realm"))
     mods["dmg"] *= 1.0 + frontier["dmg"] + convergence_bonus(ch).get("dmg", 0.0)
     mods["def"] *= 1.0 + frontier["def"]
     if convergence_bonus(ch).get("reiatsu"):
@@ -567,7 +567,7 @@ async def pve_start(uid: int, lang: str, scale: float = 1.0, dungeon: dict = Non
     scale *= frontier_enemy_mult(ch, (dungeon or {}).get("region") or ch.get("location"))
     if dungeon and dungeon.get("rift_affix"):
         scale *= float((rift_affix(dungeon["rift_affix"]) or {}).get("enemy", 1.0))
-    player = await build_player(ch)
+    player = await build_player({**ch, "_frontier_realm": (dungeon or {}).get("region")})
     # soul stacks: plain PvE fights only (settled in pve_settle). Tower, battlefield, Final Judgment and trials start at 0,
     # so the Bount Seal can never be spammed in modes that do not settle stacks.
     _plain = not (tower or war or trial or (dungeon and (dungeon.get("final_judgment") or dungeon.get("hog"))))
