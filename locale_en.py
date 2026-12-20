@@ -687,3 +687,20 @@ TEXT.update({
     "rdq_event_gone": "This event is no longer active.",
     "rdq_event_joined": "You joined the surprise duel event. Waiting for the second fighter.",
 })
+
+
+TEXT.update({
+    "bfd_menu": "Combat Discipline",
+    "bfd_title": "Bleach Combat Discipline",
+    "bfd_unlock": "Choose one combat school at level {level}.",
+    "bfd_current": "Current school: {name}",
+    "bfd_none": "Not selected",
+    "bfd_change_cost": "Changing your school after the first choice costs {cost} coins.",
+    "bfd_selected": "Combat school selected: {name}",
+    "bfd_paid": "\\nChange cost: {cost} coins.",
+    "bfd_locked": "This path unlocks at level {level}.",
+    "bfd_coins": "You need {cost} coins to change your path.",
+    "bfd_same": "That school is already selected.",
+    "bfd_wait": "Wait a moment and try again.",
+    "bfd_retry": "The selection failed; please try again.",
+})
