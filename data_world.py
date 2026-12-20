@@ -236,3 +236,43 @@ def soft_reset_rating(rating: float, mean: float, k: float) -> int:
 
 def season_pts_boss(share: float, killed: bool) -> int:
     return int(round(100 * share * (1.0 if killed else 0.4)))
+
+
+# ---- Infinite Fantasy live events: objectives, risk and reward multipliers ----
+EVENTS.update({
+    "royal_archive_breach": {
+        "icon": "📜", "pts": {"explore": 2, "pve_win": 1, "elite_win": 3, "dungeon_clear": 6, "key": 2},
+        "locs": ("royal_palace", "soul_king", "zero_division_hall"),
+        "mods": {"enemy": 1.18, "drop": 1.45, "xp": 1.20, "coin": 1.10},
+        "mod_locs": ("royal_palace", "soul_king", "zero_division_hall"), "core": 2.0,
+        "win": {"threat": -10.0, "stability": 12.0}, "lose": {"threat": 7.0, "stability": -8.0}},
+    "muken_breakout": {
+        "icon": "⛓️", "pts": {"pve_win": 2, "elite_win": 4, "boss_hit": 3, "dungeon_clear": 5, "key": 1},
+        "locs": ("muken", "jigoku"), "mods": {"enemy": 1.35, "drop": 1.50, "xp": 1.25, "coin": 1.0},
+        "mod_locs": ("muken", "jigoku"), "core": 2.0,
+        "win": {"threat": -12.0, "stability": 8.0}, "lose": {"threat": 10.0, "stability": -12.0}},
+    "primordial_hunt": {
+        "icon": "🜂", "pts": {"pve_win": 1, "elite_win": 5, "boss_hit": 3, "dungeon_clear": 4, "key": 1},
+        "locs": ("hueco_mundo", "forest_menos", "valley_screams", "las_noches"),
+        "mods": {"enemy": 1.32, "drop": 1.55, "xp": 1.18, "coin": 1.15},
+        "mod_locs": ("hueco_mundo", "forest_menos", "valley_screams", "las_noches"), "core": 2.0,
+        "win": {"threat": -14.0, "stability": 6.0}, "lose": {"threat": 11.0, "stability": -9.0}},
+    "quincy_reckoning": {
+        "icon": "✦", "pts": {"pve_win": 1, "elite_win": 3, "pvp_win": 3, "boss_hit": 3, "dungeon_clear": 4, "key": 2},
+        "locs": ("wandenreich", "silbern_palace", "sternritter_hall"),
+        "mods": {"enemy": 1.25, "drop": 1.40, "xp": 1.22, "coin": 1.15},
+        "mod_locs": ("wandenreich", "silbern_palace", "sternritter_hall"), "core": 1.8,
+        "win": {"threat": -10.0, "stability": 10.0}, "lose": {"threat": 8.0, "stability": -10.0}},
+    "garganta_collapse": {
+        "icon": "◈", "pts": {"explore": 2, "pve_win": 1, "elite_win": 3, "dungeon_clear": 7, "key": 2},
+        "locs": ("dangai", "garganta_tunnel", "precipice_world", "hueco_mundo"),
+        "mods": {"enemy": 1.28, "drop": 1.60, "xp": 1.30, "coin": 1.10},
+        "mod_locs": ("dangai", "garganta_tunnel", "precipice_world", "hueco_mundo"), "core": 2.2,
+        "win": {"threat": -16.0, "stability": 12.0}, "lose": {"threat": 12.0, "stability": -12.0}},
+    "soulking_resonance": {
+        "icon": "◇", "pts": {"explore": 2, "pve_win": 1, "elite_win": 3, "boss_hit": 4, "dungeon_clear": 6, "key": 2},
+        "locs": ("royal_palace", "soul_king", "zero_division_hall", "muken"),
+        "mods": {"enemy": 1.30, "drop": 1.50, "xp": 1.35, "coin": 1.20},
+        "mod_locs": ("royal_palace", "soul_king", "zero_division_hall", "muken"), "core": 2.5,
+        "win": {"threat": -12.0, "stability": 15.0}, "lose": {"threat": 9.0, "stability": -12.0}},
+})
