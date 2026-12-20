@@ -14,8 +14,8 @@ RESOURCE_BY_REALM = {
     "karakura": "spirit_wood", "hueco_mundo": "hollow_essence", "las_noches": "hollow_essence",
     "forest_menos": "hollow_essence", "fake_karakura": "hollow_essence",
     "wandenreich": "quincy_crystal", "silbern_palace": "quincy_crystal",
-    "royal_palace": "royal_fragment", "soul_king": "royal_fragment",
-    "zaraki_district": "spirit_wood", "sokyoku_hill": "reishi", "shinigami_academy": "reishi",
+    "royal_palace": "royal_fragment", "soul_king": "royal_fragment", "zero_division_hall": "royal_fragment",
+    "dangai": "reishi", "valley_screams": "hollow_essence",\n    "zaraki_district": "spirit_wood", "sokyoku_hill": "reishi", "shinigami_academy": "reishi",
     "inuzuri": "spirit_wood", "urahara_training": "reishi", "senzaikyu": "reishi",
     "maggot_nest": "reishi", "garganta_tunnel": "hollow_essence", "muken": "reishi",
     "kurosaki_clinic": "spirit_wood", "seireitei_gate": "reishi", "kuchiki_manor": "reishi",
@@ -48,6 +48,14 @@ BUILDINGS = {
     "archive": {"cost": 12000, "resource": "reishi", "amount": 8, "fa": "آرشیو", "en": "Archive"},
     "forge": {"cost": 18000, "resource": "hollow_essence", "amount": 6, "fa": "کارگاه", "en": "Forge"},
     "garden": {"cost": 15000, "resource": "spirit_wood", "amount": 10, "fa": "باغ روح", "en": "Spirit Garden"},
+}
+TRAITS = {
+    "duelist": {"fa": "شمشیرزن", "en": "Duelist", "bonus": "dmg", "value": 0.02,
+                "desc_fa": "۲٪ آسیب بیشتر", "desc_en": "+2% damage"},
+    "guardian": {"fa": "نگهبان", "en": "Guardian", "bonus": "def", "value": 0.02,
+                 "desc_fa": "۲٪ دفاع بیشتر", "desc_en": "+2% defense"},
+    "focus": {"fa": "تمرکز", "en": "Focus", "bonus": "crit", "value": 0.015,
+              "desc_fa": "۱.۵٪ شانس کریت بیشتر", "desc_en": "+1.5% critical chance"},
 }
 
 
@@ -138,6 +146,33 @@ async def hideout_upgrade(uid: int, building: str):
     await col("player_hideouts").update_one({"_id": int(uid)},
         {"$inc": {f"buildings.{building}": 1, "level": 1}, "$set": {"updated_at": int(time.time())}})
     return "ok", {"building": building, "level": level + 1, "cost": cost, "resource": resource, "amount": need}
+
+
+async def set_trait(uid: int, trait: str):
+    if trait not in TRAITS:
+        return "invalid", {}
+    ch = await get_char(uid)
+    if not ch:
+        return "noreg", {}
+    if int(ch.get("level", 1)) < 30:
+        return "locked", {"level": 30}
+    if ch.get("living_trait") == trait:
+        return "same", {}
+    left = await try_cooldown(f"living_trait:{int(uid)}", 3)
+    if left:
+        return "cooldown", {"seconds": left}
+    cost = 0 if not ch.get("living_trait") else 10000
+    if cost:
+        paid = await col("characters").update_one(
+            {"user_id": int(uid), "coins": {"$gte": cost}},
+            {"$inc": {"coins": -cost}},
+        )
+        if not paid.modified_count:
+            return "coins", {"cost": cost}
+    await col("characters").update_one(
+        {"user_id": int(uid)}, {"$set": {"living_trait": trait}}
+    )
+    return "ok", {"trait": trait, "cost": cost}
 
 
 async def archive(uid: int, limit: int = 10) -> list:
