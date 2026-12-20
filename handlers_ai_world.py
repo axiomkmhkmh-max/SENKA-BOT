@@ -1,5 +1,6 @@
 """Seven low-credit AI world features for SENKA."""
 import time
+import html
 from aiogram import Router
 from aiogram.filters import Command
 from aiogram.types import Message
@@ -11,6 +12,9 @@ import service_ai_world as aiw
 router=Router()
 
 def _t(lang,fa,en): return fa if lang=="fa" else en
+
+def _safe(doc,key,default=""):
+    return html.escape(str(doc.get(key,default) or default), quote=False)
 
 @action("aiw")
 async def ai_world_menu(ctx,arg):
@@ -30,19 +34,19 @@ async def ai_mission(ctx,arg):
     state=await aiw.progress(ctx.uid,"mission")
     goal=max(1,int(d.get("goal",1))); current=min(goal,int(state.get("progress",0)))
     status=_t(L,"تکمیل شد","Completed") if state.get("completed") else f"{current}/{goal}"
-    text=f"<b>{d.get('title_fa' if L=='fa' else 'title_en','Mission')}</b>\n{d.get('story_fa' if L=='fa' else 'story_en','')}\n\n{d.get('tip_fa' if L=='fa' else 'tip_en','')}\n{_t(L,'پیشرفت','Progress')}: <b>{status}</b>"
+    text=f"<b>{_safe(d,'title_fa' if L=='fa' else 'title_en','Mission')}</b>\n{_safe(d,'story_fa' if L=='fa' else 'story_en')}\n\n{_safe(d,'tip_fa' if L=='fa' else 'tip_en')}\n{_t(L,'پیشرفت','Progress')}: <b>{status}</b>"
     return Out(text,[nav(ctx,("aiw",""))])
 
 @action("aie")
 async def ai_event(ctx,arg):
     d=await aiw.world_event(); L=ctx.lang
-    return Out(f"<b>{d.get('title_fa' if L=='fa' else 'title_en','')}</b>\n{d.get('opening_fa' if L=='fa' else 'opening_en','')}\n\n{d.get('chapter_fa' if L=='fa' else 'chapter_en','')}",[nav(ctx,("aiw",""))])
+    return Out(f"<b>{_safe(d,'title_fa' if L=='fa' else 'title_en')}</b>\n{_safe(d,'opening_fa' if L=='fa' else 'opening_en')}\n\n{_safe(d,'chapter_fa' if L=='fa' else 'chapter_en')}",[nav(ctx,("aiw",""))])
 
 @action("aid")
 async def ai_dossier(ctx,arg):
     d=await aiw.dossier(ctx.uid,ctx.lang); L=ctx.lang
     if not d: return Out(ctx.t("not_registered"),[nav(ctx)])
-    return Out(f"<b>{d.get('headline_fa' if L=='fa' else 'headline_en','')}</b>\n{d.get('summary_fa' if L=='fa' else 'summary_en','')}\n\n{d.get('record_fa' if L=='fa' else 'record_en','')}",[nav(ctx,("aiw",""))])
+    return Out(f"<b>{_safe(d,'headline_fa' if L=='fa' else 'headline_en')}</b>\n{_safe(d,'summary_fa' if L=='fa' else 'summary_en')}\n\n{_safe(d,'record_fa' if L=='fa' else 'record_en')}",[nav(ctx,("aiw",""))])
 
 @action("aib")
 async def ai_bounty(ctx,arg):
@@ -50,7 +54,7 @@ async def ai_bounty(ctx,arg):
     state=await aiw.progress(ctx.uid,"bounty")
     goal=max(1,int(d.get("goal",1))); current=min(goal,int(state.get("progress",0)))
     status=_t(L,"تکمیل شد","Completed") if state.get("completed") else f"{current}/{goal}"
-    return Out(f"<b>{d.get('title_fa' if L=='fa' else 'title_en','')}</b>\n{d.get('brief_fa' if L=='fa' else 'brief_en','')}\n\n{_t(L,'پیشرفت','Progress')}: <b>{status}</b>\n{_t(L,'این قرارداد فعلاً روایی است و پاداش اقتصادی مستقل ندارد.','This contract is currently narrative-only and has no separate economy reward.')}",[nav(ctx,("aiw",""))])
+    return Out(f"<b>{d.get('title_fa' if L=='fa' else 'title_en','')}</b>\n{_safe(d,'brief_fa' if L=='fa' else 'brief_en')}\n\n{_t(L,'پیشرفت','Progress')}: <b>{status}</b>\n{_t(L,'این قرارداد فعلاً روایی است و پاداش اقتصادی مستقل ندارد.','This contract is currently narrative-only and has no separate economy reward.')}",[nav(ctx,("aiw",""))])
 
 @action("aic")
 async def ai_coach_prompt(ctx,arg):
@@ -60,13 +64,13 @@ async def ai_coach_prompt(ctx,arg):
 @action("aih")
 async def ai_chronicle(ctx,arg):
     d=await aiw.chronicle(); L=ctx.lang
-    return Out(f"<b>{d.get('title_fa' if L=='fa' else 'title_en','')}</b>\n{d.get('body_fa' if L=='fa' else 'body_en','')}",[nav(ctx,("aiw",""))])
+    return Out(f"<b>{d.get('title_fa' if L=='fa' else 'title_en','')}</b>\n{_safe(d,'body_fa' if L=='fa' else 'body_en')}",[nav(ctx,("aiw",""))])
 
 @action("aiz")
 async def ai_riddle(ctx,arg):
     d=await aiw.puzzle(); L=ctx.lang
     await col("inputs").update_one({"user_id":ctx.uid},{"$set":{"kind":"ai_riddle","at":time.time()}},upsert=True)
-    text=f"<b>{_t(L,'معمای روز','Daily Riddle')}</b>\n{d.get('question_fa' if L=='fa' else 'question_en','')}\n\n{_t(L,'پاسخت را در پیام بعدی بفرست.','Send your answer in the next message.')}"
+    text=f"<b>{_t(L,'معمای روز','Daily Riddle')}</b>\n{_safe(d,'question_fa' if L=='fa' else 'question_en')}\n\n{_t(L,'پاسخت را در پیام بعدی بفرست.','Send your answer in the next message.')}"
     return Out(text,[nav(ctx,("aiw",""))])
 
 @router.message(Command("aiworld"))
