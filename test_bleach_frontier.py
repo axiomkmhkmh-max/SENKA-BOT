@@ -18,7 +18,7 @@ def test_bleach_discipline_unlock_gate():
 
 from data_bleach_frontier import (
     frontier_combat_bonus, frontier_enemy_mult, frontier_forge_bonus,
-    frontier_market_discount, frontier_tier, realm_for_location, convergence_bonus,
+    frontier_market_discount, frontier_tier, realm_for_location, realm_for_dungeon, convergence_bonus,
 )
 
 
@@ -26,6 +26,10 @@ def test_bleach_realm_mastery_is_location_specific_and_bounded():
     ch = {"location": "seireitei", "frontier": {"soul_society": {"points": 280}, "hueco_mundo": {"points": 60}}}
     assert realm_for_location("seireitei") == "soul_society"
     assert realm_for_location("las_noches") == "hueco_mundo"
+    assert realm_for_dungeon("quincy_fort") == "wandenreich"
+    assert realm_for_dungeon("hueco_sands") == "hueco_mundo"
+    assert realm_for_dungeon("dangai_rift") == "dangai"
+    assert realm_for_dungeon("palace_trial") == "royal_palace"
     assert frontier_tier(ch, "soul_society") == 4
     assert frontier_tier(ch, "hueco_mundo") == 2
     assert frontier_combat_bonus(ch) == {"dmg": 0.06, "def": 0.04, "tier": 4, "realm": "soul_society"}
