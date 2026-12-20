@@ -117,32 +117,58 @@ def starter_choices(race: str, rng=random):
 
 
 async def finish_registration(uid: int, reg: dict):
-    """Create the character atomically enough: unique indexes guard duplicates."""
-    st = await game_settings()
-    race = RACES[reg["race"]]
-    stats = dict(race["stats"])
-    for k, v in (reg.get("stats") or {}).items():
-        if k in stats:
-            stats[k] += int(v)
-    name = reg["name"]
-    lvl = 1
-    kido = {"had": list(RACE_START_KIDO.get(reg["race"], START_KIDO)["had"]), "bak": list(RACE_START_KIDO.get(reg["race"], START_KIDO)["bak"])}
-    doc = {"uuid": str(uuid.uuid4()), "user_id": uid, "name": name, "name_key": name.casefold(), "gender": reg["gender"],
-           "race": reg["race"], "level": lvl, "xp": 0, "coins": int(st["start_coins"]), "points": 0, "stats": stats,
-           "location": race["home"], "weapon_id": reg["weapon"], "armor_id": None, "acc_id": None, "charm_id": None,
-           "energy": int(st["energy_max"]), "energy_ts": int(time.time()), "kido": kido, "rating": 1000,
-           "wins": 0, "losses": 0, "pvp_w": 0, "pvp_l": 0, "pity": {"rare": 0, "epic": 0, "legendary": 0},
-           "pets": [], "party": [], "guild_id": None, "created_at": int(time.time()), "daily_streak": 0, "last_daily": None,
-           "evo": 0, "relics": [], "cosmetics": {}, "armor_plus": {}, "buffs": {}, "seen_at": int(time.time()),
-           "skins_owned": [], "skin": None}
-    try:
-        await col("characters").insert_one(doc)
-    except DuplicateKeyError:
-        return None
-    await col("inventories").update_one({"user_id": uid}, {"$setOnInsert": {"user_id": uid, "items": {}, "capacity": BAG_START}}, upsert=True)
-    await col("player_quests").update_one({"user_id": uid}, {"$setOnInsert": {"user_id": uid, "total": {}, "daily": {"day": today(), "c": {}}, "weekly": {"week": week(), "c": {}}, "claimed": []}}, upsert=True)
+    """Idempotently finish onboarding; retries repair starter documents without duplicating a character."""
+    # A previous attempt may have inserted the character and then failed while creating
+    # its inventory/quests. Resume that attempt instead of treating the user's own
+    # unique user_id index as a duplicate name.
+    existing = await col("characters").find_one({"user_id": uid})
+    created = False
+    if existing:
+        doc = existing
+    else:
+        st = await game_settings()
+        race = RACES[reg["race"]]
+        stats = dict(race["stats"])
+        for k, v in (reg.get("stats") or {}).items():
+            if k in stats:
+                stats[k] += int(v)
+        name = reg["name"]
+        now = int(time.time())
+        kido = {"had": list(RACE_START_KIDO.get(reg["race"], START_KIDO)["had"]),
+                "bak": list(RACE_START_KIDO.get(reg["race"], START_KIDO)["bak"])}
+        doc = {"uuid": str(uuid.uuid4()), "user_id": uid, "name": name, "name_key": name.casefold(),
+               "gender": reg["gender"], "race": reg["race"], "level": 1, "xp": 0,
+               "coins": int(st["start_coins"]), "points": 0, "stats": stats, "location": race["home"],
+               "weapon_id": reg["weapon"], "armor_id": None, "acc_id": None, "charm_id": None,
+               "energy": int(st["energy_max"]), "energy_ts": now, "kido": kido, "rating": 1000,
+               "wins": 0, "losses": 0, "pvp_w": 0, "pvp_l": 0,
+               "pity": {"rare": 0, "epic": 0, "legendary": 0}, "pets": [], "party": [],
+               "guild_id": None, "created_at": now, "daily_streak": 0, "last_daily": None,
+               "evo": 0, "relics": [], "cosmetics": {}, "armor_plus": {}, "buffs": {},
+               "seen_at": now, "skins_owned": [], "skin": None}
+        try:
+            await col("characters").insert_one(doc)
+            created = True
+        except DuplicateKeyError:
+            # Distinguish a concurrent/retried registration for this user from a
+            # genuinely occupied character name.
+            doc = await col("characters").find_one({"user_id": uid})
+            if not doc:
+                return None
+
+    await col("inventories").update_one(
+        {"user_id": uid},
+        {"$setOnInsert": {"user_id": uid, "items": {}, "capacity": BAG_START}},
+        upsert=True)
+    await col("player_quests").update_one(
+        {"user_id": uid},
+        {"$setOnInsert": {"user_id": uid, "total": {},
+                          "daily": {"day": today(), "c": {}},
+                          "weekly": {"week": week(), "c": {}}, "claimed": []}},
+        upsert=True)
     await reg_clear(uid)
-    log_event("reg", uid, f"ثبت‌نام کرد: {name} — نژاد {race['name_fa']}", race=reg["race"])
+    if created:
+        log_event("reg", uid, f"ثبت‌نام کرد: {doc['name']} — نژاد {RACES[doc['race']]['name_fa']}", race=doc["race"])
     return doc
 
 
