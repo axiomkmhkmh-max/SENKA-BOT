@@ -666,3 +666,5 @@ TEXT.update({
     "criminal_role": "⚠️ Your role: outside the Gotei 13. Winning a ranked duel can place a funded bounty on you.",
     "bty_rules": "Automatic bounties are funded from the criminal player's own coins. The per-target cap is 5,000,000 coins. Only members of a Gotei squad can claim them.",
 })
+
+TEXT.update({"bty_e_protected": "Gotei 13 members are hunters and cannot carry a wanted bounty."})
