@@ -32,19 +32,19 @@ class LivingWorldStaticTests(unittest.TestCase):
             source = (root / path).read_text(encoding="utf-8")
             return {
                 key: value
-                for key, value in re.findall(r'"(living_[a-z_]+)"\\s*:\\s*"([^"]*)"', source)
+                for key, value in re.findall(r'"(living_[a-z_]+)"\s*:\s*"([^"]*)"', source)
             }
 
         fa = read("locale_fa.py")
         en = read("locale_en.py")
         self.assertEqual(set(fa), set(en))
         for key in fa:
-            fa_args = sorted(re.findall(r"\\{([a-zA-Z_][a-zA-Z0-9_]*)\\}", fa[key]))
-            en_args = sorted(re.findall(r"\\{([a-zA-Z_][a-zA-Z0-9_]*)\\}", en[key]))
+            fa_args = sorted(re.findall(r"\{([a-zA-Z_][a-zA-Z0-9_]*)\}", fa[key]))
+            en_args = sorted(re.findall(r"\{([a-zA-Z_][a-zA-Z0-9_]*)\}", en[key]))
             self.assertEqual(fa_args, en_args, key)
 
         handler = (root / "handlers_living_world.py").read_text(encoding="utf-8")
-        used = set(re.findall(r'ctx\\.t\\("(living_[a-z_]+)"', handler))
+        used = set(re.findall(r'ctx\.t\\("(living_[a-z_]+)"', handler))
         self.assertTrue(used.issubset(set(fa)), sorted(used - set(fa)))
 
 
