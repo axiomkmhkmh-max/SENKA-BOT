@@ -73,8 +73,8 @@ BAKUDO = {
     9:  {"bind": 0.5, "weaken": True, "shield": 0.6},                  # Geki: curse that numbs
     30: {"bind": 0.70, "shield": 0.8},                                 # Shitotsu Sansen: three bars of light
     37: {"bind": 0.40, "weaken": True, "shield": 0.7},                  # Tsuribōshi: a hanging net can catch the target
-    21: {"bind": 0.0, "fx": "daze", "turns": 2, "shield": 0.7},       # Sekienton: smoke obscures the target
-    26: {"bind": 0.0, "fx": "daze", "turns": 2, "shield": 0.8},       # Kyōkko: concealment disrupts aim
+    21: {"bind": 0.0, "push": 2, "shield": 0.7},                          # Sekienton: smoke creates room to retreat
+    26: {"bind": 0.0, "evade": 1, "shield": 0.8},                       # Kyōkko: concealment avoids the next physical blow
     39: {"bind": 0.0, "shield": 1.8},                                  # Enkōsen: a round shield
     58: {"bind": 0.0, "weaken": True, "shield": 0.8},                  # Kakushitsuijaku
     61: {"bind": 1.0, "shield": 1.0},                                  # Rikujōkōrō: six rods of light hold fast
@@ -109,7 +109,7 @@ def hado_params(n: int) -> dict:
 
 
 def bakudo_params(n: int) -> dict:
-    p = {"shield": 1.0, "bind": None, "turns": 1, "weaken": False, "fx": None, "fx_p": 1.0}
+    p = {"shield": 1.0, "bind": None, "turns": 1, "weaken": False, "fx": None, "fx_p": 1.0, "push": 0, "evade": 0}
     p.update(BAKUDO.get(int(n), {}))
     if p["bind"] is None:
         p["bind"] = min(0.6, 0.10 + 0.05 * int(n))
