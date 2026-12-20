@@ -6,6 +6,7 @@ type Realm = {
   name_en: string;
   points: number;
   tier: number;
+  gate: number;
   next: number | null;
   bonus_dmg: number;
   bonus_def: number;
@@ -51,7 +52,7 @@ export const FrontierView: React.FC<FrontierViewProps> = ({ data, fa, busy, onRu
 
       <div className="frontier-grid">
         {data.realms.map((realm) => {
-          const progress = realm.next ? Math.min(100, Math.round(realm.points / realm.next * 100)) : 100;
+          const progress = realm.next ? Math.min(100, Math.round((realm.points - realm.gate) / Math.max(1, realm.next - realm.gate) * 100)) : 100;
           return (
             <article className={realm.id === current.id ? 'frontier-realm active' : 'frontier-realm'} key={realm.id}>
               <div className="frontier-realm-top"><b>{title(realm)}</b><span>R{realm.tier}</span></div>
