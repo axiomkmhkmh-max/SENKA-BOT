@@ -127,12 +127,20 @@ class SpellEffects(unittest.TestCase):
         cast(pushed, "kd:58")
         self.assertEqual(pushed["dist"], 3)
 
-    def test_bakudo_smoke_and_iron_pillars_apply_control(self):
+    def test_sekienton_creates_distance_and_kyokko_evades(self):
         smoke = battle()
         smoke["a"]["kido"]["bak"] = [21]
+        smoke["dist"] = 1
         cast(smoke, "bk:21")
-        self.assertTrue(any(b.get("miss", 0) > 0 for b in E._bfl(smoke["b"])))
+        self.assertEqual(smoke["dist"], 3)
 
+        hidden = battle()
+        hidden["a"]["kido"]["bak"] = [26]
+        cast(hidden, "bk:26")
+        self.assertEqual(E._x(hidden["a"])["ev"]["n"], 1)
+        self.assertTrue(E._x(hidden["a"])["ev"]["all"])
+
+    def test_gochutekkan_applies_control(self):
         pillars = battle()
         pillars["a"]["kido"]["bak"] = [75]
         cast(pillars, "bk:75", seed=1)
