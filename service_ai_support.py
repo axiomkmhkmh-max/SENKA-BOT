@@ -45,12 +45,38 @@ async def _player_context(uid: int) -> str:
     return "Player character snapshot (may omit fields): " + str(safe)
 
 
+async def _game_context(question: str) -> str:
+    """Retrieve matching live catalog records so answers can cite actual game data."""
+    terms = {x.casefold() for x in question.split() if len(x) >= 3}
+    if not terms:
+        return "No matching catalog terms."
+    chunks = []
+    for collection in ("items_catalog", "weapons_catalog", "bosses", "quests"):
+        try:
+            rows = await col(collection).find({}, {"_id": 0}).limit(250).to_list(length=250)
+            ranked = []
+            for row in rows:
+                rendered = str(row)
+                folded = rendered.casefold()
+                score = sum(1 for term in terms if term in folded)
+                if score:
+                    ranked.append((score, rendered[:1100]))
+            ranked.sort(key=lambda x: x[0], reverse=True)
+            for score, rendered in ranked[:4]:
+                chunks.append(f"{collection}: {rendered}")
+        except Exception:
+            log.exception("Could not read %s for AI support context", collection)
+    return "\n".join(chunks)[:6500] if chunks else "No exact matching item, weapon, boss or quest record was found in the live catalogs."
+
+
 async def answer(uid: int, question: str) -> str:
     if not configured():
         return "سرویس پشتیبانی هوشمند هنوز تنظیم نشده است." if any("\u0600" <= x <= "\u06ff" for x in question) else "AI support is not configured yet."
     history_doc = await col("ai_support_sessions").find_one({"_id": uid}) or {}
     history = list(history_doc.get("messages", []))[-MAX_HISTORY:]
-    context = await _player_context(uid)
+    player_context = await _player_context(uid)
+    game_context = await _game_context(question)
+    context = player_context + "\n\nVerified catalog matches:\n" + game_context
     messages = [{"role": "system", "content": SYSTEM_PROMPT + "\n\n" + context}]
     messages.extend(history)
     messages.append({"role": "user", "content": question[:3000]})
