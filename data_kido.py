@@ -52,9 +52,9 @@ HADO = {
     31: {"burn": True},                                                # Shakkahō: the red cannon
     32: {"burn": True, "mult": 1.1},                                   # Ōkasen: a wave of flame
     33: {"mult": 1.15},                                                # Sōkatsui: blue fire
-    54: {"burn": True, "mult": 1.05},                                  # Haien: a cloud of ash
-    57: {"weaken": True, "stun": 0.25},                                # Daichi Tenyō: the earth turns
-    58: {"mult": 1.2},                                                 # Tenran: a storm of reiatsu
+    54: {"burn": True, "pierce": 0.2, "mult": 1.05},                   # Haien: burning ash eats through a defence
+    57: {"weaken": True, "fx": "root", "fx_turns": 2, "fx_p": 0.55},  # Daichi Tenyō: pins the target in place
+    58: {"mult": 1.2, "push": 2},                                      # Tenran: a broad wind blast creates distance
     63: {"stun": 0.35, "mult": 1.05},                                  # Raikōhō: thunder roar cannon
     73: {"mult": 1.3, "burn": True},                                   # Sōren Sōkatsui: twin blue fire
     78: {"pierce": 0.4, "mult": 1.1},                                  # Zangeki
@@ -72,7 +72,9 @@ BAKUDO = {
     8:  {"bind": 0.0, "shield": 1.2},                                  # Seki: repel
     9:  {"bind": 0.5, "weaken": True, "shield": 0.6},                  # Geki: curse that numbs
     30: {"bind": 0.70, "shield": 0.8},                                 # Shitotsu Sansen: three bars of light
-    37: {"bind": 0.0, "weaken": True, "shield": 0.7},                  # Tsuribōshi: hang the foe off balance
+    37: {"bind": 0.40, "weaken": True, "shield": 0.7},                  # Tsuribōshi: a hanging net can catch the target
+    21: {"bind": 0.0, "fx": "daze", "turns": 2, "shield": 0.7},       # Sekienton: smoke obscures the target
+    26: {"bind": 0.0, "fx": "daze", "turns": 2, "shield": 0.8},       # Kyōkko: concealment disrupts aim
     39: {"bind": 0.0, "shield": 1.8},                                  # Enkōsen: a round shield
     58: {"bind": 0.0, "weaken": True, "shield": 0.8},                  # Kakushitsuijaku
     61: {"bind": 1.0, "shield": 1.0},                                  # Rikujōkōrō: six rods of light hold fast
@@ -80,7 +82,9 @@ BAKUDO = {
     63: {"bind": 1.0, "turns": 2, "shield": 1.0},                      # Sajō Sabaku: the chain of the Soul King's net
     73: {"bind": 0.0, "shield": 2.0},                                  # Tozanshō: a mountain wall
     77: {"bind": 0.0, "weaken": True, "shield": 1.0},                  # Tenteikūra
+    75: {"bind": 0.90, "turns": 2, "shield": 1.0},                      # Gochūtekkan: five iron pillars pin the target
     81: {"bind": 0.0, "shield": 2.5},                                  # Danku: the splitting void wall
+    99: {"bind": 1.0, "turns": 2, "shield": 1.0},                      # Kin: the final restraint
 }
 
 
@@ -97,7 +101,7 @@ def card_min_level(n: int) -> int:
 
 
 def hado_params(n: int) -> dict:
-    p = {"mult": 1.0, "pierce": 0.0, "burn": False, "weaken": False, "stun": 0.0, "cost_k": 1.0}
+    p = {"mult": 1.0, "pierce": 0.0, "burn": False, "weaken": False, "stun": 0.0, "fx": None, "fx_turns": 1, "fx_p": 1.0, "push": 0, "cost_k": 1.0}
     if int(n) > HADO_TOP_FROM:  # 91-99 always out-hit Kurohitsugi (90, x1.6): x1.7 at 91 up to x1.94 at 99, unless the spell has its own entry
         p["mult"] = 1.7 + 0.03 * (int(n) - HADO_TOP_FROM - 1)
     p.update(HADO.get(int(n), {}))
@@ -105,7 +109,7 @@ def hado_params(n: int) -> dict:
 
 
 def bakudo_params(n: int) -> dict:
-    p = {"shield": 1.0, "bind": None, "turns": 1, "weaken": False}
+    p = {"shield": 1.0, "bind": None, "turns": 1, "weaken": False, "fx": None, "fx_p": 1.0}
     p.update(BAKUDO.get(int(n), {}))
     if p["bind"] is None:
         p["bind"] = min(0.6, 0.10 + 0.05 * int(n))
