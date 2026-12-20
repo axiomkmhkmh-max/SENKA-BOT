@@ -40,8 +40,19 @@ STYLE = ("Bleach anime and manga visual language, unmistakable Bleach-inspired S
 CAPTION_MAX = 1000  # Telegram's limit is 1024 characters after entity parsing
 
 
+def _accounts() -> list:
+    """Numbered/multi-account settings first, with legacy single-account compatibility."""
+    accounts = list(getattr(settings, "cf_accounts", None) or [])
+    if not accounts:
+        account_id = str(getattr(settings, "cf_account_id", "") or "").strip()
+        api_token = str(getattr(settings, "cf_api_token", "") or "").strip()
+        if account_id and api_token:
+            accounts = [{"account_id": account_id, "api_token": api_token}]
+    return accounts
+
+
 def enabled() -> bool:
-    return bool(settings.ai_images and getattr(settings, "cf_accounts", None))
+    return bool(settings.ai_images and _accounts())
 
 
 # ---- what each panel looks like ------------------------------------------------------------------------------------------
@@ -473,7 +484,7 @@ async def _generate(key: str, prompt: str, ph: str) -> Optional[Pic]:
         _trip(_next_utc_midnight() - time.time(), "daily cap reached")
         return None
 
-    accounts = list(getattr(settings, "cf_accounts", []) or [])
+    accounts = _accounts()
     if not accounts:
         return None
     now = time.time()
