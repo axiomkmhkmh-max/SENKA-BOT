@@ -41,7 +41,7 @@ CAPTION_MAX = 1000  # Telegram's limit is 1024 characters after entity parsing
 
 
 def enabled() -> bool:
-    return bool(settings.ai_images and settings.cf_account_id and settings.cf_api_token)
+    return bool(settings.ai_images and getattr(settings, "cf_accounts", None))
 
 
 # ---- what each panel looks like ------------------------------------------------------------------------------------------
@@ -424,18 +424,18 @@ class CFError(Exception):
         self.status, self.text = status, text
 
 
-async def _cf_generate(prompt: str) -> bytes:
+async def _cf_generate(prompt: str, account: dict) -> bytes:
     import aiohttp
     model = settings.cf_image_model
-    url = f"https://api.cloudflare.com/client/v4/accounts/{settings.cf_account_id}/ai/run/{model}"
+    url = f"https://api.cloudflare.com/client/v4/accounts/{account['account_id']}/ai/run/{model}"
     payload = {"prompt": f"{prompt}. {STYLE}"[:2000]}
     if "flux-1-schnell" in model:
         payload["steps"] = 4
     async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=50)) as s:
-        async with s.post(url, json=payload, headers={"Authorization": f"Bearer {settings.cf_api_token}"}) as r:
+        async with s.post(url, json=payload, headers={"Authorization": f"Bearer {account['api_token']}"}) as r:
             if r.status != 200:
                 raise CFError(r.status, (await r.text())[:300])
-            if (r.headers.get("content-type") or "").startswith("image/"):  # some models answer with raw bytes
+            if (r.headers.get("content-type") or "").startswith("image/"):
                 return await r.read()
             data = await r.json(content_type=None)
     img = (data.get("result") or {}).get("image") or data.get("image")
@@ -460,41 +460,67 @@ def _trip(seconds: float, why: str):
     log.warning("AI images paused for %s min: %s", int(seconds // 60), why)
 
 
+_account_cooldowns: dict = {}
+_account_cursor = 0
+
+
 async def _generate(key: str, prompt: str, ph: str) -> Optional[Pic]:
-    global _fail_streak
+    global _fail_streak, _account_cursor
     if time.time() < _off_until:
         return None
     meta = await col("ai_images_meta").find_one_and_update({"_id": "day:" + _day()}, {"$inc": {"n": 1}}, upsert=True, return_document=ReturnDocument.AFTER)
     if int((meta or {}).get("n", 1)) > int(settings.ai_img_daily_max):
         _trip(_next_utc_midnight() - time.time(), "daily cap reached")
         return None
-    async with _sem:
-        try:
-            raw = await _cf_generate(prompt)
-            jpg = await asyncio.to_thread(_shrink, raw)
-        except CFError as e:
-            low = e.text.lower()
-            if e.status in (401, 403):
-                _trip(6 * 3600, f"Cloudflare refused the token ({e})")
-            elif e.status == 429 or "neuron" in low or "quota" in low or "allocation" in low or "limit" in low:
-                _trip(max(900, _next_utc_midnight() - time.time()), f"Cloudflare quota ({e})")
-            else:
-                _fail_streak += 1
-                log.warning("AI image failed for %s: %s", key, e)
-                if _fail_streak >= 3:
-                    _trip(600, "3 failures in a row")
-            return None
-        except Exception:
-            _fail_streak += 1
-            log.exception("AI image crashed for %s", key)
-            if _fail_streak >= 3:
-                _trip(600, "3 failures in a row")
-            return None
-    _fail_streak = 0
-    pic = Pic(key, ph, None, jpg)
-    await col("ai_images").replace_one({"_id": key}, {"_id": key, "ph": ph, "prompt": prompt[:500], "data": jpg, "at": int(time.time())}, upsert=True)
-    return pic
 
+    accounts = list(getattr(settings, "cf_accounts", []) or [])
+    if not accounts:
+        return None
+    now = time.time()
+    available = [a for a in accounts if _account_cooldowns.get(a["account_id"], 0) <= now]
+    if not available:
+        retry_at = min(_account_cooldowns.get(a["account_id"], now + 60) for a in accounts)
+        _trip(max(60, retry_at - now), "all Cloudflare accounts are cooling down")
+        return None
+    offset = _account_cursor % len(available)
+    available = available[offset:] + available[:offset]
+    _account_cursor = (_account_cursor + 1) % len(available)
+
+    async with _sem:
+        last_error = None
+        for account in available:
+            try:
+                raw = await _cf_generate(prompt, account)
+                jpg = await asyncio.to_thread(_shrink, raw)
+                _fail_streak = 0
+                pic = Pic(key, ph, None, jpg)
+                await col("ai_images").replace_one(
+                    {"_id": key},
+                    {"_id": key, "ph": ph, "prompt": prompt[:500], "data": jpg, "at": int(time.time())},
+                    upsert=True,
+                )
+                return pic
+            except CFError as e:
+                last_error = e
+                low = e.text.lower()
+                if e.status in (401, 403):
+                    _account_cooldowns[account["account_id"]] = time.time() + 6 * 3600
+                    log.warning("Cloudflare auth rejected; skipping account %s", account["account_id"][:8])
+                elif e.status == 429 or any(word in low for word in ("neuron", "quota", "allocation", "limit")):
+                    _account_cooldowns[account["account_id"]] = _next_utc_midnight()
+                    log.warning("Cloudflare quota reached; trying next configured account")
+                else:
+                    _account_cooldowns[account["account_id"]] = time.time() + 300
+                    log.warning("Cloudflare image failed for account %s: %s", account["account_id"][:8], e)
+            except Exception:
+                _account_cooldowns[account["account_id"]] = time.time() + 300
+                _fail_streak += 1
+                log.exception("AI image crashed for account %s", account["account_id"][:8])
+
+        _fail_streak += 1
+        if _fail_streak >= 3:
+            _trip(600, f"all Cloudflare accounts failed ({last_error})")
+        return None
 
 async def ensure(key: str, prompt: str, wait: float = 0.0) -> Optional[Pic]:
     """The picture for `key`: from memory, from MongoDB, or generated now. wait>0 = give up (and let it finish in the
