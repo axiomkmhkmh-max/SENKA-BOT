@@ -14,7 +14,7 @@ RESOURCE_BY_REALM = {
     "karakura": "spirit_wood", "hueco_mundo": "hollow_essence", "las_noches": "hollow_essence",
     "forest_menos": "hollow_essence", "fake_karakura": "hollow_essence",
     "wandenreich": "quincy_crystal", "silbern_palace": "quincy_crystal",
-    "royal_palace": "royal_fragment", "soul_king": "royal_fragment", "zero_division_hall": "royal_fragment",
+    "royal_palace": "royal_fragment", "soul_king": "royal_fragment",
     "dangai": "reishi", "valley_screams": "hollow_essence",
     "zaraki_district": "spirit_wood", "sokyoku_hill": "reishi", "shinigami_academy": "reishi",
     "inuzuri": "spirit_wood", "urahara_training": "reishi", "senzaikyu": "reishi",
