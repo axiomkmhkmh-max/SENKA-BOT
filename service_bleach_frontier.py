@@ -81,9 +81,10 @@ async def frontier_state(uid: int) -> dict:
         points = frontier_points(ch, key)
         tier = frontier_tier(ch, key)
         gates = spec["thresholds"]
+        gate = gates[tier]
         nxt = gates[tier + 1] if tier + 1 < len(gates) else None
         rows.append({"id": key, "name_fa": spec["fa"], "name_en": spec["en"], "points": points,
-                     "tier": tier, "next": nxt, "bonus_dmg": tier * 1.5, "bonus_def": tier})
+                     "tier": tier, "gate": gate, "next": nxt, "bonus_dmg": tier * 1.5, "bonus_def": tier})
     current = next((x for x in rows if x["id"] == __import__("data_bleach_frontier").realm_for_location(ch.get("location"))), rows[0])
     return {"realms": rows, "current": current, "convergence": bool(ch.get("bleach_convergence")),
             "can_converge": int(ch.get("rawake", 0) or 0) >= 3 and int(ch.get("level", 1)) >= 190
