@@ -487,6 +487,7 @@ async def pve_start(uid: int, lang: str, scale: float = 1.0, dungeon: dict = Non
     gs = await game_settings()
     wm = await mods_for(ch["location"])
     rng = random.Random()
+    director = {}
     loc = LOCATIONS[ch["location"]]
     pick = rng.choice(loc["enemies"])
     sig_race = loc.get("race")
@@ -567,6 +568,11 @@ async def pve_start(uid: int, lang: str, scale: float = 1.0, dungeon: dict = Non
     scale *= frontier_enemy_mult(ch, (dungeon or {}).get("region") or ch.get("location"))
     if dungeon and dungeon.get("rift_affix"):
         scale *= float((rift_affix(dungeon["rift_affix"]) or {}).get("enemy", 1.0))
+    if not (tower or war or trial or (dungeon and (dungeon.get("final_judgment") or dungeon.get("hog")))):
+        from service_bleach_director import encounter_director
+        director = encounter_director(ch, location=(dungeon or {}).get("region") or ch.get("location"),
+                                      dungeon=dungeon, rift_affix=(dungeon or {}).get("rift_affix"))
+        scale *= float(director.get("enemy_mult", 1.0))
     player = await build_player({**ch, "_frontier_realm": (dungeon or {}).get("region")})
     # soul stacks: plain PvE fights only (settled in pve_settle). Tower, battlefield, Final Judgment and trials start at 0,
     # so the Bount Seal can never be spammed in modes that do not settle stacks.
@@ -610,6 +616,9 @@ async def pve_start(uid: int, lang: str, scale: float = 1.0, dungeon: dict = Non
             }.get(fj_stage, "The Final Judge")
     sig = enemy_sig(sig_race, pick)
     foe = make_enemy(lvl, scale, name, rng, sig=sig)
+    if director:
+        from service_bleach_director import apply_enemy_profile
+        apply_enemy_profile(foe, director)
     if dungeon and dungeon.get("elite") and not dungeon.get("final_judgment"):
         foe["cc"] = True  # elite enemies chain and break Guards (engine_combo)
         foe["name"] = "💀 " + foe["name"]
@@ -690,7 +699,7 @@ async def pve_start(uid: int, lang: str, scale: float = 1.0, dungeon: dict = Non
     E.run_ai(state, rng)
     doc = {"sid": uuid.uuid4().hex[:8], "user_id": uid, "mode": "pve", "state": state, "status": "active", "rev": 0,
            "created_at": int(time.time()), "expire_at": _exp(), "scale": scale, "elite": elite, "mini": mini, "lvl": lvl,
-           "dungeon": dungeon, "trial": trial, "loc": ch["location"], "lang": lang}
+           "dungeon": dungeon, "trial": trial, "loc": ch["location"], "lang": lang, "director": director}
     await col("battles").insert_one(doc)
     return doc
 
@@ -748,6 +757,8 @@ async def pve_settle(doc: dict):
     uid, st = doc["user_id"], doc["state"]
     gs = await game_settings()
     win = st["winner"] == "a"
+    from service_bleach_director import record_outcome
+    await record_outcome(uid, win)
     out = {"win": win, "xp": 0, "coins": 0, "drop": None, "levels": 0, "next": None, "dungeon_done": False}
     now = int(time.time())
     if (doc.get("dungeon") or {}).get("final_judgment"):
@@ -864,7 +875,7 @@ async def pve_settle(doc: dict):
             await inv_add(uid, rid, 1, force=True)
             out["extra_drops"] = [rid]
         if not d and random.random() < chance:  # dungeons drop no items any more: XP, coins and dungeon points (DP) instead
-            iid = await roll_drop(uid, source_mult=2.0 if doc["elite"] else 1.0)
+            iid = await roll_drop(uid, source_mult=(2.0 if doc["elite"] else 1.0) * float((doc.get("director") or {}).get("loot_mult", 1.0)))
             if await inv_add(uid, iid, 1):
                 out["drop"] = iid
             else:
@@ -884,7 +895,7 @@ async def pve_settle(doc: dict):
                 if d.get("rift_affix"):
                     from data_bleach_frontier import rift_affix
                     rift_drop = float((rift_affix(d["rift_affix"]) or {}).get("drop", 1.0))
-                iid = await roll_drop(uid, source_mult={"normal": 1.0, "hard": 1.2, "nightmare": 1.5, "abyss": 1.8, "legendary": 2.2}.get(diff, 1.0) * rift_drop, floor_idx=fl)
+                iid = await roll_drop(uid, source_mult={"normal": 1.0, "hard": 1.2, "nightmare": 1.5, "abyss": 1.8, "legendary": 2.2}.get(diff, 1.0) * rift_drop * float((doc.get("director") or {}).get("loot_mult", 1.0)), floor_idx=fl)
                 if await inv_add(uid, iid, 1):
                     out["drop"] = iid
                 else:
