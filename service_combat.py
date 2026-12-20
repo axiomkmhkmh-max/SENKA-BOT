@@ -1208,7 +1208,15 @@ async def pvp_settle(doc: dict):
     if note not in ("pair_cap", "new_account"):  # farming the same friend must not feed events, territory or season
         on_action_bg(w_uid, "pvp_win", cw["location"])
     if doc["ranked"] and note not in ("pair_cap", "new_account", "level_gap"):
-        res["bounty"] = await claim_bounty(w_uid, l_uid)
+        from service_hunters import is_gotei_hunter
+        if await is_gotei_hunter(w_uid):
+            from service_interact import bounty_total, record_criminal_win
+            if await bounty_total(l_uid) > 0:  # an already-wanted criminal's bounty rises after resisting a Gotei arrest
+                res["wanted_added"] = await record_criminal_win(l_uid, doc.get("sid", ""))
+            res["bounty"] = await claim_bounty(w_uid, l_uid)
+        else:
+            from service_interact import record_criminal_win
+            res["wanted_added"] = await record_criminal_win(w_uid, doc.get("sid", ""))
     base = {"mode": "pvp", "pair": pair, "rated": rated, "at": now}
     await col("battle_logs").insert_many([{**base, "user_id": w_uid, "opp": l_uid, "win": True},
                                           {**base, "user_id": l_uid, "opp": w_uid, "win": False}])
