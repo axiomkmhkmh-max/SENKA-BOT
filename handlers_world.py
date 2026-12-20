@@ -58,15 +58,13 @@ async def world_line(ctx, ch: dict) -> str:
     line = ctx.t("wrd_line", threat=fnum(ws.get("threat", 20), L), stab=fnum(ws.get("stability", 70), L),
                  rei=fnum((ws.get("reishi") or {}).get(ch["location"], 50), L))
     if ev:
-        line += "
-" + ctx.t("wrd_event_line", ev=ev_name(ctx, ev["kind"]), p=fnum(min(100, ev["progress"] * 100 // max(1, ev["goal"])), L),
+        line += "\n" + ctx.t("wrd_event_line", ev=ev_name(ctx, ev["kind"]), p=fnum(min(100, ev["progress"] * 100 // max(1, ev["goal"])), L),
                              m=fnum(_mins(ev["end_at"] - time.time()), L))
     try:  # Dec 1: the automatic race and the XP happy hour are always visible on the home panel
         from handlers_race import happy_line, race_line
         for extra in (await race_line(L), await happy_line(L)):
             if extra:
-                line += "
-" + extra
+                line += "\n" + extra
     except Exception:
         pass
     return line
@@ -88,9 +86,7 @@ async def world_hub(ctx, arg):
     ws, ev = await get_world(force=True)
     wm = await mods_for(ch["location"])
     b = await active_boss()
-    lines = [head(ctx, "ttl_wrd") + "<i>" + pick(ctx.lang, "epi_wrd") + "</i>
-
-",
+    lines = [head(ctx, "ttl_wrd") + "<i>" + pick(ctx.lang, "epi_wrd") + "</i>\n\n",
              ctx.t("wrd_vars", threat=fnum(ws.get("threat", 20), L), tbar=bar(ws.get("threat", 20), 100, 8),
                    stab=fnum(ws.get("stability", 70), L), sbar=bar(ws.get("stability", 70), 100, 8),
                    rei=fnum(wm["reishi"], L), rbar=bar(wm["reishi"], 100, 8), loc=loc_name(ch["location"], L)),
@@ -107,10 +103,8 @@ async def world_hub(ctx, arg):
     rows = [[(ctx.t("m_boss"), "bossinfo", ""), (ctx.t("m_evt"), "evt", "")],
             [(ctx.t("m_ter"), "ter", ""), (ctx.t("m_hre"), "hre", "")],
             [(ctx.t("m_bty"), "bty", ""), (ctx.t("m_ssn"), "ssn", "")],
-            [(ctx.t("m_chr"), "chr", "")],
-            [("جهان زنده و اکتشاف" if L == "fa" else "Living World & Exploration", "lwv", "")], nav(ctx)]
-    return Out("
-".join(lines), rows)
+            [(ctx.t("m_chr"), "chr", "")],\n            [("جهان زنده و اکتشاف" if L == "fa" else "Living World & Exploration", "lwv", "")], nav(ctx)]
+    return Out("\n".join(lines), rows)
 
 
 @action("chr")
@@ -133,8 +127,7 @@ async def event_text(ctx, ev) -> str:
         lines.append(ctx.t("evt_why_" + why))
     for i, (uid, pts) in enumerate(top):
         lines.append(f"{['🥇', '🥈', '🥉', '4.', '5.'][i]} {esc(nmap.get(str(uid), '?'))} — {fnum(pts, L)}")
-    return "
-".join(lines)
+    return "\n".join(lines)
 
 
 @action("evt")
@@ -150,16 +143,11 @@ async def event_panel(ctx, arg):
         keys = []  # this event takes no key offerings: show no key buttons that could only fail
     rows = [[(f"🗝️ {nm(i, L)} (+{KEY_PTS.get(ALL[i]['effect']['diff'], 1)})".replace("<", "").replace(">", ""), "evk", i)] for i in keys[:5]]
     used, kcap = await event_key_status(ctx.uid)
-    text = await event_text(ctx, ev) + "
-
-" + ctx.t("evt_keyhint") + "
-" + ctx.t("evt_keyquota", used=fnum(used, L), cap=fnum(kcap, L))
+    text = await event_text(ctx, ev) + "\n\n" + ctx.t("evt_keyhint") + "\n" + ctx.t("evt_keyquota", used=fnum(used, L), cap=fnum(kcap, L))
     from data_war import WARS
     if ev["kind"] in WARS:  # every event is a war: its battlefield is one tap away
         from handlers_war import war_line
-        text += "
-
-" + war_line(L, ev["kind"])
+        text += "\n\n" + war_line(L, ev["kind"])
         rows.insert(0, [(ctx.t("m_war"), "war", "")])
     return Out(text, rows + [nav(ctx, ("wrd", ""))])
 
@@ -182,9 +170,7 @@ async def territory_panel(ctx, arg):
     st = await game_settings()
     owner, top = await territory_board(ch["location"])
     owners = await territory_owners()
-    lines = [head(ctx, "ttl_ter") + "<i>" + pick(ctx.lang, "epi_ter") + "</i>
-
-", ctx.t("ter_body", loc=loc_name(ch["location"], L), buff=fnum(round(float(st["terr_buff_pct"]) * 100), L),
+    lines = [head(ctx, "ttl_ter") + "<i>" + pick(ctx.lang, "epi_ter") + "</i>\n\n", ctx.t("ter_body", loc=loc_name(ch["location"], L), buff=fnum(round(float(st["terr_buff_pct"]) * 100), L),
                                          tax=fnum(round(float(st["terr_tax_pct"]) * 100), L))]
     if owner and owner.get("owner"):
         lines.append(ctx.t("ter_owner", g=esc(owner["owner_fa" if L == "fa" else "owner_en"])))
@@ -215,8 +201,7 @@ async def territory_panel(ctx, arg):
     elif owner and owner.get("owner") and ch.get("guild_id") and ch.get("guild_role") in ("leader", "officer") and owner["owner"] != ch["guild_id"]:
         rows.append([("⚔️ آغاز محاصره" if L == "fa" else "⚔️ Start siege", "tws", "")])
     rows += [[(ctx.t("m_gld"), "gld", "")], nav(ctx, ("wrd", ""))]
-    return Out("
-".join(lines), rows)
+    return Out("\n".join(lines), rows)
 
 
 @action("tws")
@@ -256,9 +241,7 @@ async def here_panel(ctx, arg):
     total, others = await crowd(ch["location"], ctx.uid)
     from datetime import datetime, timezone
     traces = await col("traces").count_documents({"loc": ch["location"], "active": True, "expire_at": {"$gt": datetime.now(timezone.utc)}})
-    lines = [head(ctx, "ttl_hre") + "<i>" + pick(ctx.lang, "epi_hre") + "</i>
-
-", ctx.t("hre_body", loc=loc_name(ch["location"], L), n=fnum(total, L), tr=fnum(traces, L),
+    lines = [head(ctx, "ttl_hre") + "<i>" + pick(ctx.lang, "epi_hre") + "</i>\n\n", ctx.t("hre_body", loc=loc_name(ch["location"], L), n=fnum(total, L), tr=fnum(traces, L),
                                          cost=fnum(st["trace_cost"], L), en=fnum(st["aid_energy"], L))]
     rows = []
     for o in others:
@@ -268,8 +251,7 @@ async def here_panel(ctx, arg):
     rows = chunk(rows, 1)
     rows.append([(f"{MARK_ICON[m]} {fnum(st['trace_cost'], L)}🪙", "trc", m) for m in MARKS])
     rows.append(nav(ctx, ("wrd", "")))
-    return Out("
-".join(lines), rows)
+    return Out("\n".join(lines), rows)
 
 
 @action("aid")
@@ -311,9 +293,7 @@ async def bounty_panel(ctx, arg):
     L = ctx.lang
     st = await game_settings()
     board = await bounty_board(5)
-    lines = [head(ctx, "ttl_bty") + "<i>" + pick(ctx.lang, "epi_bty") + "</i>
-
-", ctx.t("bty_body", fee=fnum(round(float(st["bounty_fee"]) * 100), L), lvl=fnum(st["bounty_min_level"], L),
+    lines = [head(ctx, "ttl_bty") + "<i>" + pick(ctx.lang, "epi_bty") + "</i>\n\n", ctx.t("bty_body", fee=fnum(round(float(st["bounty_fee"]) * 100), L), lvl=fnum(st["bounty_min_level"], L),
                                          hrs=fnum(st["bounty_hours"], L))]
     if board:
         for i, b in enumerate(board):
@@ -331,8 +311,7 @@ async def bounty_panel(ctx, arg):
         lines.append(ctx.t("hunter_top"))
         for i, h in enumerate(leaders, 1):
             lines.append(f"{i}. {esc(h.get('name', '?'))} — {fnum(h.get('claims', 0), L)} · {fnum(h.get('earned', 0), L)} 🪙")
-    return Out("
-".join(lines), [[(ctx.t("b_bty_new"), "btn", "")],
+    return Out("\n".join(lines), [[(ctx.t("b_bty_new"), "btn", "")],
                                   [(ctx.t("hunter_leaderboard"), "bth", "")],
                                   [(ctx.t("hunter_contracts_button"), "hc", "")],
                                   nav(ctx, ("wrd", ""))])
@@ -342,16 +321,14 @@ async def bounty_panel(ctx, arg):
 async def bounty_hunter_board(ctx, arg):
     from service_hunters import top_hunters
     rows = await top_hunters(15)
-    lines = [head(ctx, "ttl_bty") + ctx.t("hunter_leaderboard") + "
-"]
+    lines = [head(ctx, "ttl_bty") + ctx.t("hunter_leaderboard") + "\n"]
     if not rows:
         lines.append(ctx.t("hunter_none"))
     for i, h in enumerate(rows, 1):
         rank = __import__("service_hunters").hunter_rank(h.get("claims", 0))
         title = rank["fa" if ctx.lang == "fa" else "en"]
         lines.append(f"{i}. <b>{esc(h.get('name', '?'))}</b> · {title} · {fnum(h.get('claims', 0), ctx.lang)} · {fnum(h.get('earned', 0), ctx.lang)} 🪙")
-    return Out("
-".join(lines), [
+    return Out("\n".join(lines), [
         [("📅 " + ("رتبه‌بندی هفتگی" if ctx.lang == "fa" else "Weekly ranking"), "btw", "")],
         nav(ctx, ("bty", ""))])
 
@@ -365,8 +342,7 @@ async def bounty_hunter_weekly(ctx, arg):
         lines.append(ctx.t("hunter_none"))
     for i, h in enumerate(rows, 1):
         lines.append(f"{i}. <b>{esc(h.get('name', '?'))}</b> · {fnum(h.get('claims', 0), ctx.lang)} · {fnum(h.get('earned', 0), ctx.lang)} 🪙")
-    return Out("
-".join(lines), [
+    return Out("\n".join(lines), [
         [("🏆 " + ("رتبه‌بندی کل" if ctx.lang == "fa" else "All-time ranking"), "bth", "")],
         nav(ctx, ("bty", ""))])
 
@@ -415,9 +391,7 @@ async def season_panel(ctx, arg):
     top = await season_top(s["id"], 10)
     pvp = await col("characters").find({}, {"name": 1, "rating": 1}).sort("rating", -1).limit(3).to_list(3)
     ch = await get_char(ctx.uid)
-    lines = [head(ctx, "ttl_ssn") + "<i>" + pick(ctx.lang, "epi_ssn") + "</i>
-
-", ctx.t("ssn_body", n=fnum(s["id"], L), d=fnum(max(0, (s["end"] - int(time.time())) // 86400), L),
+    lines = [head(ctx, "ttl_ssn") + "<i>" + pick(ctx.lang, "epi_ssn") + "</i>\n\n", ctx.t("ssn_body", n=fnum(s["id"], L), d=fnum(max(0, (s["end"] - int(time.time())) // 86400), L),
                                          pts=fnum(my_pts, L), rank=(fnum(rank, L) if rank else "—"), rating=fnum(ch["rating"], L),
                                          k=fnum(round(float(st["season_soft_reset"]) * 100), L)), ctx.t("ssn_top")]
     medals = ["🥇", "🥈", "🥉"] + [f"{i}." for i in range(4, 11)]
@@ -428,8 +402,7 @@ async def season_panel(ctx, arg):
     lines.append(ctx.t("ssn_pvp"))
     for i, r in enumerate(pvp):
         lines.append(f"{medals[i]} {esc(r['name'])} — {fnum(r['rating'], L)}")
-    return Out("
-".join(lines), [[(ctx.t("m_rnk"), "rnk", "")], nav(ctx, ("wrd", ""))])
+    return Out("\n".join(lines), [[(ctx.t("m_rnk"), "rnk", "")], nav(ctx, ("wrd", ""))])
 
 
 # ---- craft ---------------------------------------------------------------------------------------------------------------------------------------
@@ -458,17 +431,11 @@ async def craft_hub(ctx, arg):
             [((f"✅ همین الان می‌سازی ({fnum(len(ready), L)})" if L == "fa" else f"✅ Craftable now ({len(ready)})"), "crn", ""),
              (("📖 راهنمای مواد" if L == "fa" else "📖 Materials guide"), "crg", "")],
             [(ctx.t("m_eqp"), "eqp", ""), (ctx.t("b_forge"), "frg", "")], nav(ctx)]
-    tip = ("
-
-💡 " + (f"الان مواد {fnum(len(ready), L)} دستور را داری؛ دکمه‌ی «همین الان می‌سازی» را بزن." if ready else
+    tip = ("\n\n💡 " + (f"الان مواد {fnum(len(ready), L)} دستور را داری؛ دکمه‌ی «همین الان می‌سازی» را بزن." if ready else
                          "هنوز مواد هیچ دستوری را کامل نداری؛ «راهنمای مواد» را بخوان یا یک دستور را باز کن تا ببینی چه کم داری.")) if L == "fa" else \
-        ("
-
-💡 " + (f"You have the materials for {len(ready)} recipe(s); tap “Craftable now”." if ready else
+        ("\n\n💡 " + (f"You have the materials for {len(ready)} recipe(s); tap “Craftable now”." if ready else
                        "You cannot make anything yet; read the materials guide or open a recipe to see what you are missing."))
-    return Out(head(ctx, "ttl_crf") + "<i>" + pick(ctx.lang, "epi_crf") + "</i>
-
-" + ctx.t("crf_body") + tip, rows)
+    return Out(head(ctx, "ttl_crf") + "<i>" + pick(ctx.lang, "epi_crf") + "</i>\n\n" + ctx.t("crf_body") + tip, rows)
 
 
 def _recipe_lines(ctx, items: dict, recs: list) -> str:
@@ -477,10 +444,7 @@ def _recipe_lines(ctx, items: dict, recs: list) -> str:
     for r in recs:
         ok = craftinfo.is_ready(r, items, ALL)
         out.append(f"{'✅' if ok else '▫️'} <b>{nm(r['out'], ctx.lang)}</b> — {craftinfo.summary_line(r, ALL, ctx.lang)}")
-    return "
-
-" + "
-".join(out) if out else ""
+    return "\n\n" + "\n".join(out) if out else ""
 
 
 def _recipe_buttons(ctx, items: dict, recs: list):
@@ -524,8 +488,7 @@ async def craft_keys(ctx, arg):
             shown = sorted({0, pages - 1} | {i for i in range(page - 2, page + 3) if 0 <= i < pages})
         rows.append([((f"• {fnum(i + 1, ctx.lang)} •" if i == page else fnum(i + 1, ctx.lang)), "crk", str(i), False, "none")
                      for i in shown])
-    pg_line = f"
-📄 {'صفحه' if ctx.lang == 'fa' else 'Page'} {fnum(page + 1, ctx.lang)}/{fnum(pages, ctx.lang)}"
+    pg_line = f"\n📄 {'صفحه' if ctx.lang == 'fa' else 'Page'} {fnum(page + 1, ctx.lang)}/{fnum(pages, ctx.lang)}"
     return Out(head(ctx, "ttl_crf") + ctx.t("crf_key_body") + pg_line + _recipe_lines(ctx, inv["items"], page_recs), rows + [nav(ctx, ("crf", ""))])
 
 
@@ -544,20 +507,9 @@ async def craft_view(ctx, arg):
     extra = (craftinfo.spend_lines(r, items, ALL, L, nm) if ok else craftinfo.missing_lines(r, items, ALL, L))
     if blocked:
         extra = ["❗ " + ctx.t("crf_e_" + blocked[0], n=fnum(blocked[1], L))]
-    text = (head(ctx, "ttl_crf") + item_card(ctx, r["out"]) + "
-
-" + "
-".join(craftinfo.what_it_is(r, ALL, L, nm)) + "
-
-" + ctx.t("crf_needs") + "
-" +
-            "
-".join(craftinfo.material_lines(r, items, ALL, L, nm)) + f"
-🪙 {fnum(scaled_coins(r, st), L)}" +
-            ("
-
-" + "
-".join(extra) if extra else ""))
+    text = (head(ctx, "ttl_crf") + item_card(ctx, r["out"]) + "\n\n" + "\n".join(craftinfo.what_it_is(r, ALL, L, nm)) + "\n\n" + ctx.t("crf_needs") + "\n" +
+            "\n".join(craftinfo.material_lines(r, items, ALL, L, nm)) + f"\n🪙 {fnum(scaled_coins(r, st), L)}" +
+            ("\n\n" + "\n".join(extra) if extra else ""))
     if r["type"] == "potion":
         back = ("crp", "")
     else:  # Back returns to the key page this recipe is on
@@ -590,14 +542,12 @@ async def craft_now(ctx, arg):
             for r in near:
                 lines.append(f"• <b>{nm(r['out'], L)}</b> — " + "؛ ".join(x.replace("❗ ", "") for x in craftinfo.missing_lines(r, inv["items"], ALL, L)))
                 rows.append([(f"{nm(r['out'], L)}".replace("<", "").replace(">", "")[:40], "crw", r["id"])])
-    return Out("
-".join(lines), rows + [nav(ctx, ("crf", ""))])
+    return Out("\n".join(lines), rows + [nav(ctx, ("crf", ""))])
 
 
 @action("crg")
 async def craft_guide(ctx, arg):
-    return Out(head(ctx, "ttl_crf") + "
-".join(craftinfo.guide(ctx.lang)), [nav(ctx, ("crf", ""))])
+    return Out(head(ctx, "ttl_crf") + "\n".join(craftinfo.guide(ctx.lang)), [nav(ctx, ("crf", ""))])
 
 
 @action("crd")
@@ -624,10 +574,7 @@ async def temper_view(ctx, arg):
     r = temper_recipe(plus, ALL[aid])
     inv = await inv_get(ctx.uid)
     text = (head(ctx, "ttl_crf") + ctx.t("tmp_body", item=nm(aid, L), plus=fnum(plus, L), nxt=fnum(plus + 1, L), pct=fnum(round(float(st["temper_def_pct"]) * 100), L),
-                                         chance=fnum(r["chance"], L)) + "
-" + "
-".join(_req_lines(ctx, r["in"], inv["items"])) + f"
-🪙 {fnum(scaled_coins(r, st), L)}")
+                                         chance=fnum(r["chance"], L)) + "\n" + "\n".join(_req_lines(ctx, r["in"], inv["items"])) + f"\n🪙 {fnum(scaled_coins(r, st), L)}")
     return Out(text, [[(ctx.t("b_temper"), "crt", "")], nav(ctx, ("crf", ""))])
 
 
@@ -650,9 +597,7 @@ async def evolution_panel(ctx, arg):
     cur = RACES[ch["race"]]["evo"][evo_stage(ch)][0 if L == "fa" else 1]
     nxt = evo_next(ch)
     if not nxt:
-        return Out(head(ctx, "ttl_evo") + "<i>" + pick(ctx.lang, "epi_evo") + "</i>
-
-" + ctx.t("evo_max", cur=cur), [nav(ctx, ("crf", ""))])
+        return Out(head(ctx, "ttl_evo") + "<i>" + pick(ctx.lang, "epi_evo") + "</i>\n\n" + ctx.t("evo_max", cur=cur), [nav(ctx, ("crf", ""))])
     stage, gate, need, tier = nxt
     req = {"cat": "evolution", "n": need, "t": tier}
     have = _count_fit(req, inv["items"])
@@ -683,9 +628,7 @@ async def gear_hub(ctx, arg):
     rel = [nm(i, L) for i in (ch.get("relics") or [])] or ["—"]
     cos = (ch.get("cosmetics") or {})
     pets = ch.get("pets") or []
-    text = head(ctx, "ttl_eqp") + "<i>" + pick(ctx.lang, "epi_eqp") + "</i>
-
-" + ctx.t("eqp_body", relics=" · ".join(rel), slots=fnum(st["relic_slots"], L),
+    text = head(ctx, "ttl_eqp") + "<i>" + pick(ctx.lang, "epi_eqp") + "</i>\n\n" + ctx.t("eqp_body", relics=" · ".join(rel), slots=fnum(st["relic_slots"], L),
                                         cos=" ".join((ALL[cos[s]]["effect"]["icon"] if cos.get(s) else "▫️") for s in ("aura", "trail", "banner")),
                                         pet=pet_line(ctx, pets[0]) if pets else "—", bonus=bonus_line(ctx, bn))
     rows = [[(ctx.t("m_rlc"), "rlc", ""), (ctx.t("m_cos"), "cos", "")], [(ctx.t("m_pet"), "pet", "")], nav(ctx, ("crf", ""))]
@@ -722,9 +665,7 @@ async def relic_panel(ctx, arg):
         power = relic_level_mult(ch, rid)
         power_txt = (f"⭐ سطح {fnum(lvl, L)}/{fnum(RELIC_MAX_LVL, L)} · قدرت ×{_dec(round(power, 2), L)}" if L == "fa"
                      else f"⭐ Level {lvl}/{RELIC_MAX_LVL} · power ×{round(power, 2)}")
-        lines.append(f"{idx + 1}. {nm(rid, L)}
-   {effect_text(ctx, ALL[rid])}
-   {power_txt}")
+        lines.append(f"{idx + 1}. {nm(rid, L)}\n   {effect_text(ctx, ALL[rid])}\n   {power_txt}")
         rows.append([(f"⬇️ {nm(rid, L)}".replace("<", "").replace(">", ""), "rlr", str(idx))])
         if lvl < RELIC_MAX_LVL:  # coin upgrade, like forging gear: no duplicate idol needed
             rows[-1].append((f"🔨 {fnum(relic_upgrade_cost(rid, lvl), L)} 🪙", "rlu", rid))
@@ -734,8 +675,7 @@ async def relic_panel(ctx, arg):
     btns = [(f"⬆️ {nm(i, L)}{' ×' + fnum(inv['items'][i], L) if inv['items'][i] > 1 else ''}".replace("<", "").replace(">", ""), "rla", i)
             for i in bag[:60]]
     rows += [btns[k:k + 2] for k in range(0, len(btns), 2)]
-    return Out("
-".join(lines), rows + [nav(ctx, ("eqp", ""))])
+    return Out("\n".join(lines), rows + [nav(ctx, ("eqp", ""))])
 
 
 @action("rla")
@@ -792,8 +732,7 @@ async def cosmetic_panel(ctx, arg):
     bag.sort(key=lambda i: -RARITIES.index(ALL[i]["rarity"]))
     for i in bag[:6]:
         rows.append([(f"{ALL[i]['effect']['icon']} {nm(i, L)}".replace("<", "").replace(">", ""), "cow", i)])
-    return Out("
-".join(lines), rows + [nav(ctx, ("eqp", ""))])
+    return Out("\n".join(lines), rows + [nav(ctx, ("eqp", ""))])
 
 
 @action("cow")
@@ -834,8 +773,7 @@ async def pet_panel(ctx, arg):
         n = fnum(max(0, int(inc.get("left", 0))), L)
         lines.append(f"🥚 یک تخم در انکوباتور است؛ {n} اکتشاف دیگه تا بیرون اومدنش." if L == "fa"
                      else f"🥚 An egg is incubating; {n} more explores until it hatches.")
-    return Out("
-".join(lines), rows + [nav(ctx, ("eqp", ""))])
+    return Out("\n".join(lines), rows + [nav(ctx, ("eqp", ""))])
 
 
 @action("pdel")
@@ -905,11 +843,9 @@ async def _send_groups(bot, text_fn, kb=None, limit: int = 300, want_ids: bool =
 
 def _herald_text(L, minutes: int) -> str:
     if L == "fa":
-        return (f"⏳ <b>ندای هالو</b>
-تا حدود {minutes} دقیقه‌ی دیگر یک باس جهانی از شکاف‌های سوول سوسایتی بیرون می‌زند. "
+        return (f"⏳ <b>ندای هالو</b>\nتا حدود {minutes} دقیقه‌ی دیگر یک باس جهانی از شکاف‌های سوول سوسایتی بیرون می‌زند. "
                 "گروه‌ها آماده باشند — هر کس زودتر ضربه بزند، سهم بیشتری می‌برد.")
-    return (f"⏳ <b>Hollow Herald</b>
-In about {minutes} minute(s) a world boss tears open the rift of Soul Society. "
+    return (f"⏳ <b>Hollow Herald</b>\nIn about {minutes} minute(s) a world boss tears open the rift of Soul Society. "
             "Every group, get ready — the earlier you strike, the bigger your share.")
 
 
@@ -985,9 +921,7 @@ async def announce_event_start(bot, ev):
     from i18n import t
     from handlers_war import war_line
     await _send_groups(bot, lambda L: t(L, "ev_announce", ev=ev_name(L, ev["kind"]), desc=t(L, "ev_" + ev["kind"] + "_desc"), goal=fnum(ev["goal"], L),
-                                        m=fnum(_mins(ev["end_at"] - time.time()), L)) + ("
-
-" + war_line(L, ev["kind"]) if war_line(L, ev["kind"]) else ""),
+                                        m=fnum(_mins(ev["end_at"] - time.time()), L)) + ("\n\n" + war_line(L, ev["kind"]) if war_line(L, ev["kind"]) else ""),
                        art_code="war" if ev["kind"] in ("siege","wandenreich","winter_war","shinigami_drill") else "evt")
 
 
@@ -1003,9 +937,7 @@ async def announce_event_end(bot, summary):
         txt = t(L, "ev_end_ok" if ok else "ev_end_fail", ev=ev_name(L, ev["kind"]), n=fnum(summary["n"], L), top=top or "—")
         if war:
             from handlers_war import war_end_line
-            txt += "
-
-" + war_end_line(L, war)
+            txt += "\n\n" + war_end_line(L, war)
         return txt
     await _send_groups(bot, fn, art_code="war" if war else "evt")
     if war:  # each fighter of the battlefield gets their share in private
@@ -1020,10 +952,8 @@ async def announce_event_end(bot, summary):
     for r in summary["rows"][:400]:
         try:
             tl = await _user_lang(r["uid"])
-            await bot.send_message(r["uid"], t(tl, "ev_dm", xp=fnum(r["xp"], tl), coins=fnum(r["coins"], tl)) + (("
-🎁 " + nm(r["prize"], tl)) if r["prize"] else "")
-                                   + (("
-🔮 " + ("یک هسته‌ی روح هم گرفتی!" if tl == "fa" else "You also found a Soul Core!")) if r.get("core") else "")
+            await bot.send_message(r["uid"], t(tl, "ev_dm", xp=fnum(r["xp"], tl), coins=fnum(r["coins"], tl)) + (("\n🎁 " + nm(r["prize"], tl)) if r["prize"] else "")
+                                   + (("\n🔮 " + ("یک هسته‌ی روح هم گرفتی!" if tl == "fa" else "You also found a Soul Core!")) if r.get("core") else "")
                                    + _event_skin_line(tl, r.get("skin")))
         except Exception:
             pass
@@ -1038,8 +968,7 @@ def _event_skin_line(tl: str, sid) -> str:
     sk = skin_by_id(sid)
     if not sk:
         return ""
-    return "
-🎭 " + (f"اسکین {sk['icon']} {sk['fa']}" if tl == "fa" else f"Skin {sk['icon']} {sk['en']}")
+    return "\n🎭 " + (f"اسکین {sk['icon']} {sk['fa']}" if tl == "fa" else f"Skin {sk['icon']} {sk['en']}")
 
 
 async def announce_territory_sieges(bot, sieges):
@@ -1059,8 +988,7 @@ async def announce_territory_sieges(bot, sieges):
         await _send_groups(
             bot,
             lambda L, nf=name_fa, ne=name_en, sf=status_fa, se=status_en, loc=siege["loc"], sc=siege["score"]:
-                (f"⚔️ <b>{esc(nf if L == 'fa' else ne)}</b> {sf if L == 'fa' else se}
-"
+                (f"⚔️ <b>{esc(nf if L == 'fa' else ne)}</b> {sf if L == 'fa' else se}\n"
                  f"{loc_name(loc, L)} · {sc['attack']} — {sc['defend']}"),
             art_code="ter")
 
@@ -1088,31 +1016,11 @@ async def announce_season(bot, summary):
 
 # --- NEW BLEACH VIRAL SYSTEM: Quincy invasion messages ---
 _QT = {
-    "open": ("🩸 <b>یوهاباخ و ارتش کوئینسی به جامعه ارواح حمله کردند!</b>
-❤️ {bar} {hp}/{mx}
-⏳ {mins} دقیقه وقت دارید؛ دکمه‌ی «⚔️ حمله» را بزنید یا «حمله» را ریپلای کنید!
-⚠️ اگر شکست بخورند، بانکای این گروه {lock} دقیقه دزدیده می‌شود.",
-             "🩸 <b>Yhwach and the Quincy army invade Soul Society!</b>
-❤️ {bar} {hp}/{mx}
-⏳ {mins} minutes — tap “⚔️ Strike” or reply “strike”!
-⚠️ If they win, this group's Bankai is stolen for {lock} minutes."),
-    "live": ("🩸 <b>ارتش کوئینسی</b>
-❤️ {bar} {hp}/{mx}
-⚔️ مبارزان: {n}
-دکمه‌ی «⚔️ حمله» را بزنید یا «حمله» را ریپلای کنید!", "🩸 <b>Quincy Army</b>
-❤️ {bar} {hp}/{mx}
-⚔️ Fighters: {n}
-Tap “⚔️ Strike” or reply “strike”!"),
-    "lost": ("💀 <b>ارتش کوئینسی پیروز شد!</b>
-🔒 بانکای این گروه تا {lock} دقیقه دزدیده شده است.", "💀 <b>The Quincy army prevailed!</b>
-🔒 This group's Bankai is stolen for {lock} minutes."),
-    "won": ("🏆 <b>ارتش کوئینسی عقب نشست!</b>
-برترین‌ها:
-{top}
-🎁 پاداش برای {paid} نفر{drop}", "🏆 <b>The Quincy army is repelled!</b>
-Top damage:
-{top}
-🎁 Rewards paid to {paid}{drop}"),
+    "open": ("🩸 <b>یوهاباخ و ارتش کوئینسی به جامعه ارواح حمله کردند!</b>\n❤️ {bar} {hp}/{mx}\n⏳ {mins} دقیقه وقت دارید؛ دکمه‌ی «⚔️ حمله» را بزنید یا «حمله» را ریپلای کنید!\n⚠️ اگر شکست بخورند، بانکای این گروه {lock} دقیقه دزدیده می‌شود.",
+             "🩸 <b>Yhwach and the Quincy army invade Soul Society!</b>\n❤️ {bar} {hp}/{mx}\n⏳ {mins} minutes — tap “⚔️ Strike” or reply “strike”!\n⚠️ If they win, this group's Bankai is stolen for {lock} minutes."),
+    "live": ("🩸 <b>ارتش کوئینسی</b>\n❤️ {bar} {hp}/{mx}\n⚔️ مبارزان: {n}\nدکمه‌ی «⚔️ حمله» را بزنید یا «حمله» را ریپلای کنید!", "🩸 <b>Quincy Army</b>\n❤️ {bar} {hp}/{mx}\n⚔️ Fighters: {n}\nTap “⚔️ Strike” or reply “strike”!"),
+    "lost": ("💀 <b>ارتش کوئینسی پیروز شد!</b>\n🔒 بانکای این گروه تا {lock} دقیقه دزدیده شده است.", "💀 <b>The Quincy army prevailed!</b>\n🔒 This group's Bankai is stolen for {lock} minutes."),
+    "won": ("🏆 <b>ارتش کوئینسی عقب نشست!</b>\nبرترین‌ها:\n{top}\n🎁 پاداش برای {paid} نفر{drop}", "🏆 <b>The Quincy army is repelled!</b>\nTop damage:\n{top}\n🎁 Rewards paid to {paid}{drop}"),
 }
 
 
