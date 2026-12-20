@@ -35,6 +35,7 @@ CMD_EN = [
     ('inner', 'Inner World'),
     ('artifact', 'Your Soul Artifact'),
     ('duel', 'Ranked duel (reply to a player)'),
+    ('duelrandom', 'Join a random ranked duel in this group'),
     ('friendly', 'Friendly duel'),
     ('settings', 'Language & settings'),
     ('upgrade', 'Spend stat points'),
@@ -112,6 +113,7 @@ CMD_FA = [
     ('inner', 'دنیای درون'),
     ('artifact', 'آرتیفکت من'),
     ('duel', 'دوئل رنکد (ریپلای)'),
+    ('duelrandom', 'ورود به صف دوئل تصادفی'),
     ('friendly', 'دوئل دوستانه'),
     ('settings', 'زبان و تنظیمات'),
     ('upgrade', 'ارتقای استت\u200cها'),
@@ -239,4 +241,4 @@ ADMIN_CMDS_FA = [
     ('rmadmin', 'مالک: حذف ادمین'),
 ]
 
-GROUP_CMDS = ("duel", "friendly", "boss", "help", "event", "race", "chronicle")
+GROUP_CMDS = ("duel", "friendly", "duelrandom", "boss", "help", "event", "race", "chronicle")
