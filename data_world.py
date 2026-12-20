@@ -276,3 +276,6 @@ EVENTS.update({
         "mod_locs": ("royal_palace", "soul_king", "zero_division_hall", "muken"), "core": 2.5,
         "win": {"threat": -12.0, "stability": 15.0}, "lose": {"threat": 9.0, "stability": -12.0}},
 })
+
+# Keep random event selection in sync with every appended event pack.
+EVENT_KINDS = list(EVENTS)
