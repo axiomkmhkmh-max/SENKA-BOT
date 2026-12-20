@@ -1,0 +1,79 @@
+"""Seven low-credit AI world features for SENKA."""
+import time
+from aiogram import Router
+from aiogram.filters import Command
+from aiogram.types import Message
+from database import col
+from service_player import user_lang
+from ui import Out, action, nav
+import service_ai_world as aiw
+
+router=Router()
+
+def _t(lang,fa,en): return fa if lang=="fa" else en
+
+@action("aiw")
+async def ai_world_menu(ctx,arg):
+    L=ctx.lang
+    text=_t(L,"<b>SENKA AI World Engine</b>\nهفت سامانه‌ی هوشمند جهان در دسترس‌اند. محتوا تا زمان انقضا ذخیره می‌شود و برای بازدید دوباره اعتبار مصرف نمی‌کند.",
+              "<b>SENKA AI World Engine</b>\nSeven intelligent world systems. Generated content is cached until expiry, so revisiting does not spend credits.")
+    rows=[
+      [(_t(L,"مأموریت هوشمند","AI Mission"),"aim",""),(_t(L,"رویداد جهان","World Event"),"aie","")],
+      [(_t(L,"پرونده شخصیت","Character Dossier"),"aid",""),(_t(L,"قرارداد جایزه","Bounty Contract"),"aib","")],
+      [(_t(L,"مربی هوشمند","AI Coach"),"aic",""),(_t(L,"تاریخ‌نگار جهان","World Chronicle"),"aih","")],
+      [(_t(L,"معمای روز","Daily Riddle"),"aiz","")],nav(ctx)]
+    return Out(text,rows)
+
+@action("aim")
+async def ai_mission(ctx,arg):
+    d=await aiw.mission(ctx.uid,ctx.lang); L=ctx.lang
+    text=f"<b>{d.get('title_fa' if L=='fa' else 'title_en','Mission')}</b>\n{d.get('story_fa' if L=='fa' else 'story_en','')}\n\n{d.get('tip_fa' if L=='fa' else 'tip_en','')}\n{_t(L,'هدف ثبت‌شده','Recorded objective')}: <code>{d.get('objective','explore')}</code> ×{int(d.get('goal',1))}"
+    return Out(text,[nav(ctx,("aiw",""))])
+
+@action("aie")
+async def ai_event(ctx,arg):
+    d=await aiw.world_event(); L=ctx.lang
+    return Out(f"<b>{d.get('title_fa' if L=='fa' else 'title_en','')}</b>\n{d.get('opening_fa' if L=='fa' else 'opening_en','')}\n\n{d.get('chapter_fa' if L=='fa' else 'chapter_en','')}",[nav(ctx,("aiw",""))])
+
+@action("aid")
+async def ai_dossier(ctx,arg):
+    d=await aiw.dossier(ctx.uid,ctx.lang); L=ctx.lang
+    if not d: return Out(ctx.t("not_registered"),[nav(ctx)])
+    return Out(f"<b>{d.get('headline_fa' if L=='fa' else 'headline_en','')}</b>\n{d.get('summary_fa' if L=='fa' else 'summary_en','')}\n\n{d.get('record_fa' if L=='fa' else 'record_en','')}",[nav(ctx,("aiw",""))])
+
+@action("aib")
+async def ai_bounty(ctx,arg):
+    d=await aiw.bounty(ctx.uid,ctx.lang); L=ctx.lang
+    return Out(f"<b>{d.get('title_fa' if L=='fa' else 'title_en','')}</b>\n{d.get('brief_fa' if L=='fa' else 'brief_en','')}\n\n{_t(L,'هدف پیشنهادی','Suggested objective')}: <code>{d.get('objective','pve_win')}</code> ×{int(d.get('goal',1))}\n\n{_t(L,'این قرارداد روایی است؛ پاداشی خارج از سیستم رسمی بازی ایجاد نمی‌کند.','This is a narrative contract; it does not create rewards outside the game economy.')}",[nav(ctx,("aiw",""))])
+
+@action("aic")
+async def ai_coach_prompt(ctx,arg):
+    await col("inputs").update_one({"user_id":ctx.uid},{"$set":{"kind":"ai_coach","at":time.time()}},upsert=True)
+    return Out(_t(ctx.lang,"سؤالت درباره مسیر پیشرفت شخصیتت رو بفرست. پاسخ‌های تکراری تا یک روز ذخیره می‌شن.","Send a question about your character progression. Repeated questions are cached for one day."),[nav(ctx,("aiw",""))])
+
+@action("aih")
+async def ai_chronicle(ctx,arg):
+    d=await aiw.chronicle(); L=ctx.lang
+    return Out(f"<b>{d.get('title_fa' if L=='fa' else 'title_en','')}</b>\n{d.get('body_fa' if L=='fa' else 'body_en','')}",[nav(ctx,("aiw",""))])
+
+@action("aiz")
+async def ai_riddle(ctx,arg):
+    d=await aiw.puzzle(); L=ctx.lang
+    text=f"<b>{_t(L,'معمای روز','Daily Riddle')}</b>\n{d.get('question_fa' if L=='fa' else 'question_en','')}\n\n{_t(L,'پاسخ','Answer')}: ||{d.get('answer_fa' if L=='fa' else 'answer_en','')}||\n{d.get('explain_fa' if L=='fa' else 'explain_en','')}"
+    return Out(text,[nav(ctx,("aiw",""))])
+
+@router.message(Command("aiworld"))
+async def aiworld_command(message:Message):
+    if not message.from_user: return
+    lang=await user_lang(message.from_user.id) or "fa"
+    await message.answer(_t(lang,"برای باز کردن سامانه‌های هوشمند، پنل اصلی SENKA را باز کن و بخش AI World را انتخاب کن.","Open the SENKA home panel and choose AI World to access the intelligent world systems."))
+
+@router.message(lambda m: bool(m.from_user and m.chat.type=="private" and m.text and not m.text.startswith("/")))
+async def ai_coach_message(message:Message):
+    if not message.from_user: return
+    pending=await col("inputs").find_one({"user_id":message.from_user.id,"kind":"ai_coach"})
+    if not pending: return
+    await col("inputs").delete_one({"user_id":message.from_user.id,"kind":"ai_coach"})
+    lang=await user_lang(message.from_user.id) or "fa"
+    answer,spent=await aiw.coach(message.from_user.id,message.text[:1000],lang)
+    await message.answer(answer)
