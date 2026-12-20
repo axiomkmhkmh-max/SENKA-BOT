@@ -3,10 +3,11 @@ import time
 import html
 from aiogram import Router
 from aiogram.filters import Command
-from aiogram.types import Message
+from aiogram.types import Message, InlineKeyboardButton, InlineKeyboardMarkup
 from database import col
 from service_player import user_lang
 from ui import Out, action, nav
+from security import make_cb
 import service_ai_world as aiw
 
 router=Router()
@@ -81,7 +82,9 @@ async def ai_riddle(ctx,arg):
 async def aiworld_command(message:Message):
     if not message.from_user: return
     lang=await user_lang(message.from_user.id) or "fa"
-    await message.answer(_t(lang,"برای باز کردن سامانه‌های هوشمند، پنل اصلی SENKA را باز کن و بخش AI World را انتخاب کن.","Open the SENKA home panel and choose AI World to access the intelligent world systems."))
+    label=_t(lang,"باز کردن جهان هوشمند","Open AI World")
+    kb=InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text=label,callback_data=make_cb("aiw","",message.from_user.id))]])
+    await message.answer(_t(lang,"هفت سامانه‌ی هوشمند SENKA","Seven SENKA AI world systems"),reply_markup=kb)
 
 @router.message(lambda m: bool(m.from_user and m.chat.type=="private" and m.text and not m.text.startswith("/")))
 async def ai_coach_message(message:Message):
