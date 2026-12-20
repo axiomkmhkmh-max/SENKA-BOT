@@ -695,3 +695,27 @@ TEXT.update({
     "bfd_wait": "کمی صبر کن و دوباره تلاش کن.",
     "bfd_retry": "انتخاب انجام نشد؛ دوباره تلاش کن.",
 })
+
+TEXT.update({
+    "bfr_menu": "قلمروها و شکاف‌های بلیچ",
+    "bfr_title": "پیشروی در قلمروهای بلیچ",
+    "bfr_current": "قلمرو فعلی: {name}",
+    "bfr_current_rank": "رتبه تسلط: {rank} · امتیاز اکتشاف: {points}",
+    "bfr_current_bonus": "پاداش قلمرو: +{dmg}% آسیب · +{defense}% دفاع",
+    "bfr_rank_points": "رتبه {rank} · {points} امتیاز",
+    "bfr_next": "رتبه بعدی: {points}",
+    "bfr_max": "تسلط کامل",
+    "bfr_rift_info": "روزانه ۲ شکاف تصادفی؛ هر شکاف یک اثر ویژه دارد و در تمام مراحل باقی می‌ماند.",
+    "bfr_rift_button": "ورود به شکاف گارگانتا",
+    "bfr_rift_started": "شکاف باز شد: {dungeon} · اثر شکاف: {affix}",
+    "bfr_rift_daily": "سهمیه‌ی روزانه‌ی شکاف‌ها تمام شده است.",
+    "bfr_rift_locked": "برای ورود به شکاف، ابتدا باید یک دانجن متناسب با سطح تو در دسترس باشد.",
+    "bfr_rift_failed": "باز کردن شکاف ممکن نشد؛ دوباره تلاش کن.",
+    "bfr_convergence_button": "همگرایی نهایی ریهاتسو",
+    "bfr_convergence_ready": "شرایط همگرایی نهایی فراهم است.",
+    "bfr_convergence_locked": "همگرایی نهایی به سطح ۱۹۰، بیداری نژاد مرحله ۳ و تسلط کامل بر قلمرو فعلی نیاز دارد.",
+    "bfr_convergence_need_realm": "برای همگرایی باید تسلط قلمرو فعلی را کامل کنی.",
+    "bfr_convergence_success": "همگرایی نهایی فعال شد؛ +۵٪ آسیب و +۵٪ ریهاتسو دائمی. هزینه: {cost} سکه.",
+    "bfr_convergence_owned": "همگرایی نهایی قبلاً فعال شده است.",
+    "bfr_convergence_coins": "برای همگرایی به {cost} سکه نیاز داری.",
+})
