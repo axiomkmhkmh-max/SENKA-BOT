@@ -1708,6 +1708,10 @@ def _do_action(state, action, rng, max_turns=MAX_TURNS):
             add_fx(o, "weaken", 3)
         if P.get("fx") and rng.random() < P.get("fx_p", 1.0):
             _ab_fx(state, side, P["fx"], P["turns"], ev)
+        if P.get("push"):
+            state["dist"] = min(ZONE_MAX, dist_of(state) + int(P["push"]))
+        if P.get("evade"):
+            _x(f)["ev"] = {"n": int(P["evade"]), "p": 1.0, "all": True, "c": 0.0, "tt": 1}
     elif action == "df":
         f["guard"] = True
         f["re"] = min(f["max_re"], f["re"] + int(f["max_re"] * GUARD_RE_GAIN))
