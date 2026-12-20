@@ -96,6 +96,9 @@ async def hideout_upgrade(uid: int, building: str):
     ch = await get_char(uid)
     if not ch:
         return "noreg", {}
+    left = await try_cooldown(f"hideout_upgrade:{uid}:{building}", 3)
+    if left:
+        return "cooldown", {"seconds": left}
     await col("player_hideouts").update_one({"_id": int(uid)},
         {"$setOnInsert": {"level": 1, "buildings": {}, "created_at": int(time.time())}}, upsert=True)
     doc = await col("player_hideouts").find_one({"_id": int(uid)}) or {}
@@ -116,7 +119,7 @@ async def hideout_upgrade(uid: int, building: str):
         await col("world_materials").update_one({"_id": int(uid)}, {"$inc": {f"items.{resource}": need}})
         return "coins", {"cost": cost}
     await col("player_hideouts").update_one({"_id": int(uid)},
-        {"$inc": {f"buildings.{building}": 1}, "$set": {"updated_at": int(time.time())}})
+        {"$inc": {f"buildings.{building}": 1, "level": 1}, "$set": {"updated_at": int(time.time())}})
     return "ok", {"building": building, "level": level + 1, "cost": cost, "resource": resource, "amount": need}
 
 
