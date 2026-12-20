@@ -48,7 +48,8 @@ async def living_world(ctx, arg):
             [("تسلط زانپاکتو", "znp", ""), ("بیداری قدرت", "awk", "")],
             [("بازار بازیکنان", "mkt", ""), ("مزایده", "mka", "")],
             [("قلمروها", "ter", ""), ("رقابت سازمان‌ها", "os", "")],
-            [("تورنمنت", "tour", ""), ("سالنامه جهان", "chr", "")],\n            [("تالار افتخارات", "hof", "")],
+            [("تورنمنت", "tour", ""), ("سالنامه جهان", "chr", "")],
+            [("تالار افتخارات", "hof", "")],
             nav(ctx)]
     if not fa:
         rows = [[("Explore Region", "lwd", ""), ("Gather Resources", "lwg", "")],
@@ -57,9 +58,11 @@ async def living_world(ctx, arg):
                 [("Zanpakuto Mastery", "znp", ""), ("Awakening", "awk", "")],
                 [("Player Market", "mkt", ""), ("Auction", "mka", "")],
                 [("Territories", "ter", ""), ("Organization Rivalry", "os", "")],
-                [("Tournament", "tour", ""), ("World Chronicle", "chr", "")],\n                [("Hall of Fame", "hof", "")],
+                [("Tournament", "tour", ""), ("World Chronicle", "chr", "")],
+                [("Hall of Fame", "hof", "")],
                 nav(ctx)]
-    return Out("\n".join(lines), rows)
+    return Out("
+".join(lines), rows)
 
 
 @action("lwg")
@@ -85,8 +88,10 @@ async def living_discover(ctx, arg):
     status, data = await discover(ctx.uid)
     fa = ctx.lang == "fa"
     if status == "ok":
-        msg = (f"مکان تازه کشف شد: {data['fa']}\n+{data['amount']} {_resource(data['resource'], ctx.lang)}"
-               if fa else f"New site discovered: {data['en']}\n+{data['amount']} {_resource(data['resource'], ctx.lang)}")
+        msg = (f"مکان تازه کشف شد: {data['fa']}
++{data['amount']} {_resource(data['resource'], ctx.lang)}"
+               if fa else f"New site discovered: {data['en']}
++{data['amount']} {_resource(data['resource'], ctx.lang)}")
     elif status == "cooldown":
         msg = f"زمان باقی‌مانده: {data['seconds']} ثانیه" if fa else f"Cooldown: {data['seconds']} seconds."
     elif status == "cap":
@@ -129,4 +134,5 @@ async def living_archive(ctx, arg):
         lines.append(f"▪️ {title} — {_loc(row.get('loc'), ctx.lang)} · {stamp}")
     if not rows:
         lines.append("هنوز مکانی کشف نکرده‌ای." if fa else "You have not discovered any sites yet.")
-    return Out("\n".join(lines), [nav(ctx, ("lwv", ""))])
+    return Out("
+".join(lines), [nav(ctx, ("lwv", ""))])
