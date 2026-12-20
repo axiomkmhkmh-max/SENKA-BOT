@@ -84,7 +84,7 @@ def encounter_director(ch: dict, location: str = None, dungeon: dict = None,
     return {
         "realm": realm, "style": style,
         "enemy_mult": _clamp(pressure * condition["enemy"], 0.90, 1.14),
-        "enemy_dmg": _clamp(pressure * condition["enemy"], 0.90, 1.14),
+        "enemy_dmg": 1.0,
         "loot_mult": loot,
         "xp_mult": float(condition["xp"]),
         "condition": condition["id"],
