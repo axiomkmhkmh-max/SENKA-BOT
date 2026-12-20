@@ -921,7 +921,8 @@ async def announce_event_start(bot, ev):
     from i18n import t
     from handlers_war import war_line
     await _send_groups(bot, lambda L: t(L, "ev_announce", ev=ev_name(L, ev["kind"]), desc=t(L, "ev_" + ev["kind"] + "_desc"), goal=fnum(ev["goal"], L),
-                                        m=fnum(_mins(ev["end_at"] - time.time()), L)) + ("\n\n" + war_line(L, ev["kind"]) if war_line(L, ev["kind"]) else ""))
+                                        m=fnum(_mins(ev["end_at"] - time.time()), L)) + ("\n\n" + war_line(L, ev["kind"]) if war_line(L, ev["kind"]) else ""),
+                       art_code="war" if ev["kind"] in ("siege","wandenreich","winter_war","shinigami_drill") else "evt")
 
 
 async def announce_event_end(bot, summary):
@@ -938,7 +939,7 @@ async def announce_event_end(bot, summary):
             from handlers_war import war_end_line
             txt += "\n\n" + war_end_line(L, war)
         return txt
-    await _send_groups(bot, fn)
+    await _send_groups(bot, fn, art_code="war" if war else "evt")
     if war:  # each fighter of the battlefield gets their share in private
         from handlers_war import war_dm
         for r in war["rows"][:400]:
@@ -988,14 +989,14 @@ async def announce_territory_sieges(bot, sieges):
             bot,
             lambda L, nf=name_fa, ne=name_en, sf=status_fa, se=status_en, loc=siege["loc"], sc=siege["score"]:
                 (f"⚔️ <b>{esc(nf if L == 'fa' else ne)}</b> {sf if L == 'fa' else se}\n"
-                 f"{loc_name(loc, L)} · {sc['attack']} — {sc['defend']}")
-            , art_code="ter")
+                 f"{loc_name(loc, L)} · {sc['attack']} — {sc['defend']}"),
+            art_code="ter")
 
 
 async def announce_territories(bot, changes):
     from i18n import t
     for c in changes[:12]:
-        await _send_groups(bot, lambda L, c=c: t(L, "ter_announce", g=esc(c["guild_fa" if L == "fa" else "guild_en"]), loc=loc_name(c["loc"], L)))
+        await _send_groups(bot, lambda L, c=c: t(L, "ter_announce", g=esc(c["guild_fa" if L == "fa" else "guild_en"]), loc=loc_name(c["loc"], L)), art_code="ter")
 
 
 async def announce_season(bot, summary):
