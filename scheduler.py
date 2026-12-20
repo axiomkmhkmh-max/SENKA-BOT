@@ -150,6 +150,7 @@ async def tick(bot):
         if not await try_cooldown("bank_tick", 600):
             await service_bank.tick_all()
         await handlers_hunt.group_tick(bot)
+        await handlers_random_duel.tick(bot)
     except Exception:
         log.exception("casino/bank tick failed")
     for doc, ev, outcome, forfeit in await pvp_timeouts():
