@@ -1582,6 +1582,8 @@ def _do_action(state, action, rng, max_turns=MAX_TURNS):
                 ev.append({"k": "heal", "a": f["name"], "n": h})
             if n:
                 ev.append({"k": "gen", "a": f["name"], "skill": "guard", "n": n})
+        if u.get("hot") and f["hp"] > 0:  # Benihime: ongoing reconstruction after the immediate mend
+            add_bf(f, {"hot": float(u["hot"][0]), "t": int(u["hot"][1])}, side)
         if u.get("cleanse"):  # Aratame: the wielder's own wounds are undone
             f["fx"] = [x for x in f["fx"] if x["k"] not in ("burn", "poison", "bleed", "skip", "weaken")]
         if u.get("buff"):
