@@ -27,7 +27,10 @@ async def ai_world_menu(ctx,arg):
 @action("aim")
 async def ai_mission(ctx,arg):
     d=await aiw.mission(ctx.uid,ctx.lang); L=ctx.lang
-    text=f"<b>{d.get('title_fa' if L=='fa' else 'title_en','Mission')}</b>\n{d.get('story_fa' if L=='fa' else 'story_en','')}\n\n{d.get('tip_fa' if L=='fa' else 'tip_en','')}\n{_t(L,'هدف ثبت‌شده','Recorded objective')}: <code>{d.get('objective','explore')}</code> ×{int(d.get('goal',1))}"
+    state=await aiw.progress(ctx.uid,"mission")
+    goal=max(1,int(d.get("goal",1))); current=min(goal,int(state.get("progress",0)))
+    status=_t(L,"تکمیل شد","Completed") if state.get("completed") else f"{current}/{goal}"
+    text=f"<b>{d.get('title_fa' if L=='fa' else 'title_en','Mission')}</b>\n{d.get('story_fa' if L=='fa' else 'story_en','')}\n\n{d.get('tip_fa' if L=='fa' else 'tip_en','')}\n{_t(L,'پیشرفت','Progress')}: <b>{status}</b>"
     return Out(text,[nav(ctx,("aiw",""))])
 
 @action("aie")
@@ -44,7 +47,10 @@ async def ai_dossier(ctx,arg):
 @action("aib")
 async def ai_bounty(ctx,arg):
     d=await aiw.bounty(ctx.uid,ctx.lang); L=ctx.lang
-    return Out(f"<b>{d.get('title_fa' if L=='fa' else 'title_en','')}</b>\n{d.get('brief_fa' if L=='fa' else 'brief_en','')}\n\n{_t(L,'هدف پیشنهادی','Suggested objective')}: <code>{d.get('objective','pve_win')}</code> ×{int(d.get('goal',1))}\n\n{_t(L,'این قرارداد روایی است؛ پاداشی خارج از سیستم رسمی بازی ایجاد نمی‌کند.','This is a narrative contract; it does not create rewards outside the game economy.')}",[nav(ctx,("aiw",""))])
+    state=await aiw.progress(ctx.uid,"bounty")
+    goal=max(1,int(d.get("goal",1))); current=min(goal,int(state.get("progress",0)))
+    status=_t(L,"تکمیل شد","Completed") if state.get("completed") else f"{current}/{goal}"
+    return Out(f"<b>{d.get('title_fa' if L=='fa' else 'title_en','')}</b>\n{d.get('brief_fa' if L=='fa' else 'brief_en','')}\n\n{_t(L,'پیشرفت','Progress')}: <b>{status}</b>\n{_t(L,'این قرارداد فعلاً روایی است و پاداش اقتصادی مستقل ندارد.','This contract is currently narrative-only and has no separate economy reward.')}",[nav(ctx,("aiw",""))])
 
 @action("aic")
 async def ai_coach_prompt(ctx,arg):
@@ -59,7 +65,8 @@ async def ai_chronicle(ctx,arg):
 @action("aiz")
 async def ai_riddle(ctx,arg):
     d=await aiw.puzzle(); L=ctx.lang
-    text=f"<b>{_t(L,'معمای روز','Daily Riddle')}</b>\n{d.get('question_fa' if L=='fa' else 'question_en','')}\n\n{_t(L,'پاسخ','Answer')}: ||{d.get('answer_fa' if L=='fa' else 'answer_en','')}||\n{d.get('explain_fa' if L=='fa' else 'explain_en','')}"
+    await col("inputs").update_one({"user_id":ctx.uid},{"$set":{"kind":"ai_riddle","at":time.time()}},upsert=True)
+    text=f"<b>{_t(L,'معمای روز','Daily Riddle')}</b>\n{d.get('question_fa' if L=='fa' else 'question_en','')}\n\n{_t(L,'پاسخت را در پیام بعدی بفرست.','Send your answer in the next message.')}"
     return Out(text,[nav(ctx,("aiw",""))])
 
 @router.message(Command("aiworld"))
@@ -72,7 +79,19 @@ async def aiworld_command(message:Message):
 async def ai_coach_message(message:Message):
     if not message.from_user: return
     pending=await col("inputs").find_one({"user_id":message.from_user.id,"kind":"ai_coach"})
-    if not pending: return
+    if not pending: 
+        pending=await col("inputs").find_one({"user_id":message.from_user.id,"kind":"ai_riddle"})
+        if not pending: return
+        await col("inputs").delete_one({"user_id":message.from_user.id,"kind":"ai_riddle"})
+        lang=await user_lang(message.from_user.id) or "fa"
+        d=await aiw.puzzle(lang)
+        expected=str(d.get("answer_fa" if lang=="fa" else "answer_en","")).strip().casefold()
+        supplied=message.text.strip().casefold()
+        ok=bool(expected and supplied==expected)
+        await col("ai_world_riddle_attempts").update_one({"_id":f"{time.strftime('%Y-%m-%d',time.gmtime())}:{message.from_user.id}"},{"$set":{"correct":ok,"answer":message.text[:200],"at":time.time()}},upsert=True)
+        explanation=d.get("explain_fa" if lang=="fa" else "explain_en","")
+        await message.answer(_t(lang,"درست بود." if ok else "این پاسخ درست نبود.", "Correct." if ok else "That answer was not correct.")+"\n"+explanation)
+        return
     await col("inputs").delete_one({"user_id":message.from_user.id,"kind":"ai_coach"})
     lang=await user_lang(message.from_user.id) or "fa"
     answer,spent=await aiw.coach(message.from_user.id,message.text[:1000],lang)
