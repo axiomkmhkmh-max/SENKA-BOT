@@ -77,7 +77,7 @@ async def living_world(ctx, arg):
             [("Hall of Fame", "hof", "")],
             nav(ctx),
         ]
-    return Out("\\n".join(lines), rows)
+    return Out("\n".join(lines), rows)
 
 
 @action("lwg")
@@ -103,9 +103,9 @@ async def living_discover(ctx, arg):
     fa = ctx.lang == "fa"
     if status == "ok":
         msg = (
-            f"مکان تازه کشف شد: {data['fa']}\\n+{data['amount']} {_resource(data['resource'], ctx.lang)}"
+            f"مکان تازه کشف شد: {data['fa']}\n+{data['amount']} {_resource(data['resource'], ctx.lang)}"
             if fa else
-            f"New site discovered: {data['en']}\\n+{data['amount']} {_resource(data['resource'], ctx.lang)}"
+            f"New site discovered: {data['en']}\n+{data['amount']} {_resource(data['resource'], ctx.lang)}"
         )
     elif status == "cooldown":
         msg = f"زمان باقی‌مانده: {data['seconds']} ثانیه" if fa else f"Cooldown: {data['seconds']} seconds."
@@ -158,4 +158,4 @@ async def living_archive(ctx, arg):
         lines.append(f"▪️ {title} — {_loc(record.get('loc'), ctx.lang)} · {stamp}")
     if not records:
         lines.append("هنوز مکانی کشف نکرده‌ای." if fa else "You have not discovered any sites yet.")
-    return Out("\\n".join(lines), [nav(ctx, ("lwv", ""))])
+    return Out("\n".join(lines), [nav(ctx, ("lwv", ""))])
