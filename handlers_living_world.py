@@ -70,7 +70,8 @@ async def living_world(ctx, arg):
             [("بازار بازیکنان", "mkt", ""), ("مزایده", "mka", "")],
             [("قلمروها", "ter", ""), ("رقابت سازمان‌ها", "os", "")],
             [("تورنمنت", "tour", ""), ("سالنامه جهان", "chr", "")],
-            [("ویژگی ذاتی", "ltr", ""), ("تالار افتخارات", "hof", "")],
+            [("ویژگی ذاتی", "ltr", ""), ("رنک نبرد و عناوین", "brk", "")],
+            [("تالار افتخارات", "hof", "")],
             nav(ctx),
         ]
     else:
@@ -82,7 +83,8 @@ async def living_world(ctx, arg):
             [("Player Market", "mkt", ""), ("Auction", "mka", "")],
             [("Territories", "ter", ""), ("Organization Rivalry", "os", "")],
             [("Tournament", "tour", ""), ("World Chronicle", "chr", "")],
-            [("Passive Trait", "ltr", ""), ("Hall of Fame", "hof", "")],
+            [("Passive Trait", "ltr", ""), ("Battle Rank & Titles", "brk", "")],
+            [("Hall of Fame", "hof", "")],
             nav(ctx),
         ]
     return Out("\n".join(lines), rows)
