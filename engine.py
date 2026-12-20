@@ -1881,6 +1881,8 @@ def _do_action_dist(state, action, rng, max_turns=MAX_TURNS):
     if action == "sd":  # side stance (Nov 21): a free toggle, once per turn, before acting; the turn is not spent
         return side_toggle(state, side)
     if action in MOVE_ACTIONS:
+        if bhas(f, "root"):
+            return _finish(state, [{"k": "abfx", "a": o["name"], "d": f["name"], "fx": "root"}], max_turns)
         return _finish(state, [_range_move(state, side, action)], max_turns)
     eff = action if can(f, action) else "atk"
     band = _band(f, eff)
