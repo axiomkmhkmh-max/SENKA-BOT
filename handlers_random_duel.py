@@ -90,11 +90,9 @@ async def tick(bot):
     await col("pvp_queue").delete_many({"expires_at": {"$lte": now}})
     await col("pvp_events").update_many({"status": "open", "expires_at": {"$lte": now}},
                                         {"$set": {"status": "expired"}})
-    if await try_cooldown("random_duel_event_tick", EVENT_INTERVAL):
-        return
     groups = await col("groups").find({"blocked": {"$ne": True}, "last_active": {"$gte": now - 7 * 86400}}).sort(
         "last_active", -1).limit(100).to_list(100)
-    if not groups:
+    if not groups or await try_cooldown("random_duel_event_tick", EVENT_INTERVAL):
         return
     group = random.choice(groups)
     chat_id = int(group["chat_id"])
