@@ -176,7 +176,7 @@ GAME_DEFAULTS = {
     "trace_reward_coins": 60, "trace_find_daily": 10, "trace_owner_xp": 15, "trace_owner_daily": 5,
     "trace_find_chance": 0.25, "grave_cooldown_hours": 6,
     "aid_energy": 20, "aid_xp": 10, "aid_daily_send": 5, "aid_daily_recv": 5, "aid_min_level": 5,
-    "bounty_min": 500, "bounty_max_total": 100000, "bounty_fee": 0.10, "bounty_hours": 72,
+    "bounty_min": 10000, "bounty_max_total": 5000000, "bounty_fee": 0.10, "bounty_hours": 72,
     "bounty_daily_claims": 3, "bounty_min_level": 15, "presence_minutes": 30,
     # ---- seasons ----------------------------------------------------------------------------
     # ---- retention loops (tower / chain / dispatch / wheel / inner world) -------------------------
