@@ -1,5 +1,6 @@
 """Environment settings and admin-tunable game defaults."""
 import os
+import json
 
 # bag slots: what a new player starts with, slots per upgrade, ceiling (BAG_OLD_START is the pre-v2 start, used once by the migration)
 BAG_START, BAG_STEP, BAG_MAX, BAG_OLD_START = 100, 20, 300, 50
@@ -41,6 +42,25 @@ class Settings:
         # Empty CF_ACCOUNT_ID / CF_API_TOKEN = feature off (panels stay text-only).
         self.cf_account_id = os.getenv("CF_ACCOUNT_ID", "").strip()
         self.cf_api_token = os.getenv("CF_API_TOKEN", "").strip()
+        # Optional JSON array of account credentials; keep this in Railway secrets.
+        try:
+            raw_accounts = json.loads(os.getenv("CF_ACCOUNTS", "[]"))
+            self.cf_accounts = [
+                {"account_id": str(x.get("account_id", "")).strip(),
+                 "api_token": str(x.get("api_token", "")).strip()}
+                for x in raw_accounts if isinstance(x, dict)
+                and str(x.get("account_id", "")).strip()
+                and str(x.get("api_token", "")).strip()
+            ] if isinstance(raw_accounts, list) else []
+        except (TypeError, ValueError):
+            self.cf_accounts = []
+        if not self.cf_accounts and self.cf_account_id and self.cf_api_token:
+            self.cf_accounts = [{"account_id": self.cf_account_id, "api_token": self.cf_api_token}]
+        # Tokens for the same account share one quota; do not count duplicate IDs as extra accounts.
+        unique_accounts = {}
+        for account in self.cf_accounts:
+            unique_accounts.setdefault(account["account_id"], account)
+        self.cf_accounts = list(unique_accounts.values())
         self.cf_image_model = os.getenv("CF_IMAGE_MODEL", "@cf/black-forest-labs/flux-1-schnell").strip()
         self.ai_images = _int("AI_IMAGES", 1) == 1
         self.ai_img_daily_max = _int("AI_IMG_DAILY_MAX", 140)  # real generations per UTC day (free tier: 10,000 neurons/day)
