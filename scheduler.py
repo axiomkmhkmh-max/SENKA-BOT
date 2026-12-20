@@ -11,6 +11,7 @@ from aiogram.exceptions import TelegramAPIError, TelegramForbiddenError
 from aiogram.types import InlineKeyboardMarkup
 
 import handlers_combat
+import handlers_random_duel
 import handlers_drops
 import handlers_world
 from database import acquire_lease, col, game_settings, try_cooldown
@@ -151,6 +152,10 @@ async def tick(bot):
         await handlers_hunt.group_tick(bot)
     except Exception:
         log.exception("casino/bank tick failed")
+    try:
+        await handlers_random_duel.tick(bot)
+    except Exception:
+        log.exception("random duel event tick failed")
     for doc, ev, outcome, forfeit in await pvp_timeouts():
         if not doc.get("msg_id"):
             continue

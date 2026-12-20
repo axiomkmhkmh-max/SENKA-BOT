@@ -11,6 +11,7 @@ from aiogram.types import CallbackQuery, Message
 
 import handlers_admin
 import handlers_combat
+import handlers_random_duel
 import handlers_drops
 import handlers_extras  # noqa: F401  (registers the new panels)
 import handlers_bleach  # noqa: F401  (allegiance panel)
@@ -238,6 +239,20 @@ async def on_command(message: Message, command: CommandObject):
     if not intent:
         return
     await handle_text(message, word_for(intent))
+
+
+
+
+@router.message(Command("duelrandom"))
+async def on_random_duel(message: Message):
+    if message.from_user is None or message.from_user.is_bot:
+        return
+    await touch_user(message.from_user)
+    ctx = await make_ctx(message.from_user, message.chat, message.bot, message)
+    blocked = await gate(ctx)
+    if blocked:
+        return await send_out(message, ctx, blocked)
+    return await send_out(message, ctx, await handlers_random_duel.join_queue(ctx))
 
 
 @router.message(F.text)

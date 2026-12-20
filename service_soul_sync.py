@@ -38,18 +38,41 @@ def sync_state(ch: dict) -> dict:
     xp = int(record.get("xp", 0)) if isinstance(record, dict) else int(record or 0)
     tier = tier_for_xp(xp)
     next_xp = SYNC_THRESHOLDS[tier + 1] if tier < 5 else SYNC_THRESHOLDS[-1]
-    return {"blade_id": bid, "xp": xp, "tier": tier, "next_xp": next_xp,
+    awakened = bool(record.get("awakened", False)) if isinstance(record, dict) else False
+    return {"blade_id": bid, "xp": xp, "tier": tier, "next_xp": next_xp, "awakened": awakened,
             "progress": 100 if tier >= 5 else int((xp - SYNC_THRESHOLDS[tier]) * 100 /
                 max(1, next_xp - SYNC_THRESHOLDS[tier]))}
 
 
-def combat_bonus(tier: int) -> dict:
-    """Small, bounded passives; the hidden resonance unlocks at tier 3."""
+def combat_bonus(tier: int, awakened: bool = False) -> dict:
+    """Bounded Soul Sync passives plus the permanent 40% blade awakening bonus."""
     t = max(0, min(5, int(tier)))
-    return {"dmg": 0.01 * t, "def": 0.01 * max(0, t - 2),
+    return {"dmg": 0.01 * t + (0.40 if awakened else 0.0), "def": 0.01 * max(0, t - 2),
             "crit": 0.005 * max(0, t - 1),
             "pierce": 0.01 if t >= 5 else 0.0,
-            "hidden_unlocked": t >= 3}
+            "hidden_unlocked": t >= 3, "awakened": bool(awakened)}
+
+
+async def awaken_blade(uid: int) -> str:
+    """Permanently awaken the selected blade after Bankai and Perfect Sync (Lv.80+)."""
+    ch = await col("characters").find_one({"user_id": int(uid)})
+    if not ch or ch.get("race") not in ("shinigami", "visored"):
+        return "race"
+    z = ch.get("zanpakuto") or {}
+    bid = z.get("blade_id")
+    if not bid or not z.get("bankai") or int(ch.get("level", 0)) < 80:
+        return "locked"
+    state = sync_state(ch)
+    if state["tier"] < 5:
+        return "sync"
+    path = f"zanpakuto.sync.{bid}.awakened"
+    result = await col("characters").update_one(
+        {"user_id": int(uid), "zanpakuto.bankai": True, path: {"$ne": True}},
+        {"$set": {path: True}})
+    if result.modified_count:
+        return "ok"
+    fresh = await col("characters").find_one({"user_id": int(uid)}, {"zanpakuto": 1}) or {}
+    return "already" if sync_state(fresh)["awakened"] else "locked"
 
 
 def apply_to_fighter(fighter: dict, ch: dict) -> dict:
@@ -57,13 +80,14 @@ def apply_to_fighter(fighter: dict, ch: dict) -> dict:
     z = (ch or {}).get("zanpakuto") or {}
     if (ch or {}).get("race") not in ("shinigami", "visored") or not z.get("shikai") or not state["blade_id"]:
         return fighter
-    bonus = combat_bonus(state["tier"])
+    bonus = combat_bonus(state["tier"], state.get("awakened", False))
     mods = fighter.setdefault("mods", {})
     mods["dmg"] = float(mods.get("dmg", 1.0)) * (1.0 + bonus["dmg"])
     mods["def"] = float(mods.get("def", 1.0)) * (1.0 + bonus["def"])
     mods["crit"] = float(mods.get("crit", 0.0)) + bonus["crit"]
     mods["pierce"] = float(mods.get("pierce", 0.0)) + bonus["pierce"]
-    fighter["soul_sync"] = {**state, "hidden_unlocked": bonus["hidden_unlocked"]}
+    fighter["soul_sync"] = {**state, "hidden_unlocked": bonus["hidden_unlocked"],
+                            "awakening_bonus": 0.40 if state.get("awakened") else 0.0}
     return fighter
 
 

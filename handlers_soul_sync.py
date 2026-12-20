@@ -2,7 +2,7 @@
 from data_zanpakuto import BLADE_STAGES
 from i18n import bar, fnum
 from service_player import get_char
-from service_soul_sync import SYNC_THRESHOLDS, TIER_NAMES, sync_state
+from service_soul_sync import SYNC_THRESHOLDS, TIER_NAMES, awaken_blade, sync_state
 from ui import Out, action, nav
 
 
@@ -32,4 +32,20 @@ async def soul_sync_panel(ctx, arg):
     final = ctx.t("sync_final_open" if tier >= 5 else "sync_final_locked")
     body = ctx.t("sync_body", blade=blade, tier_name=tier_name, tier=tier,
                  progress=progress, next_line=next_line, hidden=hidden, final=final)
-    return Out(body, [nav(ctx, ("znp", ""))])
+    if state.get("awakened"):
+        body += "\n" + ctx.t("sync_awakened")
+    rows = []
+    if tier >= 5 and not state.get("awakened") and (ch.get("zanpakuto") or {}).get("bankai") and int(ch.get("level", 0)) >= 80:
+        rows.append([(ctx.t("sync_awaken_button"), "synaw", "")])
+    rows.append(nav(ctx, ("znp", "")))
+    return Out(body, rows)
+
+
+@action("synaw")
+async def soul_sync_awaken(ctx, arg):
+    status = await awaken_blade(ctx.uid)
+    if status == "ok":
+        return await soul_sync_panel(ctx, "")
+    keys = {"race": "sync_awaken_race", "locked": "sync_awaken_locked",
+            "sync": "sync_awaken_sync", "already": "sync_awakened"}
+    return Out(ctx.t(keys.get(status, "sync_awaken_locked")), [nav(ctx, ("syn", ""))])

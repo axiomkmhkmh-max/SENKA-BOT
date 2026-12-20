@@ -289,6 +289,8 @@ async def build_player(ch: dict, name: str = None):
     fighter["tm"] = {k: int(v) for k, v in (ch.get("tech_lvl") or {}).items()}  # technique mastery (race technique cards)
     from service_abilities import loadout, consume_prefight, prefight  # ability families: the type on each button, levels, the Kidō picks (Nov 21)
     fighter.update(loadout(ch))
+    from service_soul_sync import apply_to_fighter
+    apply_to_fighter(fighter, ch)  # Perfect Sync / awakened Zanpakuto passives are part of the real combat build
     if prefight(ch) and ch.get("user_id") and not name:  # Roadmap v2.0 feature 2: the one-fight picks are spent by the fight they open
         await consume_prefight(ch["user_id"], ch)
     return fighter
@@ -1161,7 +1163,8 @@ async def pvp_settle(doc: dict):
     if rated:
         diff = (cl["rating"] - cw["rating"]) / 800
         gain = int(random.randint(int(gs["pvp_gain_min"]), int(gs["pvp_gain_max"])) * max(0.6, min(1.5, 1 + diff)))
-        loss = int(random.randint(int(gs["pvp_loss_min"]), int(gs["pvp_loss_max"])) * max(0.6, min(1.5, 1 - diff)))
+        loss = int(random.randint(int(gs["pvp_loss_min"]), int(gs["pvp_loss_max"])) *
+                    max(0.6, min(1.5, 1 - diff)) * (1.5 if st.get("end") == "afk" else 1.0))
         new_l = max(0, cl["rating"] - loss)
         await col("characters").update_one({"user_id": w_uid}, {"$inc": {"rating": gain, "pvp_w": 1}})
         await col("characters").update_one({"user_id": l_uid}, {"$set": {"rating": new_l}, "$inc": {"pvp_l": 1}})
