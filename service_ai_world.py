@@ -73,6 +73,12 @@ async def mission(uid, lang="fa"):
     data,_=await cached("mission",key,
       "Create one fair daily optional mission for this exact player. Use only an existing generic action objective such as explore, win battles, clear dungeon, hit world boss. Do not invent rewards. JSON: {title_fa,title_en,story_fa,story_en,objective,goal,tip_fa,tip_en}. Player snapshot: "+json.dumps(ch,ensure_ascii=False),
       86400,{"title_fa":"ردّ شکاف","title_en":"Rift Trace","story_fa":"ردی از انرژی در منطقه دیده شده است. برای بررسی، فعالیت عادی خود را ادامه بده.","story_en":"A trace of energy has appeared. Continue your usual activities to investigate.","objective":"explore","goal":3,"tip_fa":"سه بار اکتشاف کن.","tip_en":"Explore three times."})
+    if data.get("objective") not in {"explore","pve_win","elite_win","dungeon_clear","boss_hit"}:
+        data["objective"] = "explore"
+    try:
+        data["goal"] = max(1, min(20, int(data.get("goal", 3))))
+    except (TypeError, ValueError):
+        data["goal"] = 3
     return data
 
 async def world_event():
@@ -96,6 +102,12 @@ async def bounty(uid, lang="fa"):
     data,_=await cached("bounty",f"{uid}:{day}",
       "Create a flavour-only bounty contract suggestion for this player. It must map to one supported objective: explore, pve_win, elite_win, dungeon_clear, boss_hit. Never set any reward or promise drops. JSON: {title_fa,title_en,brief_fa,brief_en,objective,goal}. Snapshot: "+json.dumps(ch,ensure_ascii=False),
       86400,{"title_fa":"ردیابی هالو","title_en":"Hollow Trail","brief_fa":"رد انرژی هالوها را دنبال کن.","brief_en":"Follow the Hollow energy trace.","objective":"pve_win","goal":3})
+    if data.get("objective") not in {"explore","pve_win","elite_win","dungeon_clear","boss_hit"}:
+        data["objective"] = "pve_win"
+    try:
+        data["goal"] = max(1, min(20, int(data.get("goal", 3))))
+    except (TypeError, ValueError):
+        data["goal"] = 3
     return data
 
 async def coach(uid, question, lang="fa"):
@@ -139,11 +151,12 @@ async def track_progress(uid: int, action: str):
             continue
         goal = max(1, min(100, int(data.get("goal", 1))))
         state_id = f"{kind}:{uid}:{time.strftime('%Y-%m-%d', time.gmtime())}"
-        state = await col("ai_world_progress").find_one_and_update(
+        await col("ai_world_progress").update_one(
             {"_id": state_id, "completed": {"$ne": True}},
             {"$inc": {"progress": 1}, "$set": {"updated_at": now, "objective": action, "goal": goal},
-             "$setOnInsert": {"created_at": now}}, upsert=True, return_document=True)
-        progress = min(goal, int((state or {}).get("progress", 0)))
+             "$setOnInsert": {"created_at": now}}, upsert=True)
+        state = await col("ai_world_progress").find_one({"_id": state_id}) or {}
+        progress = min(goal, int(state.get("progress", 0)))
         if progress >= goal:
             await col("ai_world_progress").update_one({"_id": state_id}, {"$set": {"completed": True, "completed_at": now}})
 
