@@ -178,11 +178,46 @@ async def bounty_place(uid: int, target: int, amount: int):
     return "ok", tg["name"]
 
 
+async def record_criminal_win(uid: int, duel_id: str):
+    """A non-Gotei player who wins a valid ranked duel funds a growing wanted bounty from their own coins."""
+    st = await game_settings()
+    ch = await get_char(uid)
+    if not ch or ch["level"] < int(st["bounty_min_level"]) or is_new_account(ch, st):
+        return None
+    from service_hunters import is_gotei_hunter
+    if await is_gotei_hunter(uid):
+        return None
+    duel_id = str(duel_id or "").strip()
+    if not duel_id:
+        return None
+    existing = await col("bounties").find_one({"source": "ranked_crime", "duel_id": duel_id, "target": uid})
+    if existing:
+        return int(existing.get("amount", 0))
+    total = await bounty_total(uid)
+    cap = int(st["bounty_max_total"])
+    if total >= cap:
+        return None
+    proposed = min(250000, 25000 + int(ch["level"]) * 2500, cap - total)
+    if proposed < int(st["bounty_min"]):
+        return None
+    if not await add_coins(uid, -proposed, "criminal_bounty_escrow"):
+        return None
+    await col("bounties").insert_one({"_id": f"crime:{uid}:{duel_id}", "target": uid, "placer": 0,
+        "amount": int(proposed), "status": "active", "source": "ranked_crime", "duel_id": duel_id,
+        "at": int(time.time()), "end_at": int(time.time()) + int(st["bounty_hours"]) * 3600})
+    await col("characters").update_one({"user_id": uid}, {"$inc": {"wanted_level": 1}, "$set": {"wanted_at": int(time.time())}})
+    log_event("bounty", uid, f"جایزه‌ی تحت تعقیب افزایش یافت: {proposed:,}", target=uid, amount=int(proposed), source="ranked_crime")
+    return int(proposed)
+
+
 async def claim_bounty(hunter: int, victim: int):
     """Pay every open bounty on `victim` to the winning hunter (minus fee). Returns coins or None."""
     st = await game_settings()
     hc = await get_char(hunter)
     if not hc or hc["level"] < int(st["bounty_min_level"]) or is_new_account(hc, st):
+        return None
+    from service_hunters import is_gotei_hunter
+    if not await is_gotei_hunter(hunter):
         return None
     open_ = await col("bounties").find({"target": victim, "status": "active", "placer": {"$ne": hunter}}).to_list(20)
     if not open_:
