@@ -305,8 +305,11 @@ async def bounty_panel(ctx, arg):
     mine = await hunter_profile(ctx.uid)
     rank = mine["rank"]
     rank_name = rank["fa" if L == "fa" else "en"]
-    lines += ["", ctx.t("hunter_career", rank=rank_name, claims=fnum(mine.get("claims", 0), L),
-                        earned=fnum(mine.get("earned", 0), L))]
+    from service_hunters import is_gotei_hunter
+    hunter_role = await is_gotei_hunter(ctx.uid)
+    lines += ["", ctx.t("hunter_role" if hunter_role else "criminal_role"),
+              ctx.t("hunter_career", rank=rank_name, claims=fnum(mine.get("claims", 0), L),
+                    earned=fnum(mine.get("earned", 0), L)), ctx.t("bty_rules")]
     leaders = await top_hunters(3)
     if leaders:
         lines.append(ctx.t("hunter_top"))
@@ -360,7 +363,7 @@ async def bounty_name_input(ctx, text):
     if not tgt or tgt["user_id"] == ctx.uid:
         return Out(ctx.t("bty_nofind"), [nav(ctx, ("bty", ""))])
     st = await game_settings()
-    amts = [int(st["bounty_min"]) * m for m in (1, 4, 10, 40)]
+    amts = [int(st["bounty_min"]) * m for m in (1, 10, 50, 100)]
     rows = [[(f"{fnum(a, ctx.lang)} 🪙", "btp", f"{tgt['user_id']}.{a}") for a in amts[:2]], [(f"{fnum(a, ctx.lang)} 🪙", "btp", f"{tgt['user_id']}.{a}") for a in amts[2:]]]
     return Out(ctx.t("bty_pick", name=esc(tgt["name"]), lvl=fnum(tgt["level"], ctx.lang), total=fnum(await bounty_total(tgt["user_id"]), ctx.lang)),
                rows + [nav(ctx, ("bty", ""))])
