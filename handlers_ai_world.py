@@ -86,7 +86,19 @@ async def aiworld_command(message:Message):
     kb=InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text=label,callback_data=make_cb("aiw","",message.from_user.id))]])
     await message.answer(_t(lang,"هفت سامانه‌ی هوشمند SENKA","Seven SENKA AI world systems"),reply_markup=kb)
 
-@router.message(lambda m: bool(m.from_user and m.chat.type=="private" and m.text and not m.text.startswith("/")))
+class PendingAIWorldFilter:
+    """Only a player who opened the AI Coach / Daily Riddle prompt (last 5 minutes) is taken by this router.
+    This router runs BEFORE the main one: a handler without a filter that just returns marks the update as handled,
+    so every typed message (the character name during registration, the word commands) was swallowed with no reply."""
+    async def __call__(self, message: Message) -> bool:
+        if not message.from_user or message.chat.type != "private" or not message.text or message.text.startswith("/"):
+            return False
+        pending = await col("inputs").find_one(
+            {"user_id": message.from_user.id, "kind": {"$in": ["ai_coach", "ai_riddle"]}, "at": {"$gte": time.time() - 300}},
+            {"_id": 1})
+        return bool(pending)
+
+@router.message(PendingAIWorldFilter())
 async def ai_coach_message(message:Message):
     if not message.from_user: return
     pending=await col("inputs").find_one({"user_id":message.from_user.id,"kind":"ai_coach"})
