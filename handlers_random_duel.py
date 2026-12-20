@@ -9,6 +9,7 @@ from pymongo import ReturnDocument
 
 from database import col, try_cooldown
 from service_combat import duel_accept, duel_challenge
+from service_player import get_char
 from service_world import group_doc
 from ui import Out, action, make_button
 from security import make_cb
@@ -39,6 +40,8 @@ async def join_queue(ctx):
     """Join the random queue scoped to this group; the second queued player starts the ranked duel."""
     if ctx.chat_type not in ("group", "supergroup"):
         return Out(ctx.t("rdq_group_only"))
+    if not await get_char(ctx.uid):
+        return Out(ctx.t("not_registered"))
     if await try_cooldown(f"rdq:tap:{ctx.uid}", 3):
         return Out(ctx.t("rdq_wait"))
     now = int(time.time())
@@ -59,6 +62,8 @@ async def queue_button(ctx, arg):
 
 @action("rdj")
 async def join_surprise_event(ctx, arg):
+    if not await get_char(ctx.uid):
+        return Out(alert=ctx.t("not_registered"))
     event = await col("pvp_events").find_one({"_id": arg, "status": "open", "expires_at": {"$gt": int(time.time())}})
     if not event:
         return Out(alert=ctx.t("rdq_event_gone"))
