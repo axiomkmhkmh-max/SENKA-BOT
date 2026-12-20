@@ -120,6 +120,12 @@ class SpellEffects(unittest.TestCase):
         rooted["a"]["kido"]["had"] = [57]
         cast(rooted, "kd:57", seed=1)
         self.assertTrue(E.bhas(rooted["b"], "root"))
+        rooted["cur"] = "b"
+        rooted["awaiting"] = True
+        old_dist = rooted["dist"]
+        blocked = E.do_action(rooted, "mvs", random.Random(2))
+        self.assertEqual(rooted["dist"], old_dist)
+        self.assertTrue(any(event.get("fx") == "root" for event in blocked))
 
         pushed = battle()
         pushed["a"]["kido"]["had"] = [58]
