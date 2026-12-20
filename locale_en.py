@@ -668,3 +668,12 @@ TEXT.update({
 })
 
 TEXT.update({"bty_e_protected": "Gotei 13 members are hunters and cannot carry a wanted bounty."})
+
+
+TEXT.update({
+    "sync_awaken_button": "⚔️ Awaken Zanpakuto",
+    "sync_awakened": "⚔️ Full awakening complete; Zanpakuto damage increased by 40%.",
+    "sync_awaken_race": "This path is only for Shinigami and Visored.",
+    "sync_awaken_locked": "Bankai and level 80 are required for awakening.",
+    "sync_awaken_sync": "Reach Perfect Sync before awakening.",
+})
