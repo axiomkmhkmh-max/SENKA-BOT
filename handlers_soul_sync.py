@@ -35,7 +35,7 @@ async def soul_sync_panel(ctx, arg):
     if state.get("awakened"):
         body += "\n" + ctx.t("sync_awakened")
     rows = []
-    if tier >= 5 and not state.get("awakened") and ch.get("zanpakuto", {}).get("bankai") and int(ch.get("level", 0)) >= 80:
+    if tier >= 5 and not state.get("awakened") and (ch.get("zanpakuto") or {}).get("bankai") and int(ch.get("level", 0)) >= 80:
         rows.append([(ctx.t("sync_awaken_button"), "synaw", "")])
     rows.append(nav(ctx, ("znp", "")))
     return Out(body, rows)
