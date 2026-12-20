@@ -116,6 +116,13 @@ def realm_for_location(location: str) -> str:
 
 def realm_for_dungeon(dungeon_id: str) -> str:
     key = str(dungeon_id or "").lower()
+    exact = {
+        "royal_archive": "royal_palace", "shattered_muken": "muken",
+        "garganta_maw": "dangai_precipice", "wandenreich_catacombs": "silbern",
+        "soulking_abyss": "royal_palace", "primordial_hollow": "hueco_desert",
+    }
+    if key in exact:
+        return exact[key]
     if "muken" in key:
         return "muken"
     if "jigoku" in key or "hell" in key:
