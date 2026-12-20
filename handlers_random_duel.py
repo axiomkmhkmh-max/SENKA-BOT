@@ -73,7 +73,7 @@ async def join_surprise_event(ctx, arg):
                                        {"$addToSet": {"participants": int(ctx.uid)}})
     fresh = await col("pvp_events").find_one({"_id": arg, "status": "open"})
     if not fresh or len(fresh.get("participants") or []) < 2:
-        return Out(ctx.t("rdq_event_joined"))
+        return Out(alert=ctx.t("rdq_event_joined"))
     claimed = await col("pvp_events").find_one_and_update(
         {"_id": arg, "status": "open", "participants.1": {"$exists": True}},
         {"$set": {"status": "matched", "matched_at": int(time.time())}},
