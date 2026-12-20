@@ -115,6 +115,29 @@ class SpellEffects(unittest.TestCase):
                 KD.HADO[4] = saved
         self.assertGreater(hits[0.5], hits[0.0])
 
+    def test_daichi_tenyo_roots_and_tenran_pushes(self):
+        rooted = battle()
+        rooted["a"]["kido"]["had"] = [57]
+        cast(rooted, "kd:57", seed=1)
+        self.assertTrue(any(b.get("root") for b in (rooted["b"].get("bf") or [])))
+
+        pushed = battle()
+        pushed["a"]["kido"]["had"] = [58]
+        pushed["dist"] = 1
+        cast(pushed, "kd:58")
+        self.assertEqual(pushed["dist"], 3)
+
+    def test_bakudo_smoke_and_iron_pillars_apply_control(self):
+        smoke = battle()
+        smoke["a"]["kido"]["bak"] = [21]
+        cast(smoke, "bk:21")
+        self.assertTrue(any(b.get("miss", 0) > 0 for b in (smoke["b"].get("bf") or [])))
+
+        pillars = battle()
+        pillars["a"]["kido"]["bak"] = [75]
+        cast(pillars, "bk:75", seed=1)
+        self.assertTrue(E.has_fx(pillars["b"], "skip"))
+
     def test_rikujokoro_always_binds_sai_often(self):
         st = battle()
         cast(st, "bk:61")
