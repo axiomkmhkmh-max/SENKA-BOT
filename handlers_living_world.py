@@ -112,11 +112,8 @@ async def living_discover(ctx, arg):
     status, data = await discover(ctx.uid)
     fa = ctx.lang == "fa"
     if status == "ok":
-        msg = (
-            f"مکان تازه کشف شد: {data['fa']}\n+{data['amount']} {_resource(data['resource'], ctx.lang)}"
-            if fa else
-            f"New site discovered: {data['en']}\n+{data['amount']} {_resource(data['resource'], ctx.lang)}"
-        )
+        msg = ctx.t("living_discover_success", title=data["fa" if fa else "en"],
+                     amount=data["amount"], resource=_resource(data["resource"], ctx.lang))
     elif status == "cooldown":
         msg = ctx.t("living_discover_cooldown", seconds=data["seconds"])
     elif status == "cap":
@@ -209,7 +206,7 @@ async def living_trait_choose(ctx, arg):
     elif status == "same":
         msg = ctx.t("living_trait_same")
     elif status == "cooldown":
-        msg = "چند لحظه صبر کن." if fa else "Please wait a moment."
+        msg = ctx.t("living_wait")
     else:
         msg = ctx.t("living_trait_invalid")
     out = await living_trait_panel(ctx, "")
