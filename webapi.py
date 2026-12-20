@@ -82,6 +82,9 @@ def add_routes(app: web.Application):
     app.router.add_get("/bot-api/codex", codex)
     app.router.add_get("/bot-api/hub", hub)
     app.router.add_get("/bot-api/social", social)
+    app.router.add_get("/bot-api/frontier", frontier)
+    app.router.add_post("/bot-api/frontier/rift", frontier_rift)
+    app.router.add_post("/bot-api/frontier/convergence", frontier_convergence)
 
 
 # ---- bag / equip / summon / battle: run the bot's own button handlers, with the bot's own signed button data --------
@@ -203,6 +206,33 @@ async def hub(request):
                  "abilities": btn("znpa"), "choose": btn("znpb")}
     return web.json_response({"shop": shop, "blade": blade,
                               "gear": [info(ch[f]) for f in fields if ch.get(f) in ALL]})
+
+
+# ---- Bleach frontier / rift / convergence ----------------------------------------------------
+async def frontier(request):
+    from service_bleach_frontier import frontier_state
+    uid, _user_doc = await _user(request)
+    return web.json_response(await frontier_state(uid))
+
+
+async def frontier_rift(request):
+    from data_bleach_frontier import RIFT_AFFIXES
+    from service_bleach_frontier import start_rift
+    uid, user = await _user(request)
+    status, data = await start_rift(uid, user.get("lang") or "fa")
+    if status != "ok":
+        return web.json_response({"status": status})
+    lang = user.get("lang") or "fa"
+    affix = RIFT_AFFIXES[data["affix"]]["fa" if lang == "fa" else "en"]
+    return web.json_response({"status": "ok", "dungeon": data["name_fa" if lang == "fa" else "name_en"],
+                              "affix": affix, "fight": await fight_view(uid)})
+
+
+async def frontier_convergence(request):
+    from service_bleach_frontier import claim_convergence
+    uid, _user_doc = await _user(request)
+    status, data = await claim_convergence(uid)
+    return web.json_response({"status": status, "data": data})
 
 
 # ---- rankings, guild and achievements (read only) ------------------------------------------------------------------
