@@ -23,10 +23,10 @@ SEASON_PTS = {"explore": 1, "pve_win": 1, "elite_win": 2, "dungeon_clear": 4, "p
 
 
 # ---- the one entry point every gameplay action calls ----------------------------------------------------
-async def on_action(uid: int, action: str, loc: str = None):
+async def on_action(uid: int, action: str, loc: str = None, frontier_realm: str = None):
     """Never raises: the world must not be able to break a player's own action."""
     try:
-        await _on_action(uid, action, loc)
+        await _on_action(uid, action, loc, frontier_realm)
     except Exception:
         log.exception("on_action failed: %s %s", action, uid)
 
@@ -42,7 +42,7 @@ def on_action_bg(uid: int, action: str, loc: str = None):
     t.add_done_callback(_bg_tasks.discard)
 
 
-async def _on_action(uid: int, action: str, loc: str):
+async def _on_action(uid: int, action: str, loc: str, frontier_realm: str = None):
     ch = await get_char(uid)
     if not ch:
         return
@@ -55,7 +55,7 @@ async def _on_action(uid: int, action: str, loc: str):
     loc = loc or ch["location"]
     try:
         from service_bleach_frontier import record_frontier_action
-        await record_frontier_action(uid, action, loc)
+        await record_frontier_action(uid, action, frontier_realm or loc)
     except Exception:
         log.exception("Bleach frontier progress failed for %s %s", uid, action)
     now = int(time.time())
