@@ -292,6 +292,13 @@ async def battle_panel(ctx, doc, events=None):
         flavor = dungeon_line(d.get("id"), d["stage"], d["total"], ctx.lang)
         if flavor:
             title += f"<i>{flavor}</i>\n"
+    evo = st.get("evolution") or {}
+    if evo:
+        objective = str(evo.get("objective") or "purge")
+        title += ctx.t("mm_evo_objective", objective=ctx.t("mm_obj_" + objective)) + "\n"
+        if objective == "boss":
+            title += ctx.t("mm_boss_phase", phase=fnum(int(evo.get("phase", 1)), ctx.lang),
+                           total=fnum(int(evo.get("phase_count", 3)), ctx.lang)) + "\n"
     if (st["a"].get("blade") == "kyoka_suigetsu"):
         kx = st["a"].get("x") or {}
         if kx.get("kyoka_shikai_t", 0) > 0:
