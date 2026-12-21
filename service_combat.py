@@ -681,16 +681,6 @@ async def pve_start(uid: int, lang: str, scale: float = 1.0, dungeon: dict = Non
         # dungeon foes are slow (Nov 21): the boss of the last stage has 60% less Hohō, its guards 30% less, so a
         # high-level dungeon is not a wall of dodged blows and fast counter-hits
         foe["stats"]["hoho"] = foe["stats"]["hoho"] * (DG_BOSS_HOHO if dungeon["stage"] == dungeon["total"] else DG_FOE_HOHO)
-    # Additive MMORPG encounter profile: preserve existing dungeon IDs and settlement.
-    if fixed_dg and dungeon and not dungeon.get("final_judgment"):
-        from service_mmorpg_evolution import dungeon_profile
-        _evolution = dungeon_profile(dungeon)
-        foe["evolution"] = _evolution
-        _enemy_mult = float(_evolution.get("enemy_mult", 1.0))
-        if _enemy_mult > 1.0:
-            foe["max_hp"] = foe["hp"] = int(foe["max_hp"] * _enemy_mult)
-            foe["mods"]["dmg"] = foe["mods"].get("dmg", 1.0) * _enemy_mult
-
     shadow = False
     if war:
         if foe["foe"] == "boss" and dungeon.get("kind") != "general":
@@ -706,6 +696,13 @@ async def pve_start(uid: int, lang: str, scale: float = 1.0, dungeon: dict = Non
                 shadow = True
     # a shadow is a real player's copy, so the fight follows duel rules (race balance of duels, Konpaku lives on both sides)
     state = E.new_state(player, foe, rng, pvp=shadow, duel_rules=False if war else None)  # war: plain damage rules, no duel caps
+    if foe.get("evolution"):
+        # The profile is carried with the saved battle; boss phase changes are therefore restart-safe.
+        state["evolution"] = {
+            **foe["evolution"],
+            "phase": 1,
+            "base_enemy_dmg": float((foe.get("mods") or {}).get("dmg", 1.0)),
+        }
     if war:
         state["war_free"] = True  # Hadō and sword blows are not capped on the battlefield
     if dungeon and dungeon.get("final_judgment"):
@@ -761,6 +758,17 @@ async def pve_act(uid: int, sid: str, action: str, potion: dict = None):
     ev += E.run_ai(st, rng)
     from service_fightfx import after_turn  # challenge progress and maybe a narrator line
     ev += after_turn(st, "pot" if action == "pot" else action, ev, rng)
+    _evo = st.get("evolution") or {}
+    if _evo.get("objective") == "boss" and not st.get("done"):
+        _boss = st.get("b") or {}
+        _boss_max = max(1, int(_boss.get("max_hp", 1)))
+        _phase = __import__("service_mmorpg_evolution").boss_phase(
+            float(_boss.get("hp", 0)) / _boss_max, int(_evo.get("phase_count", 3)))
+        if _phase > int(_evo.get("phase", 1)):
+            _evo["phase"] = _phase
+            _phase_mult = {1: 1.0, 2: 1.08, 3: 1.16}.get(_phase, 1.16)
+            _boss.setdefault("mods", {})["dmg"] = float(_evo.get("base_enemy_dmg", 1.0)) * _phase_mult
+            ev.append({"k": "mm_evo_phase", "phase": _phase})
     if not await _save(doc, st):
         return "stale", None, None
     doc["state"], doc["rev"] = st, doc["rev"] + 1
