@@ -32,20 +32,19 @@ from database import col
 
 log = logging.getLogger("senka.aiimg")
 
-ART_REVISION = "senka-bleach-mmorpg-art-v4"
-STYLE = ("A deliberate fusion of BLEACH anime visual identity and premium MMORPG game art direction. "
-         "The result must look like a polished 2D anime game illustration from a Bleach-inspired online RPG, never generic western fantasy concept art. "
-         "Use confident hand-drawn manga ink contours, sharp expressive silhouettes, elegant anime anatomy, expressive faces, clean cel-shaded shadow shapes, "
-         "controlled painterly gradients only where they support the anime rendering, and crisp readable material details. "
-         "Build the world from recognizable Bleach visual language: Soul Reaper shihakusho and haori, Zanpakuto design, Hollow masks and bone structures, "
-         "Quincy spiritual weapons, Kidō geometry, reishi particles, Garganta distortions, Seireitei and Rukongai architecture, Hueco Mundo scale and emptiness. "
-         "At the same time, communicate MMORPG gameplay through strong class and faction identity, distinctive equipment silhouettes, collectible-grade item design, "
-         "raid-scale boss presence, explorable dungeon depth, readable landmarks, party-scale environments and memorable progression-form designs. "
-         "Every image needs one unmistakable focal subject, intentional game-art composition, foreground/midground/background separation, "
-         "coherent perspective, rich but organized detail, and a clear visual hierarchy that remains readable at Telegram panel size. "
-         "Use mature anime colors with a disciplined palette: ink black, bone white, ash, steel and scene-specific restrained accents. "
-         "Avoid generic medieval castles, random fantasy flags, arbitrary armor, western RPG creatures, photorealism, oil-painting appearance, "
-         "muddy painterly brushwork, plastic 3D, excessive bloom, visual clutter, text, letters, numbers, watermark, logo, border or user interface")
+ART_REVISION = "senka-bleach-anime-game-art-v5"
+STYLE = ("Render every output as a clean, finished frame from a high-budget 2D Japanese anime MMORPG, with the visual clarity of an actual anime episode or polished in-game anime cutscene. "
+         "This is NOT a painting, NOT concept-art brushwork, and NOT western fantasy illustration. "
+         "Use crisp deliberate anime line art, clean contour lines, controlled line-weight variation, flat-to-two-step cel shading, hard-edged shadow shapes, precise highlights, "
+         "sharp facial features, expressive anime eyes, stylized but anatomically consistent proportions, and clearly separated color regions. "
+         "Surfaces must look drawn and animated, never brushed, canvas-textured, airbrushed, photorealistic or rendered as plastic 3D. "
+         "Combine authentic Bleach visual language with premium MMORPG world-building: Soul Reaper uniforms and haori, distinctive Zanpakuto, Hollow masks and bone armor, "
+         "Quincy spirit weapons, Kidō spell geometry, reishi particles, Seireitei architecture, Karakura streets, Hueco Mundo emptiness, and dimensional Garganta effects. "
+         "Show the MMORPG identity through recognizable playable factions, class silhouettes, equipment progression, raid-boss scale, dungeon landmarks, exploration routes and collectible designs. "
+         "Use strong readable silhouettes and purposeful camera framing, with foreground, midground and background clearly separated. "
+         "Keep details crisp and intentional rather than adding random ornaments. Use a restrained mature palette of ink black, bone white, ash, steel and a few controlled scene-specific accents. "
+         "Avoid painterly strokes, oil painting, watercolor, canvas grain, soft blended illustration, western fantasy concept art, medieval castles, random flags, generic monsters, "
+         "over-rendered textures, excessive bloom, muddy gradients, noisy detail, text, letters, numbers, watermark, logo, border or user interface")
 CAPTION_MAX = 1000  # Telegram's limit is 1024 characters after entity parsing
 
 
@@ -78,7 +77,7 @@ EVO_ART = {k: f"the awakened final ascended form of: {v}; transcendent power, bl
 
 _STATIC_GROUPS = [
     # Main navigation and identity
-    ("home", "A breathtaking establishing view of Seireitei, immense white towers and layered Japanese rooftops rising above morning mist, a quiet path leading toward the central palace, polished 2D Bleach-inspired anime MMORPG environment key art, crisp manga ink contours, clean cel shading, iconic Japanese spirit-world design, natural silver-blue daylight, restrained warm lantern accents, no text, no symbols, no interface", ["home"]),
+    ("home", "A polished 2D anime MMORPG home-screen scene set in the Bleach spirit world: one customizable player Soul Reaper avatar in a black shihakusho and short haori stands prominently on a Seireitei rooftop in a confident relaxed pose, their Zanpakuto clearly visible at the waist, with the immense white Seireitei towers and layered Japanese rooftops behind them. Frame the avatar as the clear central subject, readable from head to toe, with a dramatic but clean anime camera angle, crisp silhouette and strong sense of player identity and adventure. The environment should feel like a real explorable MMORPG hub, not a painted landscape. Clean sharp anime line art, flat two-step cel shading, hard-edged shadows, precise highlights, saturated-but-controlled anime colors, detailed hand-drawn costume folds and sword fittings, no text, no symbols, no interface", ["home"]),
     ("minigame", "A lively spirit festival game street in the Rukongai district, several traditional wooden game stalls, hanging lanterns and small crowds beneath evening skies, polished 2D Bleach-inspired anime MMORPG environment key art, crisp manga ink contours, clean cel shading, iconic Japanese spirit-world design, natural colors, no readable signs or numbers", ["mg", "mga", "mgm"]),
     ("menu", "A monumental Japanese spirit-world gateway with open timber doors, stone steps and distant architecture visible beyond, polished 2D Bleach-inspired anime MMORPG environment key art, crisp manga ink contours, clean cel shading, iconic Japanese spirit-world design, balanced natural light, no text, no numbers, no interface", ["menu2", "cmd", "worn"]),
     ("settings", "An elegant secluded Japanese room with a low wooden desk, folded scrolls, a small lantern and a view over a quiet spirit-world garden, polished 2D Bleach-inspired anime MMORPG environment key art, crisp manga ink contours, clean cel shading, iconic Japanese spirit-world design, no writing, no interface", ["set"]),
@@ -279,7 +278,7 @@ def _detail_prompt(key: str, prompt: str) -> str:
     """Add category-specific art direction while preserving each catalogue entry's identity."""
     family = (key or "").split(":", 1)[0]
     detail = {
-        "panel": "design this as premium 2D anime MMORPG key art, strong readable focal point, recognizable Bleach-world identity, layered game-world composition, readable at small Telegram size",
+        "panel": "make this look like a finished frame from a high-budget 2D Bleach-inspired anime MMORPG cutscene, not a painting or concept-art illustration; crisp clean anime line art, flat two-step cel shading, hard-edged shadows, sharp silhouette, readable focal point and game-world identity at small Telegram size",
         "race": "full-body playable-race identity artwork for a Bleach-inspired MMORPG, distinctive faction clothing and equipment silhouette, race-specific spiritual effects, recognizable world setting",
         "evo": "full-body high-tier MMORPG progression-form artwork, evolved costume and weapon construction, unmistakable Bleach-inspired silhouette, controlled reiatsu transformation effects",
         "loc": "wide explorable MMORPG realm establishing shot, iconic Bleach-inspired architecture and terrain, readable routes and landmarks, no foreground hero, layered distant skyline",
