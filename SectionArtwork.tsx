@@ -66,10 +66,13 @@ export const SectionArtwork: React.FC<SectionArtworkProps> = ({
       {spec.image && !imgFailed ? (
         <img
           src={spec.image}
-          alt={spec.key}
+          alt={spec.promptSpec}
           referrerPolicy="no-referrer"
           onError={() => setImgFailed(true)}
-          className="absolute inset-0 h-full w-full object-cover object-center"
+          className="absolute inset-0 h-full w-full object-cover"
+          style={{ objectPosition: spec.imagePosition || "center" }}
+          loading="lazy"
+          decoding="async"
         />
       ) : (
         <div
