@@ -1318,7 +1318,7 @@ async def pvp_settle(doc: dict):
         if cw.get("guild_id"):
             try:
                 from service_organizations import contribute
-                await contribute(cw["guild_id"], 5, "ranked_pvp")
+                await contribute(cw["guild_id"], 5, "ranked_pvp", uid=w_uid)
             except Exception:
                 logging.getLogger("senka.combat").exception("organization ranked PvP contribution failed")
     return res
