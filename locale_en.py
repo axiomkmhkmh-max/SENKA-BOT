@@ -744,3 +744,7 @@ TEXT.update({
     "mm_obj_boss": "Boss encounter",
     "mm_boss_phase": "👹 Boss phase: {phase}/{total} · Its attacks grow stronger as its HP falls.",
 })
+
+TEXT.update({
+    "org_project": "🏗 Weekly guild project: {progress}% · {total}/{target} points · {members} contributors",
+})
