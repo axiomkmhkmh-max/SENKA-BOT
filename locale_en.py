@@ -734,3 +734,17 @@ TEXT.update({
     "bfr_convergence_owned": "Final Convergence is already active.",
     "bfr_convergence_coins": "You need {cost} coins for Final Convergence.",
 })
+
+TEXT.update({
+    "mm_evo_objective": "🎯 Stage objective: {objective}",
+    "mm_obj_purge": "Purge",
+    "mm_obj_survive": "Survive",
+    "mm_obj_seal": "Seal the rift",
+    "mm_obj_hunt_elite": "Hunt the elite",
+    "mm_obj_boss": "Boss encounter",
+    "mm_boss_phase": "👹 Boss phase: {phase}/{total} · Its attacks grow stronger as its HP falls.",
+})
+
+TEXT.update({
+    "org_project": "🏗 Weekly guild project: {progress}% · {total}/{target} points · {members} contributors",
+})

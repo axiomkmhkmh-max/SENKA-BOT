@@ -160,7 +160,7 @@ async def territory_score(ch: dict, loc: str, pts: int, st: dict):
         upsert=True)
     try:
         from service_organizations import contribute
-        await contribute(gid, pts * 2, "territory")
+        await contribute(gid, pts * 2, "territory", uid=int(ch["user_id"]))
     except Exception:
         log.exception("organization territory contribution failed for %s", gid)
 

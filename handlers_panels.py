@@ -538,6 +538,10 @@ async def guilds(ctx, arg):
                                           xp=fnum(org.get("org_xp", 0), L),
                                           next=fnum(org.get("org_next_xp", 0), L),
                                           weekly=fnum(org.get("org_week_points", 0), L))
+                project = org.get("org_project") or {}
+                body += "\n" + ctx.t("org_project", progress=fnum(int(project.get("progress", 0) * 100), L),
+                                       total=fnum(project.get("total", 0), L), target=fnum(500, L),
+                                       members=fnum(project.get("contributors", 0), L))
                 rows.append([("🏅 " + ctx.t("org_rivalry"), "orgtop", "")])
                 rows.append([("🏆 " + ("فصل سازمان‌ها" if L == "fa" else "Organization Season"), "os", "")])
                 if ch.get("guild_role") == "leader":

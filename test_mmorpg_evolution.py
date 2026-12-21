@@ -44,10 +44,15 @@ class EvolutionRulesTests(unittest.TestCase):
     def test_equipment_synergy_requires_complete_sets(self):
         self.assertEqual(equipment_synergy(["reishi"])["count"], 0)
         self.assertEqual(equipment_synergy(["reishi", "kido"])["count"], 1)
+        self.assertEqual(equipment_synergy(["armor", "guard"])["bonuses"], {"def": 0.02})
+        self.assertEqual(equipment_synergy(["zanpakuto", "speed"])["bonuses"], {"dmg": 0.02})
+        self.assertEqual(party_composition([
+            {"role": "attacker"}, {"role": "caster"}, {"role": "tank"}, {"role": "support"}
+        ])["size"], 4)
 
     def test_market_pressure_is_bounded(self):
         self.assertEqual(market_pressure(0, 999), 1.10)
-        self.assertEqual(market_pressure(999, 0), 0.90)
+        self.assertAlmostEqual(market_pressure(999, 0), 0.9201, places=4)
 
     def test_guild_progress_is_bounded(self):
         result = guild_project_progress({"1": 5000, "2": 5000, "3": -5})

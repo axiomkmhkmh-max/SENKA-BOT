@@ -725,3 +725,17 @@ TEXT.update({
     "bfr_convergence_owned": "همگرایی نهایی قبلاً فعال شده است.",
     "bfr_convergence_coins": "برای همگرایی به {cost} سکه نیاز داری.",
 })
+
+TEXT.update({
+    "mm_evo_objective": "🎯 هدف مرحله: {objective}",
+    "mm_obj_purge": "پاک‌سازی",
+    "mm_obj_survive": "مقاومت",
+    "mm_obj_seal": "مهروموم شکاف",
+    "mm_obj_hunt_elite": "شکار نخبه",
+    "mm_obj_boss": "نبرد باس",
+    "mm_boss_phase": "👹 فاز باس: {phase}/{total} · با افت سلامتی، قدرت حمله افزایش می‌یابد.",
+})
+
+TEXT.update({
+    "org_project": "🏗 پروژه هفتگی: {progress}٪ · {total}/{target} امتیاز · {members} مشارکت‌کننده",
+})

@@ -492,7 +492,13 @@ async def demand_index(item_id: str) -> float:
 
 
 async def suggested_price(item_id: str) -> int:
-    return max(1, int(ALL[item_id]["base_price"] * (1 + (await demand_index(item_id)) * 0.3) * await price_mult()))
+    demand = await demand_index(item_id)
+    supply = await col("market_listings").count_documents({
+        "item_id": item_id, "status": "active", "end_at": {"$gt": int(time.time())}
+    })
+    from service_mmorpg_evolution import market_pressure
+    pressure = market_pressure(supply, max(1, int(round(demand * 10))))
+    return max(1, int(ALL[item_id]["base_price"] * (1 + demand * 0.3) * pressure * await price_mult()))
 
 
 async def market_create(uid: int, item_id: str, price: int, kind: str = "fixed", hours: int = None) -> str:

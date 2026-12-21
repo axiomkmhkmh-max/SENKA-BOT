@@ -11,7 +11,7 @@ ROLE_RULES = {
     "support": {"hp": 1.02, "damage": 0.96, "guard": 1.04},
     "controller": {"hp": 1.00, "damage": 1.00, "guard": 1.00},
 }
-ROLE_ALIASES = {"tank": "vanguard", "dps": "striker", "healer": "support", "cc": "controller"}
+ROLE_ALIASES = {"tank": "vanguard", "dps": "striker", "attacker": "striker", "healer": "support", "cc": "controller", "caster": "controller"}
 MAX_PARTY_SIZE = 5
 
 
@@ -125,13 +125,21 @@ def exploration_pressure(threat, stability, region_mastery=0):
 def equipment_synergy(tags):
     tags = {str(tag).strip().lower() for tag in (tags or []) if tag}
     rules = {
-        "reishi_conductor": {"reishi", "kido"},
-        "blade_dancer": {"zanpakuto", "speed"},
-        "iron_wall": {"armor", "guard"},
-        "hollow_hunter": {"hollow", "pierce"},
+        "reishi_conductor": ({"reishi", "kido"}, "kido"),
+        "blade_dancer": ({"zanpakuto", "speed"}, "dmg"),
+        "iron_wall": ({"armor", "guard"}, "def"),
+        "hollow_hunter": ({"hollow", "pierce"}, "pierce"),
     }
-    active = sorted(name for name, required in rules.items() if required.issubset(tags))
-    return {"active": active, "count": len(active), "bonus": round(min(0.06, len(active) * 0.02), 4)}
+    active = sorted(name for name, (required, _) in rules.items() if required.issubset(tags))
+    bonuses = {"dmg": 0.0, "def": 0.0, "kido": 0.0, "pierce": 0.0}
+    for name in active:
+        stat = rules[name][1]
+        bonuses[stat] = min(0.06, bonuses[stat] + 0.02)
+    return {
+        "active": active, "count": len(active),
+        "bonus": round(sum(bonuses.values()), 4),
+        "bonuses": {key: round(value, 4) for key, value in bonuses.items() if value},
+    }
 
 
 # Economy: a small bounded signal, not a direct currency mutation.

@@ -220,10 +220,12 @@ async def _ally_strike(uid: int, sid: str, data: dict) -> dict:
         return data
     roster = await _roster(uid, ch)
     n = ally_slots(others, len(roster), int(st.get("ally_below", ALLY_BELOW)), int(st.get("ally_max", ALLY_MAX)))
+    team = roster[:n]
+    from service_mmorpg_evolution import party_composition
+    composition = party_composition(team)
     if n <= 0:
         return data
-    team = roster[:n]
-    hits = fit_to_hp(ally_hits(team, int(data.get("dmg", 0)), float(st.get("ally_k", 1.0))), int(doc["hp"]))
+    hits = fit_to_hp(ally_hits(team, int(data.get("dmg", 0)), float(st.get("ally_k", 1.0)) * composition["synergy"]), int(doc["hp"]))
     total = sum(d for _, d in hits)
     if total <= 0:
         return data

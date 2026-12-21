@@ -16,7 +16,7 @@ def org_next_xp(level: int) -> int:
     return level * ORG_LEVEL_STEP if level < ORG_LEVEL_CAP else 0
 
 
-async def contribute(gid: str, points: int, source: str = "activity") -> dict:
+async def contribute(gid: str, points: int, source: str = "activity", uid: int = None) -> dict:
     points = max(0, int(points))
     if not gid or not points:
         return {}
@@ -26,11 +26,15 @@ async def contribute(gid: str, points: int, source: str = "activity") -> dict:
     wk = week_id()
     await col("guilds").update_one(
         {"_id": gid, "kind": "clan", "org_week": {"$ne": wk}},
-        {"$set": {"org_week": wk, "org_week_points": 0}})
+        {"$set": {"org_week": wk, "org_week_points": 0, "org_week_contributions": {}}})
+    inc = {"org_xp": points, "org_total_xp": points, "org_week_points": points}
+    if uid is not None:
+        member_key = str(int(uid))
+        inc[f"org_contributions.{member_key}"] = points
+        inc[f"org_week_contributions.{member_key}"] = points
     await col("guilds").update_one(
         {"_id": gid, "kind": "clan"},
-        {"$inc": {"org_xp": points, "org_total_xp": points, "org_week_points": points},
-         "$set": {"org_week": wk, "org_last_source": source}})
+        {"$inc": inc, "$set": {"org_week": wk, "org_last_source": source}})
     fresh = await col("guilds").find_one({"_id": gid}, {"org_xp": 1, "org_level": 1, "org_week_points": 1,
                                                         "name_fa": 1, "name_en": 1})
     from service_competitive import record_org_season_points
@@ -75,6 +79,9 @@ async def org_profile(gid: str) -> dict:
     wk = week_id()
     if g.get("org_week") != wk:
         g["org_week_points"] = 0
+        g["org_week_contributions"] = {}
+    from service_mmorpg_evolution import guild_project_progress
+    g["org_project"] = guild_project_progress(g.get("org_week_contributions") or {}, target=500)
     xp = int(g.get("org_xp", 0))
     g["org_level"] = org_level(xp)
     g["org_next_xp"] = org_next_xp(g["org_level"])
