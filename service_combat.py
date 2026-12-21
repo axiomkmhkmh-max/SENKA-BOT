@@ -681,6 +681,16 @@ async def pve_start(uid: int, lang: str, scale: float = 1.0, dungeon: dict = Non
         # dungeon foes are slow (Nov 21): the boss of the last stage has 60% less Hohō, its guards 30% less, so a
         # high-level dungeon is not a wall of dodged blows and fast counter-hits
         foe["stats"]["hoho"] = foe["stats"]["hoho"] * (DG_BOSS_HOHO if dungeon["stage"] == dungeon["total"] else DG_FOE_HOHO)
+    # Additive MMORPG encounter profile: preserve existing dungeon IDs and settlement.
+    if fixed_dg and dungeon and not dungeon.get("final_judgment"):
+        from service_mmorpg_evolution import dungeon_profile
+        _evolution = dungeon_profile(dungeon)
+        foe["evolution"] = _evolution
+        _enemy_mult = float(_evolution.get("enemy_mult", 1.0))
+        if _enemy_mult > 1.0:
+            foe["max_hp"] = foe["hp"] = int(foe["max_hp"] * _enemy_mult)
+            foe["mods"]["dmg"] = foe["mods"].get("dmg", 1.0) * _enemy_mult
+
     shadow = False
     if war:
         if foe["foe"] == "boss" and dungeon.get("kind") != "general":
