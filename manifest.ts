@@ -5,6 +5,8 @@ import humanWorldRealm from './realm_human_world_1796622413981.jpg';
 import hallOfFameTemple from './hall_of_fame_1796622413885.jpg';
 import worldBossArena from './world_boss_arena_1796622414420.jpg';
 import zanpakutoShrine from './zanpakuto_shrine_1796622414241.jpg';
+import celadonWardenSkin from './assets/skin-celadon-warden.png';
+import moonJadeZanpakuto from './assets/zanpakuto-moon-jade.png';
 
 export type AssetSectionKey =
   | 'dashboard'
@@ -40,6 +42,7 @@ export interface SectionAssetSpec {
   accentHex: string;
   sigil: 'katana' | 'crescent' | 'gate' | 'flame' | 'crest' | 'shrine' | 'eye' | 'seal';
   promptSpec: string;
+  imagePosition?: string;
 }
 
 export const ART_IMAGES = {
@@ -49,19 +52,23 @@ export const ART_IMAGES = {
   hallOfFameTemple,
   worldBossArena,
   zanpakutoShrine,
+  celadonWardenSkin,
+  moonJadeZanpakuto,
 } as const;
 
 export const ASSET_MANIFEST: Record<AssetSectionKey, SectionAssetSpec> = {
   dashboard: {
     key: 'dashboard',
     image: senkaHomeConcept,
+    imagePosition: 'center 44%',
     accentHex: '#4D594D',
     sigil: 'gate',
     promptSpec: 'Atmospheric Bleach-inspired Seireitei stone ramparts at night with moss_jade spiritual slash.',
   },
   profile: {
     key: 'profile',
-    image: ART_IMAGES.zanpakutoShrine,
+    image: ART_IMAGES.celadonWardenSkin,
+    imagePosition: 'center 32%',
     accentHex: '#a8b0bd',
     sigil: 'crest',
     promptSpec: 'Minimalist obsidian Soul Reaper emblem etched in silver with subtle moss_jade spirit threads.',
@@ -69,6 +76,7 @@ export const ASSET_MANIFEST: Record<AssetSectionKey, SectionAssetSpec> = {
   soul_society: {
     key: 'soul_society',
     image: ART_IMAGES.soulSocietyHero,
+    imagePosition: 'center 42%',
     accentHex: '#a8b0bd',
     sigil: 'gate',
     promptSpec: 'Monumental whitewashed Seireitei courtyards under dark ink sky and mist.',
@@ -76,6 +84,7 @@ export const ASSET_MANIFEST: Record<AssetSectionKey, SectionAssetSpec> = {
   hueco_mundo: {
     key: 'hueco_mundo',
     image: ART_IMAGES.huecoMundoRealm,
+    imagePosition: 'center 48%',
     accentHex: '#eceae4',
     sigil: 'crescent',
     promptSpec: 'Endless pale quartz dunes beneath a sharp silver crescent moon and distant Las Noches dome.',
@@ -83,20 +92,23 @@ export const ASSET_MANIFEST: Record<AssetSectionKey, SectionAssetSpec> = {
   human_world: {
     key: 'human_world',
     image: ART_IMAGES.humanWorldRealm,
+    imagePosition: 'center 52%',
     accentHex: '#87917D',
     sigil: 'eye',
     promptSpec: 'Rain-slicked Japanese cityscape at night fractured by a moss_jade spirit rift.',
   },
   zanpakuto: {
     key: 'zanpakuto',
-    image: ART_IMAGES.zanpakutoShrine,
+    image: ART_IMAGES.moonJadeZanpakuto,
+    imagePosition: 'center 48%',
     accentHex: '#87917D',
     sigil: 'katana',
     promptSpec: 'Masterwork dark obsidian katana resting on weathered temple stone surrounded by embers.',
   },
   shikai: {
     key: 'shikai',
-    image: ART_IMAGES.zanpakutoShrine,
+    image: ART_IMAGES.moonJadeZanpakuto,
+    imagePosition: 'center 40%',
     accentHex: '#87917D',
     sigil: 'katana',
     promptSpec: 'Unsealed Shikai blade releasing silver spirit pressure shockwaves.',
@@ -104,6 +116,7 @@ export const ASSET_MANIFEST: Record<AssetSectionKey, SectionAssetSpec> = {
   bankai: {
     key: 'bankai',
     image: ART_IMAGES.worldBossArena,
+    imagePosition: 'center 36%',
     accentHex: '#4D594D',
     sigil: 'flame',
     promptSpec: 'Monolithic moss_jade and black Bankai release vortex over obsidian flagstones.',
@@ -137,6 +150,7 @@ export const ASSET_MANIFEST: Record<AssetSectionKey, SectionAssetSpec> = {
   dungeon: {
     key: 'dungeon',
     image: ART_IMAGES.huecoMundoRealm,
+    imagePosition: 'center 56%',
     accentHex: '#a8b0bd',
     sigil: 'gate',
     promptSpec: 'Subterranean Las Noches corridor lit by stark silver spirit lanterns.',
@@ -144,6 +158,7 @@ export const ASSET_MANIFEST: Record<AssetSectionKey, SectionAssetSpec> = {
   world_boss: {
     key: 'world_boss',
     image: ART_IMAGES.worldBossArena,
+    imagePosition: 'center 32%',
     accentHex: '#87917D',
     sigil: 'flame',
     promptSpec: 'Towering silhouette framed against shattered moonlit clouds in a volcanic arena.',
@@ -158,6 +173,7 @@ export const ASSET_MANIFEST: Record<AssetSectionKey, SectionAssetSpec> = {
   dimensional_rift: {
     key: 'dimensional_rift',
     image: ART_IMAGES.humanWorldRealm,
+    imagePosition: 'center 46%',
     accentHex: '#87917D',
     sigil: 'eye',
     promptSpec: 'Torn Garganta void opening cleanly between obsidian curtains.',
@@ -179,6 +195,7 @@ export const ASSET_MANIFEST: Record<AssetSectionKey, SectionAssetSpec> = {
   hall_of_fame: {
     key: 'hall_of_fame',
     image: ART_IMAGES.hallOfFameTemple,
+    imagePosition: 'center 42%',
     accentHex: '#eceae4',
     sigil: 'shrine',
     promptSpec: 'Monumental dark stone Soul Society Hall of Fame shrine with carved obsidian monoliths.',
@@ -186,6 +203,7 @@ export const ASSET_MANIFEST: Record<AssetSectionKey, SectionAssetSpec> = {
   leaderboards: {
     key: 'leaderboards',
     image: ART_IMAGES.hallOfFameTemple,
+    imagePosition: 'center 58%',
     accentHex: '#a8b0bd',
     sigil: 'shrine',
     promptSpec: 'Three-tier obsidian podium etched with silver division numerals.',
@@ -198,7 +216,8 @@ export const ASSET_MANIFEST: Record<AssetSectionKey, SectionAssetSpec> = {
   },
   legendary_weapons: {
     key: 'legendary_weapons',
-    image: ART_IMAGES.zanpakutoShrine,
+    image: ART_IMAGES.moonJadeZanpakuto,
+    imagePosition: 'center 50%',
     accentHex: '#87917D',
     sigil: 'katana',
     promptSpec: 'Sacred forged Zanpakutō resting upon dark lacquer blade stand.',
@@ -212,6 +231,7 @@ export const ASSET_MANIFEST: Record<AssetSectionKey, SectionAssetSpec> = {
   events: {
     key: 'events',
     image: ART_IMAGES.humanWorldRealm,
+    imagePosition: 'center 35%',
     accentHex: '#87917D',
     sigil: 'eye',
     promptSpec: 'Night invasion skyline alert with moss_jade spirit flares.',
@@ -224,7 +244,8 @@ export const ASSET_MANIFEST: Record<AssetSectionKey, SectionAssetSpec> = {
   },
   inspection: {
     key: 'inspection',
-    image: ART_IMAGES.zanpakutoShrine,
+    image: ART_IMAGES.celadonWardenSkin,
+    imagePosition: 'center 38%',
     accentHex: '#a8b0bd',
     sigil: 'crest',
     promptSpec: 'Formal Gotei 13 intelligence dossier with spiritual pressure seal.',
