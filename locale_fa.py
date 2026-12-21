@@ -735,3 +735,7 @@ TEXT.update({
     "mm_obj_boss": "نبرد باس",
     "mm_boss_phase": "👹 فاز باس: {phase}/{total} · با افت سلامتی، قدرت حمله افزایش می‌یابد.",
 })
+
+TEXT.update({
+    "org_project": "🏗 پروژه هفتگی: {progress}٪ · {total}/{target} امتیاز · {members} مشارکت‌کننده",
+})
