@@ -294,3 +294,24 @@ from data_dec08 import WAR8  # noqa: E402
 
 WARS.update({k: v[:4] for k, v in WAR8.items()})
 WAR_STORY.update({k: v[4:] for k, v in WAR8.items()})
+
+# Infinite Fantasy event pack (Dec 20): keep every live world event playable in the
+# existing battlefield engine. These extend the existing WARS registry; they do not
+# create a second event or reward system.
+WARS.update({
+    "royal_archive_breach": ("aizen", "gotei", ("hollow", "arrancar", "quincy"), ("shinigami", "visored")),
+    "muken_breakout": ("darkones", "gotei", ("hollow", "arrancar"), ("shinigami", "visored")),
+    "primordial_hunt": ("hollows", "gotei", ("hollow", "arrancar"), ("shinigami", "visored", "quincy", "fullbringer", "human")),
+    "quincy_reckoning": ("wandenreich", "gotei", ("quincy",), ("shinigami", "visored", "hollow", "arrancar", "fullbringer", "human")),
+    "garganta_collapse": ("hollows", "gotei", ("hollow", "arrancar"), ("shinigami", "visored", "quincy", "fullbringer", "human")),
+    "soulking_resonance": ("aizen", "ryoka", ("hollow", "arrancar", "quincy"), ("shinigami", "visored", "fullbringer", "human")),
+})
+WAR_STORY.update({
+    "royal_archive_breach": ("آرشیو سلطنتی شکافته شده؛ نیروهای آیزن برای تصاحب اسرار آن در برابر گوتی ۱۳ قرار گرفته‌اند.", "The Royal Archive has been breached; Aizen's forces race the Gotei 13 for its secrets."),
+    "muken_breakout": ("زندان موکن شکسته؛ تاریک‌زادگان و زندانیان آزادشده در برابر نگهبانان گوتی قرار گرفته‌اند.", "Muken has broken open; the Dark Ones and escaped inmates face the Gotei guards."),
+    "primordial_hunt": ("نخستین هالوها از اعماق هوئکو موندو برخاسته‌اند؛ سپاه هالوها در برابر مدافعان جهان.", "The primordial Hollows rise from Hueco Mundo: the Hollow Horde against the world's defenders."),
+    "quincy_reckoning": ("وندن‌رایش برای تسویه‌حساب بازگشته؛ کوئینسی‌ها در برابر گوتی ۱۳.", "The Wandenreich returns for its reckoning: the Quincy against the Gotei 13."),
+    "garganta_collapse": ("گارگانتا در آستانه‌ی فروپاشی است؛ هالوها و مدافعان برای کنترل گذرگاه می‌جنگند.", "The Garganta is collapsing; Hollows and defenders fight for control of the passage."),
+    "soulking_resonance": ("طنین شاه ارواح همه‌ی قلمروها را به لرزه انداخته؛ ارتش آیزن در برابر یاران ایچیگو.", "The Soul King's resonance shakes every realm: Aizen's army against Ichigo's allies."),
+})
+
