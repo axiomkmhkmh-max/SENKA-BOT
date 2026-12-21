@@ -32,11 +32,15 @@ from database import col
 
 log = logging.getLogger("senka.aiimg")
 
-STYLE = ("Bleach anime and manga visual language, unmistakable Bleach-inspired Soul Society atmosphere, bold confident ink linework, "
-         "sharp anime character silhouettes, elegant elongated proportions, expressive but restrained faces, high-contrast cel shading, "
-         "deep blacks and clean whites balanced with atmospheric steel-gray and scene-appropriate restrained colors, dramatic spiritual pressure "
-         "and reishi effects, Japanese supernatural architecture, cinematic manga-composition translated into polished anime game key art, "
-         "crisp detailed environment design, cohesive Bleach-world art direction, no text, no letters, no numbers, no watermark, no user interface")
+ART_REVISION = "senka-bleach-art-v3"
+STYLE = ("Premium Bleach-inspired anime game key art; unmistakable Soul Society visual identity; precise confident manga ink contours; "
+         "elegant elongated character anatomy; expressive, restrained faces; layered black shihakusho fabric, woven seams, folds and weathering; "
+         "intricate forged steel, believable katana geometry, engraved fittings and wrapped hilts; monumental Japanese architecture with "
+         "carefully designed rooflines, gates, bridges and stonework; deep blacks, clean bone whites, ash and brushed-silver values; "
+         "cinematic chiaroscuro, volumetric moonlight, atmospheric depth, drifting dust and reishi particles; deliberate focal hierarchy, "
+         "rich foreground, midground and background detail, coherent perspective, polished hand-drawn anime cel shading, mature serious tone; "
+         "use only restrained scene-specific accent colors; no generic fantasy clutter, no photorealism, no 3D plastic look, "
+         "no text, letters, numbers, watermark, logo, border or user interface")
 CAPTION_MAX = 1000  # Telegram's limit is 1024 characters after entity parsing
 
 
@@ -188,7 +192,9 @@ for _key, _scene, _codes in _STATIC_GROUPS:
     for _c in _codes:
         if _c in _RETIRED_PANEL_CODES:
             continue
-        STATIC[_c] = (_key, _scene)
+        # Each callback gets its own artwork/cache entry. Related panels share an art direction,
+        # never the same generated image or Telegram file_id.
+        STATIC[_c] = (f"panel:{_c}", f"{_scene}; bespoke composition for the SENKA {_c} panel, distinct focal arrangement and camera framing")
 
 RACE_CODES = {"prof", "upg"}  # portrait of the player's own race
 EVO_CODES = {"evo", "evs", "revo", "rpath"}  # that race's ascended form
@@ -254,13 +260,31 @@ def ability_panel_spec(code: str, arg: str):
 
 def static_specs() -> dict:
     """key -> prompt for every static panel picture."""
-    return {k: s for k, s, _ in _STATIC_GROUPS}
+    return {f"panel:{code}": f"{scene}; bespoke composition for the SENKA {code} panel, distinct focal arrangement and camera framing"
+            for _key, scene, codes in _STATIC_GROUPS for code in codes if code not in _RETIRED_PANEL_CODES}
 
 
 def race_specs() -> dict:
     out = {f"race:{k}": v for k, v in RACE_ART.items()}
     out.update({f"evo:{k}": v for k, v in EVO_ART.items()})
     return out
+
+
+def _detail_prompt(key: str, prompt: str) -> str:
+    """Add category-specific art direction while preserving each catalogue entry's identity."""
+    family = (key or "").split(":", 1)[0]
+    detail = {
+        "panel": "design this as a complete premium game panel background, strong readable focal point, atmospheric layered composition",
+        "race": "full-body race identity concept, distinctive clothing silhouette, race-specific spiritual effects and environment",
+        "evo": "full-body ascended transformation concept, evolved costume construction, unmistakable silhouette and controlled reiatsu",
+        "loc": "wide environmental establishing shot, recognizable architecture and terrain, no foreground hero, layered distant skyline",
+        "dgn": "explorable dungeon environment, readable entrance and route depth, environmental storytelling, distinct hazards and architecture",
+        "boss": "original boss character sheet in cinematic environment, full body visible, unique silhouette, detailed face and armor or anatomy, imposing scale",
+        "item": "single isolated collectible object, centered, fully visible, accurate physical construction, premium catalogue product-art composition",
+        "art": "single unique divine relic, centered and fully visible, intricate material craftsmanship and restrained supernatural aura",
+        "ability": "one clearly readable signature ability moment, accurate visual effect shape, character pose and environment support the technique",
+    }.get(family, "distinctive Bleach-inspired scene with one clear focal subject and intentional cinematic composition")
+    return f"{prompt}; {detail}; fine material rendering, precise edge definition, coherent anatomy and perspective"
 
 
 def loc_prompt(loc_id: str) -> Optional[str]:
@@ -294,7 +318,7 @@ def loc_prompt(loc_id: str) -> Optional[str]:
         'fake_karakura': 'Fake Karakura Town, deserted mirrored Japanese city under a storm-lit sky',
     }
     scene = realm_scenes.get(loc_id, f"{loc['en']} in the Bleach spirit realms, {desc}")
-    return f"{scene}, wide establishing shot, no foreground character, cinematic Bleach anime environment key art, bold manga ink linework, polished cel shading, restrained silver-gray colors, no text, no labels, no numbers, no interface"
+    return f"{scene}, wide establishing shot, no foreground character, cinematic Bleach anime environment key art, monumental architecture with individually readable roof tiles, gates, bridges and stone details, deep atmospheric perspective, bold manga ink linework, polished cel shading, restrained silver-gray colors, no text, no labels, no numbers, no interface"
 
 
 def loc_specs() -> dict:
@@ -305,7 +329,8 @@ def loc_specs() -> dict:
 def dungeon_prompt(dungeon_id: str) -> Optional[str]:
     from data_races import DUNGEONS
     d = DUNGEONS.get(dungeon_id)
-    return f"{d['en']}, the inside of a dangerous dungeon, ominous, enemies lurking in the dark" if d else None
+    return (f"{d['en']}; a distinct explorable Bleach-world dungeon with a recognizable entrance, layered interior spaces, "
+            "weathered stone, spiritual residue, environmental clues and a strong cinematic focal point; no generic cave scenery") if d else None
 
 
 def dungeon_specs() -> dict:
@@ -319,7 +344,10 @@ def boss_prompt(boss_id: str) -> Optional[str]:
     if not b:
         return None
     ep = EPITHET.get(b["name_en"])
-    return (f"{b['name_en']}, a distinct original colossal spirit-world boss, {ep[1] if ep else ''}; " "full-body creature design, unmistakable silhouette, dramatic environmental scale, cinematic high-detail dark fantasy anime game concept art, natural atmospheric lighting, no text, no numbers, no health bars, no player characters, no interface")
+    return (f"{b['name_en']}, a distinct original Bleach-world boss, {ep[1] if ep else ''}; "
+            "full-body character design with unmistakable silhouette, memorable face and head shape, detailed armor, robes or creature anatomy, "
+            "unique weapon or appendages where appropriate, dramatic scale against a boss-specific environment, "
+            "cinematic hand-drawn anime key art, no text, no numbers, no health bars, no player characters, no interface")
 
 
 def boss_specs() -> dict:
@@ -346,8 +374,9 @@ def item_spec(item_id: str, kind: str = "item"):
         detail = item.get("desc_en") or item.get("category") or "rare equipment"
         category, rarity = item.get("category", "item"), item.get("rarity", "common")
     prompt = (f"Isolated visual design of {name}, a {rarity} {category} from the Bleach-inspired Soul Society; {detail}; "
-              "centered single-object concept art, complete object visible, detailed material, restrained silver-gray lighting, "
-              "no text, labels, numbers or interface")
+              "one object only, centered three-quarter view, complete silhouette fully inside frame, exact functional construction, "
+              "fine forged metal grain, layered lacquer, leather wrapping, carved fittings, subtle wear and rarity-appropriate craftsmanship; "
+              "clean controlled background with soft atmospheric depth, dramatic studio-moonlight, no text, labels, numbers or interface")
     return f"{kind}:{item_id}", prompt
 
 
@@ -470,7 +499,9 @@ _fail_streak = 0
 
 
 def _ph(prompt: str) -> str:
-    return hashlib.sha1((STYLE + "|" + prompt).encode("utf8")).hexdigest()[:10]
+    # Bump ART_REVISION whenever art direction changes; old Mongo/Telegram cache entries
+    # then become stale automatically and are replaced on the next panel visit.
+    return hashlib.sha1((ART_REVISION + "|" + STYLE + "|" + prompt).encode("utf8")).hexdigest()[:16]
 
 
 def _day() -> str:
@@ -523,7 +554,7 @@ async def _cf_generate(prompt: str, account: dict) -> bytes:
     import aiohttp
     model = settings.cf_image_model
     url = f"https://api.cloudflare.com/client/v4/accounts/{account['account_id']}/ai/run/{model}"
-    payload = {"prompt": f"{prompt}. {STYLE}"[:2000]}
+    payload = {"prompt": f"{_detail_prompt(':'+key if False else key, prompt)}. {STYLE}"[:2000]}
     if "flux-1-schnell" in model:
         payload["steps"] = 4
     async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=50)) as s:
