@@ -390,6 +390,23 @@ def item_specs() -> dict:
     return out
 
 
+def artifact_specs() -> dict:
+    from service_drops import ART_BY_ID
+    out = {}
+    for item_id in ART_BY_ID:
+        spec = item_spec(item_id, "art")
+        if spec:
+            out[spec[0]] = spec[1]
+    return out
+
+
+def ability_specs() -> dict:
+    out = {f"ability:{family}": scene for family, scene in ABILITY_ART.items()}
+    out["ability:kido:had"] = "A destructive Hadō spell released by a Soul Reaper, precise focused spiritual blast"
+    out["ability:kido:bak"] = "A Bakudō binding spell forming intricate spiritual restraints around a distant target"
+    return out
+
+
 async def send_item_message(bot, chat_id: int, item_id: str, caption: str, kb=None, kind: str = "item"):
     spec = item_spec(item_id, kind)
     if not spec:
@@ -399,7 +416,7 @@ async def send_item_message(bot, chat_id: int, item_id: str, caption: str, kb=No
 
 
 def all_specs(kind: str = "all") -> dict:
-    parts = {"panel": static_specs, "race": race_specs, "loc": loc_specs, "dungeon": dungeon_specs, "boss": boss_specs, "item": item_specs}
+    parts = {"panel": static_specs, "race": race_specs, "loc": loc_specs, "dungeon": dungeon_specs, "boss": boss_specs, "item": item_specs, "art": artifact_specs, "ability": ability_specs}
     out = {}
     for name, fn in parts.items():
         if kind in ("all", name):
