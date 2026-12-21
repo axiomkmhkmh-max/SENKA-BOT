@@ -143,7 +143,7 @@ async def _rewards_solo(ctx, ch, caught: bool, chase):
         discovery_note = ""
     rewards = f"✨ +{fnum(xp, ctx.lang)} XP   🪙 +{fnum(pool['coins'], ctx.lang)}"
     if discovery_note:
-        rewards += "\\n" + discovery_note
+        rewards += "\n" + discovery_note
     if not got:
         rewards += "\n" + ("🎒 کوله پر است." if ctx.lang == "fa" else "🎒 Your bag is full.")
     return _t(ctx.lang, "caught", rewards=rewards, mvp="")
