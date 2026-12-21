@@ -65,6 +65,7 @@ T = {
     "vote_ok": ("رأیت ثبت شد.", "Vote recorded."),
     "mvp": ("⭐ برترین شکارچی: {name} 👑", "⭐ MVP: {name} 👑"),
     "reg": ("اول در ربات ثبت‌نام کن.", "Register with the bot first."),
+    "discovery": ("🔎 در مسیر شکار یک ذخیره‌ی پنهان پیدا کردی؛ یک آیتم اضافه به کوله اضافه شد.", "🔎 You found a hidden cache on the trail; one bonus item was added to your bag."),
     "escaped_group": ("💨 هالو فرار کرد. ارواح دوباره در این گوشه پیدا می‌شوند.", "💨 The Hollow escaped. Souls will show up again here."),
 }
 
@@ -118,7 +119,31 @@ async def _rewards_solo(ctx, ch, caught: bool, chase):
     for _ in range(n_items):
         iid = await roll_drop(ctx.uid, floor_idx=floor)
         got = await inv_add(ctx.uid, iid, 1) and got
+    # Exploration pressure creates a small, bounded discovery chance. The hunt already
+    # costs energy, so this is a bonus cache rather than another repeatable free action.
+    try:
+        from service_worldcore import get_world
+        from service_mmorpg_evolution import exploration_pressure
+        from data_bleach_frontier import frontier_tier, realm_for_location
+        world, _ = await get_world()
+        realm = realm_for_location(ch.get("location"))
+        mastery = min(100, int(frontier_tier(ch, realm) or 0) * 20)
+        pressure = exploration_pressure(world.get("threat", 50), world.get("stability", 50), mastery)
+        if random.random() < pressure["discovery_chance"]:
+            bonus_item = await roll_drop(ctx.uid, floor_idx=floor)
+            if await inv_add(ctx.uid, bonus_item, 1):
+                got = True
+                discovery_note = _t(ctx.lang, "discovery")
+            else:
+                discovery_note = ""
+        else:
+            discovery_note = ""
+    except Exception:
+        log.exception("exploration discovery roll failed for %s", ctx.uid)
+        discovery_note = ""
     rewards = f"✨ +{fnum(xp, ctx.lang)} XP   🪙 +{fnum(pool['coins'], ctx.lang)}"
+    if discovery_note:
+        rewards += "\\n" + discovery_note
     if not got:
         rewards += "\n" + ("🎒 کوله پر است." if ctx.lang == "fa" else "🎒 Your bag is full.")
     return _t(ctx.lang, "caught", rewards=rewards, mvp="")
