@@ -571,7 +571,7 @@ async def _cf_generate(prompt: str, account: dict) -> bytes:
     import aiohttp
     model = settings.cf_image_model
     url = f"https://api.cloudflare.com/client/v4/accounts/{account['account_id']}/ai/run/{model}"
-    payload = {"prompt": f"{_detail_prompt(':'+key if False else key, prompt)}. {STYLE}"[:2000]}
+    payload = {"prompt": f"{prompt}. {STYLE}"[:2000]}
     if "flux-1-schnell" in model:
         payload["steps"] = 4
     async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=50)) as s:
@@ -643,7 +643,7 @@ async def _generate(key: str, prompt: str, ph: str) -> Optional[Pic]:
         last_error = None
         for account in available:
             try:
-                raw = await _invoke_cf_generate(prompt, account)
+                raw = await _invoke_cf_generate(_detail_prompt(key, prompt), account)
                 jpg = await asyncio.to_thread(_shrink, raw)
                 _fail_streak = 0
                 pic = Pic(key, ph, None, jpg)
