@@ -83,7 +83,7 @@ class T(unittest.TestCase):
     def test_profile_action_uses_static_profile_art(self):
         picked = run(A.pick("prof", "", 123))
         self.assertIsNotNone(picked)
-        self.assertEqual(picked[0], "profile")
+        self.assertEqual(picked[0], "panel:prof")
 
     def test_photo_edit_retries_with_mongodb_bytes_after_stale_file_id(self):
         key, ph = "profile", A._ph("profile scene")
@@ -107,8 +107,8 @@ class T(unittest.TestCase):
         self.assertEqual(self.imgs.docs[key]["file_id"], "fresh-file-id")
 
     def test_pick_static_race_loc_dungeon_boss_and_none(self):
-        self.assertEqual(run(A.pick("home", "", 1))[0], "home")
-        self.assertEqual(run(A.pick("bnk_dep", "", 1))[0], "bank")
+        self.assertEqual(run(A.pick("home", "", 1))[0], "panel:home")
+        self.assertEqual(run(A.pick("bnk_dep", "", 1))[0], "panel:bnk_dep")
         self.assertEqual(run(A.pick("race", "quincy", 1))[0], "race:quincy")
         self.assertIsNone(run(A.pick("race", "nope", 1)))
         self.assertEqual(run(A.pick("tr", "las_noches", 1))[0], "loc:las_noches")
@@ -117,14 +117,16 @@ class T(unittest.TestCase):
         d = next(iter(DUNGEONS)); self.assertEqual(run(A.pick("dgd", d, 1))[0], f"dgn:{d}")
         for code in ("bh", "bt", "adm", "whl", "trdhub", "dvn", "dvc", "skm", "xmq"):
             self.assertIsNotNone(run(A.pick(code, "", 1)), code)
-        self.assertEqual(run(A.pick("dvn", "", 1))[0], "divine_forge")
-        self.assertEqual(run(A.pick("xmq", "", 1))[0], "winter_event_extra")
+        self.assertEqual(run(A.pick("dvn", "", 1))[0], "panel:dvn")
+        self.assertEqual(run(A.pick("xmq", "", 1))[0], "panel:xmq")
         self.assertEqual(run(A.pick("future_panel", "", 1))[0], "panel:future_panel")
         for code in ("noop", None): self.assertIsNone(run(A.pick(code, "", 1)), code)
 
     def test_every_spec_has_a_prompt_and_unique_keys(self):
         group_keys = [key for key, _, _ in A._STATIC_GROUPS]
         self.assertEqual(len(group_keys), len(set(group_keys)))
+        self.assertNotEqual(A.STATIC["home"][0], A.STATIC["menu2"][0])
+        self.assertNotEqual(A.STATIC["bnk_dep"][0], A.STATIC["bnk_wdr"][0])
         specs = A.all_specs("all")
         self.assertTrue(all(v for v in specs.values()))
         from data_bosses import BOSSES
