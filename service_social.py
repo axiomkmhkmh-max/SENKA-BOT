@@ -92,7 +92,7 @@ async def guild_deposit(uid: int, amount: int):
     await col("guilds").update_one({"_id": ch["guild_id"]}, {"$inc": {"bank": amount}})
     try:
         from service_organizations import contribute
-        await contribute(ch["guild_id"], max(1, amount // 500), "deposit")
+        await contribute(ch["guild_id"], max(1, amount // 500), "deposit", uid=uid)
     except Exception:
         log.exception("organization deposit progression failed for %s", ch["guild_id"])
     await bump_quest(uid, "guild_deposit", 1)
