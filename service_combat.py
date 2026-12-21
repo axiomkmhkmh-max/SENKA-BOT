@@ -619,6 +619,16 @@ async def pve_start(uid: int, lang: str, scale: float = 1.0, dungeon: dict = Non
     if director:
         from service_bleach_director import apply_enemy_profile
         apply_enemy_profile(foe, director)
+    if dungeon and dungeon.get("id") in DUNGEONS and not dungeon.get("final_judgment"):
+        # Evolution layer: preserve existing dungeon IDs, drop tables and base difficulty.
+        from service_mmorpg_evolution import dungeon_profile
+        profile = dungeon_profile(dungeon)
+        foe["evolution"] = profile
+        scale_mult = float(profile.get("enemy_mult", 1.0))
+        if scale_mult > 1.0:
+            foe["max_hp"] = max(1, int(foe["max_hp"] * scale_mult))
+            foe["hp"] = foe["max_hp"]
+            foe["mods"]["dmg"] = float(foe["mods"].get("dmg", 1.0)) * scale_mult
     if dungeon and dungeon.get("elite") and not dungeon.get("final_judgment"):
         foe["cc"] = True  # elite enemies chain and break Guards (engine_combo)
         foe["name"] = "💀 " + foe["name"]
