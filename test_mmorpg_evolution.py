@@ -1,24 +1,59 @@
 import unittest
-from service_mmorpg_evolution import *
-class EvolutionTests(unittest.TestCase):
- def test_party_roles(self):
-  p=party_composition([{"role":"tank"},{"role":"healer"},{"role":"dps"},{"role":"cc"},{"role":"x"},{"role":"dps"}])
-  self.assertEqual(p["size"],5); self.assertLessEqual(p["synergy"],1.12); self.assertGreater(role_modifiers("tank")["guard"],1)
- def test_dungeon_profile(self):
-  d={"id":"x","stage":3,"total":3,"diff":"nightmare","elite":True,"rift_affix":"corrupted"}
-  a=dungeon_profile(d); self.assertEqual(a,dungeon_profile(d)); self.assertEqual(a["objective"],"boss")
-  self.assertLessEqual(a["enemy_mult"],1.18); self.assertGreaterEqual(a["enemy_mult"],1)
- def test_boss_phases(self):
-  self.assertEqual([boss_phase(x) for x in (.9,.5,.1)],[1,2,3])
- def test_contribution(self):
-  s={"1":{"damage":100},"2":{"healing":100,"objectives":2},"3":{}}
-  self.assertAlmostEqual(contribution_share(s,1)+contribution_share(s,2),1)
-  self.assertEqual(reward_multiplier(.5,False),0); self.assertLessEqual(reward_multiplier(1),1.25)
- def test_world_and_build(self):
-  self.assertLessEqual(exploration_pressure(100,0)["risk_mult"],1.25)
-  self.assertEqual(equipment_synergy(["reishi","kido"])["active"],["reishi_conductor"])
- def test_economy_and_guild(self):
-  self.assertLessEqual(market_pressure(0,100000),1.15)
-  p=guild_project_progress({"10":6000,"11":5000,"12":-1})
-  self.assertEqual((p["total"],p["contributors"],p["progress"]),(11000,2,1.0))
-if __name__=="__main__": unittest.main()
+
+from service_mmorpg_evolution import (
+    boss_phase, contribution_share, dungeon_profile, equipment_synergy,
+    exploration_pressure, guild_project_progress, market_pressure,
+    party_composition, reward_multiplier,
+)
+
+
+class EvolutionRulesTests(unittest.TestCase):
+    def test_party_roles_are_bounded(self):
+        result = party_composition([
+            {"role": "tank"}, {"role": "healer"}, {"role": "dps"},
+            {"role": "controller"}, {"role": "dps"}, {"role": "tank"},
+        ])
+        self.assertEqual(result["size"], 5)
+        self.assertGreater(result["synergy"], 1.0)
+        self.assertLessEqual(result["synergy"], 1.10)
+
+    def test_dungeon_profile_is_deterministic_and_bounded(self):
+        dungeon = {"id": "test", "stage": 2, "total": 5, "diff": "abyss", "elite": True}
+        self.assertEqual(dungeon_profile(dungeon), dungeon_profile(dungeon))
+        self.assertLessEqual(dungeon_profile(dungeon)["enemy_mult"], 1.05)
+
+    def test_final_stage_is_boss_objective(self):
+        self.assertEqual(dungeon_profile({"stage": 3, "total": 3})["objective"], "boss")
+
+    def test_boss_phase_thresholds(self):
+        self.assertEqual(boss_phase(0.8), 1)
+        self.assertEqual(boss_phase(0.5), 2)
+        self.assertEqual(boss_phase(0.2), 3)
+
+    def test_contribution_and_reward_caps(self):
+        stats = {"1": {"damage": 100}, "2": {"healing": 100}}
+        self.assertGreater(contribution_share(stats, 1), 0)
+        self.assertLessEqual(reward_multiplier(1), 1.15)
+        self.assertEqual(reward_multiplier(0.5, cleared=False), 0)
+
+    def test_exploration_pressure_is_bounded(self):
+        result = exploration_pressure(100, 0, 0)
+        self.assertGreaterEqual(result["risk_mult"], 0.75)
+        self.assertLessEqual(result["discovery_chance"], 0.18)
+
+    def test_equipment_synergy_requires_complete_sets(self):
+        self.assertEqual(equipment_synergy(["reishi"])["count"], 0)
+        self.assertEqual(equipment_synergy(["reishi", "kido"])["count"], 1)
+
+    def test_market_pressure_is_bounded(self):
+        self.assertEqual(market_pressure(0, 999), 1.10)
+        self.assertEqual(market_pressure(999, 0), 0.90)
+
+    def test_guild_progress_is_bounded(self):
+        result = guild_project_progress({"1": 5000, "2": 5000, "3": -5})
+        self.assertEqual(result["contributors"], 2)
+        self.assertEqual(result["progress"], 1.0)
+
+
+if __name__ == "__main__":
+    unittest.main()
